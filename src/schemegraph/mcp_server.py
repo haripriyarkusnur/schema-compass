@@ -115,6 +115,20 @@ def list_fields(field_ids: list[str] | None = None) -> dict[str, Any]:
 
 
 @mcp.tool()
+def list_documents() -> dict[str, Any]:
+    """Known document types, their issuing office, the documents they require and their fields."""
+    kb = get_kb()
+    ids: set[str] = set()
+    for s in kb.list_schemes():
+        ids |= kb.document_closure(s.required_documents)
+    docs = []
+    for d in sorted(ids):
+        doc = kb.get_document(d)
+        docs.append({**doc.model_dump(), "issued_by_name": kb.get_office(doc.issued_by).name})
+    return _ok(documents=docs)
+
+
+@mcp.tool()
 def find_eligible_schemes(
     profile: dict[str, Any], held_documents: list[str] | None = None
 ) -> dict[str, Any]:
@@ -230,6 +244,7 @@ TOOL_NAMES = [
     "list_schemes",
     "get_scheme",
     "list_fields",
+    "list_documents",
     "find_eligible_schemes",
     "explain_decision",
     "list_near_misses",
