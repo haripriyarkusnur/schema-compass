@@ -134,6 +134,10 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     async def fields():
         return await app.state.deps.tools.call("list_fields", {})
 
+    @app.get("/documents")
+    async def documents_list():
+        return await app.state.deps.tools.call("list_documents", {})
+
     @app.post("/chat", response_model=ChatResponse)
     async def chat(req: ChatRequest):
         config = {"configurable": {"thread_id": req.session_id}}

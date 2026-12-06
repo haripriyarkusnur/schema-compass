@@ -34,6 +34,8 @@ def test_health_and_schemes():
     with client() as c:
         h = c.get("/health").json()
         assert h["status"] == "ok" and h["mcp"] is True and h["llm_configured"] is False
+        docs = c.get("/documents").json()["documents"]
+        assert {d["id"] for d in docs} == {"id_card", "bank_account", "address_proof", "income_cert", "land_paper"}
         s = c.get("/schemes").json()
         assert "notice" in s and len(s["schemes"]) == 5
 

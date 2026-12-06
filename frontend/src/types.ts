@@ -1,0 +1,112 @@
+// Shapes returned by the FastAPI backend (which relays the MCP server's JSON).
+
+export type Lang = "en" | "hi" | "kn";
+export type Status = "eligible" | "needs_info" | "ineligible";
+export type Outcome = "pass" | "fail" | "unknown";
+
+export interface Source {
+  url: string;
+  clause: string;
+}
+
+export interface RuleResult {
+  rule_id: string;
+  field: string;
+  op: string;
+  expected: unknown;
+  actual: unknown;
+  outcome: Outcome;
+  explanation: string;
+  fixable: boolean;
+  source: Source;
+}
+
+export interface Decision {
+  scheme_id: string;
+  scheme_name: string;
+  status: Status;
+  verified: boolean;
+  benefit: string;
+  failed_rules: RuleResult[];
+  missing_fields: string[];
+  missing_documents: string[];
+  trace: RuleResult[];
+  source: Source;
+}
+
+export interface FieldQuestion {
+  field: string;
+  question: string;
+  type: "int" | "float" | "bool" | "str" | "enum";
+  choices: string[] | null;
+}
+
+export interface Results {
+  eligible: Decision[];
+  needs_info: Decision[];
+  ineligible: Decision[];
+  missing_fields: { id: string }[];
+}
+
+export interface NearMiss {
+  scheme_id: string;
+  scheme_name: string;
+  failed_rule: RuleResult;
+  fixable: boolean;
+}
+
+export interface PlanStep {
+  order: number;
+  kind: "obtain_document" | "enroll_prerequisite" | "apply";
+  target_id: string;
+  name: string;
+  issued_by: string | null;
+  office_url: string | null;
+  depends_on: string[];
+  for_schemes: string[];
+  verified: boolean | null;
+}
+
+export interface Plan {
+  steps: PlanStep[];
+  conflicts: { a: string; b: string; message: string }[];
+  skipped_documents: string[];
+  skipped_schemes: string[];
+}
+
+export interface Finding {
+  code: string;
+  severity: "error" | "warning";
+  field: string;
+  documents: string[];
+  values: unknown[];
+  message: string;
+}
+
+export interface Preflight {
+  ready_to_submit: boolean;
+  findings: Finding[];
+  missing_documents: string[];
+  checked_documents: string[];
+}
+
+export interface ChatResponse {
+  session_id: string;
+  reply: string;
+  language: Lang;
+  profile: Record<string, unknown>;
+  held_documents: string[];
+  questions: FieldQuestion[];
+  results: Results | null;
+  near_misses: NearMiss[];
+  plan: Plan | null;
+  preflight: Preflight | null;
+  notice: string;
+}
+
+export interface DocumentInfo {
+  id: string;
+  name: string;
+  issued_by_name: string;
+  fields: string[];
+}
