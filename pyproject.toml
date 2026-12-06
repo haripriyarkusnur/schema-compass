@@ -19,7 +19,7 @@ dependencies = [
 
 [project.optional-dependencies]
 neo4j = ["neo4j>=5.14,<6"]
-rag = ["chromadb>=0.5", "beautifulsoup4>=4.12", "pypdf>=4.0"]
+rag = ["chromadb>=0.5", "beautifulsoup4>=4.12", "pypdf>=4.0", "truststore>=0.9"]
 agents = [
     "langgraph>=0.2",
     "langchain-anthropic>=0.3",

@@ -1,0 +1,15 @@
+# Official pages/PDFs to ingest for RAG explanations and to watch for changes.
+# RAG is used ONLY to explain, never to decide eligibility.
+# These URLs are scheme home pages and have NOT been verified to contain the
+# rule text; replace them with the specific guideline pages/PDFs when you verify
+# the rules (and keep them in sync with each rule's source.url).
+sources:
+  - scheme_id: pm_kisan
+    url: "https://pmkisan.gov.in/"
+    type: html
+  - scheme_id: sukanya_samriddhi
+    url: "https://www.nsiindia.gov.in/"
+    type: html
+  - scheme_id: atal_pension
+    url: "https://www.pfrda.org.in/"
+    type: html
