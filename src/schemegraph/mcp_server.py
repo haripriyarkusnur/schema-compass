@@ -1,0 +1,249 @@
+"""MCP server exposing the scheme knowledge graph (FastMCP over stdio).
+
+Run:  python -m schemegraph.mcp_server
+Env:  SCHEME_DATA_DIR  data folder (default: ./data)
+      GRAPH_BACKEND    memory | neo4j (default memory)
+
+Every response carries a ``notice``: the data may be incomplete; check each
+scheme's ``verified`` flag and confirm with the issuing office.
+"""
+
+from __future__ import annotations
+
+import logging
+from functools import lru_cache
+from typing import Any
+
+from mcp.server.fastmcp import FastMCP
+
+from . import engine
+from .kb import KnowledgeBase, UnknownIdError, load_kb
+from .preflight import DocumentInput, preflight
+
+NOTICE = (
+    "Information may be incomplete or out of date. Check each scheme's `verified` flag "
+    "(unverified rules have not been checked against official sources) and confirm with "
+    "the issuing office before applying."
+)
+
+log = logging.getLogger("scheme-compass.mcp")
+mcp = FastMCP("scheme-compass")
+
+
+@lru_cache(maxsize=1)
+def get_kb() -> KnowledgeBase:
+    return load_kb()
+
+
+def reset_kb() -> None:
+    get_kb.cache_clear()
+
+
+def _ok(**payload: Any) -> dict[str, Any]:
+    return {"notice": NOTICE, **payload}
+
+
+def _err(message: str) -> dict[str, Any]:
+    return {"notice": NOTICE, "error": message}
+
+
+def _dump(obj: Any) -> Any:
+    if hasattr(obj, "model_dump"):
+        return obj.model_dump(mode="json")
+    if isinstance(obj, list):
+        return [_dump(x) for x in obj]
+    if isinstance(obj, dict):
+        return {k: _dump(v) for k, v in obj.items()}
+    return obj
+
+
+def _scheme_summary(s) -> dict[str, Any]:
+    return {
+        "id": s.id,
+        "name": s.name,
+        "level": s.level,
+        "state": s.state,
+        "benefit": s.benefit,
+        "verified": s.verified,
+        "last_checked": s.last_checked.isoformat() if s.last_checked else None,
+        "source": s.source.model_dump(),
+    }
+
+
+def _field_questions(kb: KnowledgeBase, field_ids: list[str]) -> list[dict[str, Any]]:
+    specs = {f.id: f for f in kb.list_fields()}
+    out = []
+    for fid in field_ids:
+        spec = specs.get(fid)
+        out.append(
+            {"id": fid, "type": spec.type, "description": spec.description, "choices": spec.choices, "question": spec.question}
+            if spec
+            else {"id": fid, "type": None, "description": fid, "choices": None, "question": {}}
+        )
+    return out
+
+
+# --------------------------------------------------------------------------- tools
+
+
+@mcp.tool()
+def list_schemes(level: str | None = None, state: str | None = None) -> dict[str, Any]:
+    """List schemes in the knowledge base, optionally filtered by level (central/state) and state."""
+    schemes = get_kb().list_schemes()
+    if level:
+        schemes = [s for s in schemes if s.level == level]
+    if state:
+        schemes = [s for s in schemes if s.level == "central" or (s.state or "").casefold() == state.casefold()]
+    return _ok(schemes=[_scheme_summary(s) for s in schemes])
+
+
+@mcp.tool()
+def get_scheme(scheme_id: str) -> dict[str, Any]:
+    """Full scheme record: rules with sources, required documents, prerequisites, conflicts."""
+    try:
+        return _ok(scheme=get_kb().get_scheme(scheme_id).model_dump(mode="json"))
+    except UnknownIdError as e:
+        return _err(str(e))
+
+
+@mcp.tool()
+def list_fields(field_ids: list[str] | None = None) -> dict[str, Any]:
+    """Describe profile fields (type, choices and the question to ask in en/hi/kn)."""
+    kb = get_kb()
+    ids = field_ids or [f.id for f in kb.list_fields()]
+    return _ok(fields=_field_questions(kb, ids))
+
+
+@mcp.tool()
+def find_eligible_schemes(
+    profile: dict[str, Any], held_documents: list[str] | None = None
+) -> dict[str, Any]:
+    """Evaluate every scheme against a profile. Unknown fields are reported, never guessed.
+
+    Returns schemes grouped as eligible / needs_info / ineligible, plus `missing_fields`
+    (with questions) that would let needs_info schemes be decided.
+    """
+    kb = get_kb()
+    decisions = engine.evaluate_all(kb, profile, held_documents or [])
+    groups = engine.group_by_status(decisions)
+    missing = engine.missing_fields(decisions)
+    return _ok(
+        eligible=_dump(groups["eligible"]),
+        needs_info=_dump(groups["needs_info"]),
+        ineligible=_dump(groups["ineligible"]),
+        missing_fields=_field_questions(kb, missing),
+    )
+
+
+@mcp.tool()
+def explain_decision(
+    scheme_id: str, profile: dict[str, Any], held_documents: list[str] | None = None
+) -> dict[str, Any]:
+    """Rule-by-rule trace for one scheme, with the source of each rule."""
+    try:
+        d = engine.evaluate(get_kb(), scheme_id, profile, held_documents or [])
+    except UnknownIdError as e:
+        return _err(str(e))
+    return _ok(decision=_dump(d))
+
+
+@mcp.tool()
+def list_near_misses(profile: dict[str, Any]) -> dict[str, Any]:
+    """Schemes the profile fails by exactly one rule; `fixable` marks ones the user can change."""
+    return _ok(near_misses=_dump(engine.near_misses(get_kb(), profile)))
+
+
+@mcp.tool()
+def get_prerequisites(scheme_id: str) -> dict[str, Any]:
+    """Prerequisite schemes (transitive) and required documents (transitive, in dependency order)."""
+    kb = get_kb()
+    try:
+        s = kb.get_scheme(scheme_id)
+    except UnknownIdError as e:
+        return _err(str(e))
+    prereqs = sorted(kb.prerequisite_closure([scheme_id]) - {scheme_id})
+    docs = engine.order_documents(kb, kb.document_closure(s.required_documents))
+    return _ok(
+        scheme_id=scheme_id,
+        prerequisite_schemes=[_scheme_summary(kb.get_scheme(p)) for p in prereqs],
+        documents=[
+            {
+                "id": d,
+                "name": kb.get_document(d).name,
+                "issued_by": kb.get_office(kb.get_document(d).issued_by).name,
+                "requires_documents": kb.get_document(d).requires_documents,
+            }
+            for d in docs
+        ],
+    )
+
+
+@mcp.tool()
+def plan_application_path(
+    scheme_ids: list[str],
+    held_documents: list[str] | None = None,
+    enrolled_schemes: list[str] | None = None,
+) -> dict[str, Any]:
+    """Ordered checklist: obtain documents (dependency order), enroll prerequisites, then apply."""
+    try:
+        p = engine.plan(get_kb(), scheme_ids, held_documents or [], enrolled_schemes or [])
+    except UnknownIdError as e:
+        return _err(str(e))
+    return _ok(plan=_dump(p))
+
+
+@mcp.tool()
+def preflight_check(
+    documents: list[dict[str, Any]], scheme_ids: list[str] | None = None
+) -> dict[str, Any]:
+    """Cross-check fields extracted from documents (name, dob, gender, address).
+
+    Each document: {"doc_type": "aadhaar", "subject": "applicant", "fields": {"name": ..., "dob": ...}}.
+    With scheme_ids, also reports required documents that were not provided.
+    """
+    try:
+        inputs = [DocumentInput.model_validate(d) for d in documents]
+        result = preflight(inputs, kb=get_kb(), scheme_ids=scheme_ids or None)
+    except (UnknownIdError, ValueError) as e:
+        return _err(str(e))
+    return _ok(preflight=_dump(result))
+
+
+@mcp.tool()
+def explain_with_sources(question: str, scheme_id: str) -> dict[str, Any]:
+    """Answer a 'why' question about a scheme from indexed official sources, with citations.
+
+    Refuses when nothing relevant is retrieved. Never decides eligibility.
+    """
+    try:
+        from .rag import explain_with_sources as rag_explain
+    except ImportError as e:  # chromadb not installed
+        return _err(f"RAG is not available: {e}")
+    try:
+        return _ok(answer=_dump(rag_explain(question, scheme_id)))
+    except Exception as e:  # noqa: BLE001 - surface index/LLM problems to the caller
+        log.exception("explain_with_sources failed")
+        return _err(f"RAG failed: {e}")
+
+
+TOOL_NAMES = [
+    "list_schemes",
+    "get_scheme",
+    "list_fields",
+    "find_eligible_schemes",
+    "explain_decision",
+    "list_near_misses",
+    "get_prerequisites",
+    "plan_application_path",
+    "preflight_check",
+    "explain_with_sources",
+]
+
+
+def main() -> None:
+    logging.basicConfig(level=logging.WARNING)
+    mcp.run()  # stdio transport
+
+
+if __name__ == "__main__":
+    main()
