@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { ChatView, type ChatMessage } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
+import { IconChat, IconCompass, IconFile, IconList, IconRefresh, IconRoute } from "./components/icons";
 import { Notice } from "./components/Notice";
 import { PlanView } from "./components/PlanView";
 import { ResultsView } from "./components/ResultsView";
@@ -9,11 +10,11 @@ import { LANGUAGES, t } from "./i18n";
 import type { ChatResponse, Lang, Plan } from "./types";
 
 type Tab = "chat" | "results" | "plan" | "documents";
-const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments" }[] = [
-  { id: "chat", key: "tabChat" },
-  { id: "results", key: "tabResults" },
-  { id: "plan", key: "tabPlan" },
-  { id: "documents", key: "tabDocuments" },
+const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments"; Icon: typeof IconChat }[] = [
+  { id: "chat", key: "tabChat", Icon: IconChat },
+  { id: "results", key: "tabResults", Icon: IconList },
+  { id: "plan", key: "tabPlan", Icon: IconRoute },
+  { id: "documents", key: "tabDocuments", Icon: IconFile },
 ];
 
 function newSessionId() {
@@ -37,13 +38,33 @@ function useStored<T>(key: string, initial: () => T) {
   return [value, setValue] as const;
 }
 
+/** Tab state mirrored in the URL hash, so reload and the back button work. */
+function useHashTab(): [Tab, (t: Tab) => void] {
+  const read = (): Tab => {
+    const h = window.location.hash.replace("#", "") as Tab;
+    return TABS.some((x) => x.id === h) ? h : "chat";
+  };
+  const [tab, setTab] = useState<Tab>(read);
+  useEffect(() => {
+    const onHash = () => setTab(read());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+  const go = (next: Tab) => {
+    if (next !== tab) window.location.hash = next;
+    setTab(next);
+    window.scrollTo?.({ top: 0 });
+  };
+  return [tab, go];
+}
+
 export default function App() {
   const [lang, setLang] = useStored<Lang>("sc-lang", () => "en");
   const [sessionId, setSessionId] = useStored<string>("sc-session", newSessionId);
   const [messages, setMessages] = useStored<ChatMessage[]>("sc-messages", () => []);
   const [last, setLast] = useStored<ChatResponse | null>("sc-last", () => null);
   const [plan, setPlan] = useState<Plan | null>(last?.plan ?? null);
-  const [tab, setTab] = useState<Tab>("chat");
+  const [tab, setTab] = useHashTab();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -109,43 +130,61 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionId]);
 
+  const badge = (id: Tab) =>
+    id === "results" && last?.results ? last.results.eligible.length : id === "plan" && plan ? plan.steps.length : 0;
+
   return (
     <div className="app">
       <header className="topbar">
-        <h1>{t("appName", lang)}</h1>
-        <div className="controls">
-          <label>
-            <span className="visually-hidden">{t("language", lang)}</span>
-            <select value={lang} onChange={(e) => setLang(e.target.value as Lang)} aria-label={t("language", lang)}>
+        <div className="topbar-inner">
+          <div className="brand">
+            <span className="logo" aria-hidden="true">
+              <IconCompass size={26} />
+            </span>
+            <div>
+              <h1>{t("appName", lang)}</h1>
+              <p className="tagline">{t("tagline", lang)}</p>
+            </div>
+          </div>
+          <div className="controls">
+            <div className="lang-switch" role="radiogroup" aria-label={t("language", lang)}>
               {LANGUAGES.map((l) => (
-                <option key={l.code} value={l.code}>
+                <button
+                  key={l.code}
+                  role="radio"
+                  aria-checked={lang === l.code}
+                  className={lang === l.code ? "on" : ""}
+                  onClick={() => setLang(l.code)}
+                  lang={l.code}
+                >
                   {l.label}
-                </option>
+                </button>
               ))}
-            </select>
-          </label>
-          <button className="link" onClick={startOver}>
-            {t("startOver", lang)}
-          </button>
+            </div>
+            <button className="icon-btn on-dark" onClick={startOver} title={t("startOver", lang)} aria-label={t("startOver", lang)}>
+              <IconRefresh size={18} />
+            </button>
+          </div>
         </div>
+        <nav className="tabs" aria-label="sections">
+          {TABS.map(({ id, key, Icon }) => (
+            <button
+              key={id}
+              className={tab === id ? "active" : ""}
+              aria-current={tab === id ? "page" : undefined}
+              onClick={() => setTab(id)}
+            >
+              <Icon size={20} />
+              <span>{t(key, lang)}</span>
+              {badge(id) > 0 && <span className="tab-badge">{badge(id)}</span>}
+            </button>
+          ))}
+        </nav>
       </header>
       <Notice lang={lang} />
-      <nav className="tabs" aria-label="sections">
-        {TABS.map((tb) => (
-          <button
-            key={tb.id}
-            className={tab === tb.id ? "active" : ""}
-            aria-current={tab === tb.id ? "page" : undefined}
-            onClick={() => setTab(tb.id)}
-          >
-            {t(tb.key, lang)}
-            {tb.id === "results" && last?.results ? ` (${last.results.eligible.length})` : ""}
-          </button>
-        ))}
-      </nav>
-      <main>
+      <main className={`view view-${tab}`}>
         {error && (
-          <p className="finding sev-error" role="alert">
+          <p className="alert alert-error" role="alert">
             {error}
           </p>
         )}
@@ -157,6 +196,9 @@ export default function App() {
             busy={busy}
             onSend={(m) => void send(m)}
             onAnswer={answer}
+            results={last?.results ?? null}
+            onOpenResults={() => setTab("results")}
+            notice={t("notice", lang)}
           />
         )}
         {tab === "results" && <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} lang={lang} />}

@@ -8,6 +8,30 @@ const STRINGS = {
     hi: "जानकारी अधूरी हो सकती है। आवेदन से पहले अपने स्थानीय कार्यालय से पुष्टि करें।",
     kn: "ಮಾಹಿತಿ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಸ್ಥಳೀಯ ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ.",
   },
+  tagline: {
+    en: "Find the welfare schemes you can get, and exactly what to do next.",
+    hi: "जानिए कौन-सी सरकारी योजनाएँ आपको मिल सकती हैं, और आगे क्या करना है।",
+    kn: "ನಿಮಗೆ ಸಿಗುವ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳನ್ನು ತಿಳಿಯಿರಿ, ಮತ್ತು ಮುಂದೆ ಏನು ಮಾಡಬೇಕು ಎಂದು ನೋಡಿ.",
+  },
+  seeResults: { en: "See results", hi: "परिणाम देखें", kn: "ಫಲಿತಾಂಶ ನೋಡಿ" },
+  progress: { en: "{n} of {m} done", hi: "{m} में से {n} पूरे", kn: "{m} ರಲ್ಲಿ {n} ಮುಗಿದಿದೆ" },
+  assistantName: { en: "Compass", hi: "कम्पास", kn: "ಕಂಪಾಸ್" },
+  docsHint: {
+    en: "We compare names, dates of birth, gender and address across your documents: the most common reasons forms get rejected.",
+    hi: "हम आपके दस्तावेज़ों में नाम, जन्मतिथि, लिंग और पता मिलाते हैं, जो फ़ॉर्म अस्वीकार होने के सबसे आम कारण हैं।",
+    kn: "ನಿಮ್ಮ ದಾಖಲೆಗಳಲ್ಲಿ ಹೆಸರು, ಜನ್ಮದಿನಾಂಕ, ಲಿಂಗ ಮತ್ತು ವಿಳಾಸವನ್ನು ಹೋಲಿಸುತ್ತೇವೆ: ಅರ್ಜಿ ತಿರಸ್ಕಾರಕ್ಕೆ ಇವೇ ಸಾಮಾನ್ಯ ಕಾರಣಗಳು.",
+  },
+  planHint: {
+    en: "Documents come first, in the order you need them. Tick each step as you finish it.",
+    hi: "पहले दस्तावेज़, उसी क्रम में जिसमें उनकी ज़रूरत है। हर क़दम पूरा होने पर टिक करें।",
+    kn: "ಮೊದಲು ದಾಖಲೆಗಳು, ಅಗತ್ಯವಿರುವ ಕ್ರಮದಲ್ಲಿ. ಪ್ರತಿ ಹಂತ ಮುಗಿದಾಗ ಟಿಕ್ ಮಾಡಿ.",
+  },
+  rulesChecked: { en: "Rules checked", hi: "जाँचे गए नियम", kn: "ಪರಿಶೀಲಿಸಿದ ನಿಯಮಗಳು" },
+  askTitle: { en: "A few quick questions", hi: "कुछ छोटे सवाल", kn: "ಕೆಲವು ಸಣ್ಣ ಪ್ರಶ್ನೆಗಳು" },
+  fieldName: { en: "Name", hi: "नाम", kn: "ಹೆಸರು" },
+  fieldDob: { en: "Date of birth", hi: "जन्मतिथि", kn: "ಜನ್ಮ ದಿನಾಂಕ" },
+  fieldGender: { en: "Gender", hi: "लिंग", kn: "ಲಿಂಗ" },
+  fieldAddress: { en: "Address", hi: "पता", kn: "ವಿಳಾಸ" },
   tabChat: { en: "Chat", hi: "बातचीत", kn: "ಸಂಭಾಷಣೆ" },
   tabResults: { en: "Results", hi: "परिणाम", kn: "ಫಲಿತಾಂಶ" },
   tabPlan: { en: "Plan", hi: "प्लान", kn: "ಪ್ಲಾನ್" },
@@ -48,9 +72,9 @@ const STRINGS = {
   removeDocument: { en: "Remove", hi: "हटाएँ", kn: "ತೆಗೆದುಹಾಕಿ" },
   documentType: { en: "Document type", hi: "दस्तावेज़ का प्रकार", kn: "ದಾಖಲೆಯ ಪ್ರಕಾರ" },
   pasteText: {
-    en: "Paste the document text (needs API key), or fill the fields below",
-    hi: "दस्तावेज़ का टेक्स्ट पेस्ट करें (API key चाहिए), या नीचे भरें",
-    kn: "ದಾಖಲೆಯ ಪಠ್ಯ ಅಂಟಿಸಿ (API key ಬೇಕು), ಅಥವಾ ಕೆಳಗೆ ತುಂಬಿ",
+    en: "Or paste the document text instead (needs an API key)",
+    hi: "या दस्तावेज़ का टेक्स्ट पेस्ट करें (API key चाहिए)",
+    kn: "ಅಥವಾ ದಾಖಲೆಯ ಪಠ್ಯ ಅಂಟಿಸಿ (API key ಬೇಕು)",
   },
   whose: { en: "Whose document?", hi: "किसका दस्तावेज़?", kn: "ಯಾರ ದಾಖಲೆ?" },
   applicant: { en: "Applicant", hi: "आवेदक", kn: "ಅರ್ಜಿದಾರ" },
@@ -67,8 +91,10 @@ const STRINGS = {
 
 export type StringKey = keyof typeof STRINGS;
 
-export function t(key: StringKey, lang: Lang): string {
-  return STRINGS[key][lang] ?? STRINGS[key].en;
+export function t(key: StringKey, lang: Lang, vars?: Record<string, string | number>): string {
+  let s: string = STRINGS[key][lang] ?? STRINGS[key].en;
+  for (const [k, v] of Object.entries(vars ?? {})) s = s.replace(`{${k}}`, String(v));
+  return s;
 }
 
 export const LANGUAGES: { code: Lang; label: string }[] = [

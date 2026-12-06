@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
-import type { Lang, Plan } from "../types";
+import type { Lang, Plan, PlanStep } from "../types";
+import { IconAlert, IconCheck, IconFile, IconPin, IconRoute, IconSparkle } from "./icons";
 
 function useChecked(key: string) {
   const [checked, setChecked] = useState<Record<string, boolean>>(() => {
@@ -14,6 +15,52 @@ function useChecked(key: string) {
     localStorage.setItem(key, JSON.stringify(checked));
   }, [key, checked]);
   return [checked, setChecked] as const;
+}
+
+function Step({
+  s,
+  lang,
+  done,
+  onToggle,
+}: {
+  s: PlanStep;
+  lang: Lang;
+  done: boolean;
+  onToggle: () => void;
+}) {
+  return (
+    <li className={`step ${done ? "done" : ""} kind-${s.kind}`}>
+      <label>
+        <input type="checkbox" checked={done} onChange={onToggle} className="visually-hidden" />
+        <span className="step-num" aria-hidden="true">
+          {done ? <IconCheck size={16} strokeWidth={3} /> : s.order}
+        </span>
+        <span className="step-body">
+          <span className="step-title">
+            {s.name}
+            {s.kind === "enroll_prerequisite" && <em className="pill pill-muted">{t("prerequisite", lang)}</em>}
+            {s.verified === false && <span className="badge badge-warn">{t("notVerified", lang)}</span>}
+          </span>
+          {s.issued_by && (
+            <span className="step-office">
+              <IconPin size={14} />
+              {t("from", lang)}:{" "}
+              {s.office_url ? (
+                <a href={s.office_url} target="_blank" rel="noopener noreferrer">
+                  {s.issued_by}
+                </a>
+              ) : (
+                s.issued_by
+              )}
+            </span>
+          )}
+        </span>
+        <span className={`tick ${done ? "on" : ""}`} aria-hidden="true">
+          <IconCheck size={16} strokeWidth={3} />
+        </span>
+      </label>
+    </li>
+  );
 }
 
 export function PlanView({
@@ -33,61 +80,60 @@ export function PlanView({
   const docs = plan?.steps.filter((s) => s.kind === "obtain_document") ?? [];
   const schemes = plan?.steps.filter((s) => s.kind !== "obtain_document") ?? [];
   const toggle = (id: string) => setChecked((c) => ({ ...c, [id]: !c[id] }));
+  const total = plan?.steps.length ?? 0;
+  const done = plan?.steps.filter((s) => checked[s.target_id]).length ?? 0;
 
   return (
     <div className="plan">
-      <button className="primary" onClick={onMakePlan} disabled={!canPlan || busy}>
-        {busy ? t("loading", lang) : t("makePlan", lang)}
-      </button>
-      {!canPlan && <p className="empty">{t("planEmpty", lang)}</p>}
+      <div className="hero-card">
+        <div className="hero-icon">
+          <IconRoute size={26} />
+        </div>
+        <div className="hero-text">
+          <h2>{t("tabPlan", lang)}</h2>
+          <p>{canPlan ? t("planHint", lang) : t("planEmpty", lang)}</p>
+          {plan && total > 0 && (
+            <div className="progress" aria-label={t("progress", lang, { n: done, m: total })}>
+              <div className="bar">
+                <span style={{ width: `${(100 * done) / total}%` }} />
+              </div>
+              <small>{t("progress", lang, { n: done, m: total })}</small>
+            </div>
+          )}
+        </div>
+        <button className="primary" onClick={onMakePlan} disabled={!canPlan || busy}>
+          <IconSparkle size={18} />
+          {busy ? t("loading", lang) : t("makePlan", lang)}
+        </button>
+      </div>
+
       {plan && (
         <>
-          <h2>{t("documentsFirst", lang)}</h2>
-          <ol className="checklist">
-            {docs.map((s) => (
-              <li key={s.target_id}>
-                <label>
-                  <input type="checkbox" checked={!!checked[s.target_id]} onChange={() => toggle(s.target_id)} />
-                  <span>
-                    <strong>
-                      {s.order}. {s.name}
-                    </strong>
-                    <br />
-                    <small>
-                      {t("from", lang)}:{" "}
-                      {s.office_url ? (
-                        <a href={s.office_url} target="_blank" rel="noopener noreferrer">
-                          {s.issued_by}
-                        </a>
-                      ) : (
-                        s.issued_by
-                      )}
-                    </small>
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ol>
-          <h2>{t("schemesThen", lang)}</h2>
-          <ol className="checklist">
-            {schemes.map((s) => (
-              <li key={s.target_id}>
-                <label>
-                  <input type="checkbox" checked={!!checked[s.target_id]} onChange={() => toggle(s.target_id)} />
-                  <span>
-                    <strong>
-                      {s.order}. {s.name}
-                    </strong>
-                    {s.kind === "enroll_prerequisite" && <em> ({t("prerequisite", lang)})</em>}
-                    {s.verified === false && <span className="badge badge-warn"> ! {t("notVerified", lang)}</span>}
-                  </span>
-                </label>
-              </li>
-            ))}
-          </ol>
+          {docs.length > 0 && (
+            <section className="plan-section">
+              <h3>
+                <IconFile size={18} /> {t("documentsFirst", lang)}
+              </h3>
+              <ol className="timeline">
+                {docs.map((s) => (
+                  <Step key={s.target_id} s={s} lang={lang} done={!!checked[s.target_id]} onToggle={() => toggle(s.target_id)} />
+                ))}
+              </ol>
+            </section>
+          )}
+          <section className="plan-section">
+            <h3>
+              <IconRoute size={18} /> {t("schemesThen", lang)}
+            </h3>
+            <ol className="timeline">
+              {schemes.map((s) => (
+                <Step key={s.target_id} s={s} lang={lang} done={!!checked[s.target_id]} onToggle={() => toggle(s.target_id)} />
+              ))}
+            </ol>
+          </section>
           {plan.conflicts.map((c) => (
-            <p key={`${c.a}-${c.b}`} className="conflict" role="alert">
-              {c.message}
+            <p key={`${c.a}-${c.b}`} className="alert alert-error" role="alert">
+              <IconAlert size={18} /> {c.message}
             </p>
           ))}
         </>

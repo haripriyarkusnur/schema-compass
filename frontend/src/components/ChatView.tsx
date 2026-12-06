@@ -1,13 +1,48 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
-import type { FieldQuestion, Lang } from "../types";
+import type { FieldQuestion, Lang, Results } from "../types";
+import { IconCheck, IconCompass, IconHelp, IconSend, IconX } from "./icons";
 
 export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
 }
 
-function QuestionInput({
+/** Render the assistant's plain-text reply: "- " lines become lists, "Heading:" lines become bold. */
+export function FormattedReply({ text }: { text: string }) {
+  const blocks = text.split(/\n{2,}/);
+  return (
+    <>
+      {blocks.map((block, i) => {
+        const lines = block.split("\n");
+        const items = lines.filter((l) => /^\s*(-|\d+\.)\s+/.test(l));
+        const head = lines.filter((l) => !/^\s*(-|\d+\.)\s+/.test(l));
+        return (
+          <div key={i} className="reply-block">
+            {head.map((h, j) =>
+              h.trim().endsWith(":") && items.length ? (
+                <p key={j} className="reply-head">
+                  {h}
+                </p>
+              ) : (
+                <p key={j}>{h}</p>
+              ),
+            )}
+            {items.length > 0 && (
+              <ul className="reply-list">
+                {items.map((it, j) => (
+                  <li key={j}>{it.replace(/^\s*(-|\d+\.)\s+/, "")}</li>
+                ))}
+              </ul>
+            )}
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function QuestionCard({
   q,
   lang,
   onAnswer,
@@ -24,8 +59,14 @@ function QuestionInput({
     return (
       <fieldset className="question" disabled={disabled}>
         <legend>{q.question}</legend>
-        <button onClick={() => onAnswer(q.field, true)}>{t("yes", lang)}</button>
-        <button onClick={() => onAnswer(q.field, false)}>{t("no", lang)}</button>
+        <div className="chips">
+          <button className="chip chip-yes" onClick={() => onAnswer(q.field, true)}>
+            <IconCheck size={16} strokeWidth={3} /> {t("yes", lang)}
+          </button>
+          <button className="chip chip-no" onClick={() => onAnswer(q.field, false)}>
+            <IconX size={16} strokeWidth={3} /> {t("no", lang)}
+          </button>
+        </div>
       </fieldset>
     );
   }
@@ -33,11 +74,13 @@ function QuestionInput({
     return (
       <fieldset className="question" disabled={disabled}>
         <legend>{q.question}</legend>
-        {q.choices.map((c) => (
-          <button key={c} onClick={() => onAnswer(q.field, c)}>
-            {c}
-          </button>
-        ))}
+        <div className="chips">
+          {q.choices.map((c) => (
+            <button key={c} className="chip" onClick={() => onAnswer(q.field, c)}>
+              {c}
+            </button>
+          ))}
+        </div>
       </fieldset>
     );
   }
@@ -50,8 +93,10 @@ function QuestionInput({
         if (value.trim()) onAnswer(q.field, numeric ? Number(value) : value.trim());
       }}
     >
-      <label htmlFor={id}>{q.question}</label>
-      <div className="row">
+      <label htmlFor={id} className="legend">
+        {q.question}
+      </label>
+      <div className="inline-input">
         <input
           id={id}
           inputMode={numeric ? "numeric" : "text"}
@@ -61,11 +106,28 @@ function QuestionInput({
           onChange={(e) => setValue(e.target.value)}
           disabled={disabled}
         />
-        <button type="submit" disabled={disabled || !value.trim()}>
+        <button type="submit" className="primary" disabled={disabled || !value.trim()}>
           {t("answer", lang)}
         </button>
       </div>
     </form>
+  );
+}
+
+function ResultsStrip({ results, lang, onOpen }: { results: Results; lang: Lang; onOpen: () => void }) {
+  return (
+    <button className="results-strip" onClick={onOpen}>
+      <span className="rs-item rs-eligible">
+        <strong>{results.eligible.length}</strong> {t("eligible", lang)}
+      </span>
+      <span className="rs-item rs-needs_info">
+        <strong>{results.needs_info.length}</strong> {t("needs_info", lang)}
+      </span>
+      <span className="rs-item rs-ineligible">
+        <strong>{results.ineligible.length}</strong> {t("ineligible", lang)}
+      </span>
+      <span className="rs-cta">{t("seeResults", lang)} →</span>
+    </button>
   );
 }
 
@@ -76,6 +138,9 @@ export function ChatView({
   busy,
   onSend,
   onAnswer,
+  results = null,
+  onOpenResults,
+  notice,
 }: {
   messages: ChatMessage[];
   questions: FieldQuestion[];
@@ -83,33 +148,69 @@ export function ChatView({
   busy: boolean;
   onSend: (text: string) => void;
   onAnswer: (field: string, value: unknown) => void;
+  results?: Results | null;
+  onOpenResults?: () => void;
+  notice?: string;
 }) {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Block body on purpose: newer browsers return a Promise from scrollIntoView,
     // and an effect must not return anything but a cleanup function.
-    endRef.current?.scrollIntoView?.({ behavior: "smooth" });
-  }, [messages.length]);
+    endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
+  }, [messages.length, questions.length, busy]);
+
+  const strip = (s: string) => (notice && s.trim().endsWith(notice) ? s.trim().slice(0, -notice.length).trim() : s);
 
   return (
     <div className="chat">
       <div className="log" role="log" aria-live="polite" aria-relevant="additions">
         {messages.map((m, i) => (
-          <div key={i} className={`bubble ${m.role}`}>
-            {m.content}
-          </div>
+          <Fragment key={i}>
+            {m.role === "assistant" ? (
+              <div className="msg msg-assistant">
+                <span className="avatar" aria-hidden="true">
+                  <IconCompass size={18} />
+                </span>
+                <div className="bubble assistant">
+                  <span className="who">{t("assistantName", lang)}</span>
+                  <FormattedReply text={strip(m.content)} />
+                </div>
+              </div>
+            ) : (
+              <div className="msg msg-user">
+                <div className="bubble user">{m.content}</div>
+              </div>
+            )}
+          </Fragment>
         ))}
-        {busy && <div className="bubble assistant pending">{t("loading", lang)}</div>}
+        {busy && (
+          <div className="msg msg-assistant">
+            <span className="avatar" aria-hidden="true">
+              <IconCompass size={18} />
+            </span>
+            <div className="bubble assistant typing" aria-label={t("loading", lang)}>
+              <span />
+              <span />
+              <span />
+            </div>
+          </div>
+        )}
+        {!busy && results && (results.eligible.length > 0 || results.ineligible.length > 0) && onOpenResults && (
+          <ResultsStrip results={results} lang={lang} onOpen={onOpenResults} />
+        )}
+        {!busy && questions.length > 0 && (
+          <div className="questions">
+            <p className="questions-title">
+              <IconHelp size={16} /> {t("askTitle", lang)}
+            </p>
+            {questions.map((q) => (
+              <QuestionCard key={q.field} q={q} lang={lang} onAnswer={onAnswer} disabled={busy} />
+            ))}
+          </div>
+        )}
         <div ref={endRef} />
       </div>
-      {questions.length > 0 && (
-        <div className="questions">
-          {questions.map((q) => (
-            <QuestionInput key={q.field} q={q} lang={lang} onAnswer={onAnswer} disabled={busy} />
-          ))}
-        </div>
-      )}
       <form
         className="composer"
         onSubmit={(e) => {
@@ -124,7 +225,7 @@ export function ChatView({
         </label>
         <textarea
           id="chat-input"
-          rows={2}
+          rows={1}
           value={text}
           placeholder={t("typeMessage", lang)}
           onChange={(e) => setText(e.target.value)}
@@ -136,8 +237,8 @@ export function ChatView({
           }}
           disabled={busy}
         />
-        <button type="submit" className="primary" disabled={busy || !text.trim()}>
-          {t("send", lang)}
+        <button type="submit" className="send" disabled={busy || !text.trim()} aria-label={t("send", lang)}>
+          <IconSend size={20} />
         </button>
       </form>
     </div>
