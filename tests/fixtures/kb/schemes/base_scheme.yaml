@@ -1,0 +1,10 @@
+id: base_scheme
+name: "Base Scheme"
+level: central
+benefit: "Base benefit"
+verified: true
+last_checked: 2026-01-01
+source: {url: "https://example.org/base", clause: "s1"}
+required_documents: [id_card]
+rules:
+  - {id: adult, field: age, op: gte, value: 18, description: "Adult", source: {url: "https://example.org/base", clause: "s1.1"}}

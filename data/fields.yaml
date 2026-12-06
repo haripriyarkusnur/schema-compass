@@ -1,0 +1,116 @@
+# Profile fields that scheme rules may reference.
+# The intake agent asks these questions ONLY for fields the engine reports as missing.
+# Hindi (hi) and Kannada (kn) wording should be reviewed by a native speaker.
+fields:
+  - id: age
+    type: int
+    description: "Applicant's age in completed years"
+    question:
+      en: "How old are you (in years)?"
+      hi: "आपकी उम्र कितने साल है?"
+      kn: "ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು ವರ್ಷ?"
+
+  - id: gender
+    type: enum
+    choices: [male, female, transgender]
+    description: "Applicant's gender"
+    question:
+      en: "What is your gender?"
+      hi: "आपका लिंग क्या है?"
+      kn: "ನಿಮ್ಮ ಲಿಂಗ ಯಾವುದು?"
+
+  - id: state
+    type: str
+    description: "State or union territory of residence"
+    question:
+      en: "Which state do you live in?"
+      hi: "आप किस राज्य में रहते हैं?"
+      kn: "ನೀವು ಯಾವ ರಾಜ್ಯದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?"
+
+  - id: is_indian_citizen
+    type: bool
+    description: "Applicant is an Indian citizen resident in India"
+    question:
+      en: "Are you an Indian citizen living in India?"
+      hi: "क्या आप भारत में रहने वाले भारतीय नागरिक हैं?"
+      kn: "ನೀವು ಭಾರತದಲ್ಲಿ ವಾಸಿಸುವ ಭಾರತೀಯ ಪ್ರಜೆಯೇ?"
+
+  - id: owns_cultivable_land
+    type: bool
+    description: "Applicant's family owns cultivable land recorded in their name"
+    question:
+      en: "Does your family own farm land that is recorded in your name?"
+      hi: "क्या आपके परिवार के नाम पर खेती की ज़मीन दर्ज है?"
+      kn: "ನಿಮ್ಮ ಕುಟುಂಬದ ಹೆಸರಿನಲ್ಲಿ ಕೃಷಿ ಭೂಮಿ ದಾಖಲಾಗಿದೆಯೇ?"
+
+  - id: is_income_tax_payer
+    type: bool
+    description: "Applicant (or a family member, where the scheme says so) paid income tax in the last assessment year"
+    question:
+      en: "Did you or anyone in your family pay income tax last year?"
+      hi: "क्या पिछले साल आपने या आपके परिवार में किसी ने आयकर भरा था?"
+      kn: "ಕಳೆದ ವರ್ಷ ನೀವು ಅಥವಾ ನಿಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಯಾರಾದರೂ ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿಸಿದ್ದೀರಾ?"
+
+  - id: is_government_employee
+    type: bool
+    description: "Applicant is a serving or retired government employee (excluding multi-tasking staff / Class IV / Group D)"
+    question:
+      en: "Are you a serving or retired government employee (other than Group D / Class IV)?"
+      hi: "क्या आप सरकारी कर्मचारी हैं या रह चुके हैं (ग्रुप डी / चतुर्थ श्रेणी को छोड़कर)?"
+      kn: "ನೀವು ಸರ್ಕಾರಿ ನೌಕರರೇ ಅಥವಾ ನಿವೃತ್ತ ಸರ್ಕಾರಿ ನೌಕರರೇ (ಗ್ರೂಪ್ ಡಿ ಹೊರತುಪಡಿಸಿ)?"
+
+  - id: holds_constitutional_post
+    type: bool
+    description: "Applicant holds or held a constitutional post, or is/was an MP, MLA, minister or mayor"
+    question:
+      en: "Do you hold, or have you held, a constitutional post or been an MP, MLA, minister or mayor?"
+      hi: "क्या आप सांसद, विधायक, मंत्री, महापौर या किसी संवैधानिक पद पर हैं या रहे हैं?"
+      kn: "ನೀವು ಸಂಸದ, ಶಾಸಕ, ಸಚಿವ, ಮೇಯರ್ ಅಥವಾ ಸಾಂವಿಧಾನಿಕ ಹುದ್ದೆಯಲ್ಲಿದ್ದೀರಾ ಅಥವಾ ಇದ್ದಿರಾ?"
+
+  - id: is_registered_professional
+    type: bool
+    description: "Applicant is a practising registered professional (doctor, engineer, lawyer, chartered accountant, architect)"
+    question:
+      en: "Are you a practising doctor, engineer, lawyer, chartered accountant or architect?"
+      hi: "क्या आप प्रैक्टिस करने वाले डॉक्टर, इंजीनियर, वकील, चार्टर्ड अकाउंटेंट या आर्किटेक्ट हैं?"
+      kn: "ನೀವು ವೃತ್ತಿನಿರತ ವೈದ್ಯ, ಎಂಜಿನಿಯರ್, ವಕೀಲ, ಚಾರ್ಟರ್ಡ್ ಅಕೌಂಟೆಂಟ್ ಅಥವಾ ವಾಸ್ತುಶಿಲ್ಪಿಯೇ?"
+
+  - id: monthly_pension
+    type: float
+    description: "Monthly pension received, in rupees (0 if none)"
+    question:
+      en: "How much pension do you get each month, in rupees? (Say 0 if none.)"
+      hi: "आपको हर महीने कितनी पेंशन मिलती है, रुपये में? (न हो तो 0 बताएं।)"
+      kn: "ನಿಮಗೆ ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಪಿಂಚಣಿ ಸಿಗುತ್ತದೆ, ರೂಪಾಯಿಗಳಲ್ಲಿ? (ಇಲ್ಲದಿದ್ದರೆ 0 ಹೇಳಿ.)"
+
+  - id: has_savings_bank_account
+    type: bool
+    description: "Applicant has a savings bank (or post office savings) account"
+    question:
+      en: "Do you have a savings bank account (or post office savings account)?"
+      hi: "क्या आपका बैंक या डाकघर में बचत खाता है?"
+      kn: "ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಕಚೇರಿಯಲ್ಲಿ ಉಳಿತಾಯ ಖಾತೆ ಇದೆಯೇ?"
+
+  - id: has_daughter
+    type: bool
+    description: "Applicant is the parent or legal guardian of a girl child"
+    question:
+      en: "Are you the parent or legal guardian of a daughter?"
+      hi: "क्या आप किसी बेटी के माता-पिता या कानूनी अभिभावक हैं?"
+      kn: "ನೀವು ಮಗಳ ತಂದೆ/ತಾಯಿ ಅಥವಾ ಕಾನೂನುಬದ್ಧ ಪೋಷಕರೇ?"
+
+  - id: daughter_age
+    type: int
+    description: "Age in completed years of the daughter the account would be opened for"
+    question:
+      en: "How old is your daughter (in years)?"
+      hi: "आपकी बेटी की उम्र कितने साल है?"
+      kn: "ನಿಮ್ಮ ಮಗಳ ವಯಸ್ಸು ಎಷ್ಟು ವರ್ಷ?"
+
+  - id: ssy_accounts_in_family
+    type: int
+    description: "Number of Sukanya Samriddhi accounts already opened in the family"
+    question:
+      en: "How many Sukanya Samriddhi accounts has your family already opened? (Say 0 if none.)"
+      hi: "आपके परिवार में पहले से कितने सुकन्या समृद्धि खाते खुले हैं? (न हो तो 0 बताएं।)"
+      kn: "ನಿಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಈಗಾಗಲೇ ಎಷ್ಟು ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಖಾತೆಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ? (ಇಲ್ಲದಿದ್ದರೆ 0 ಹೇಳಿ.)"

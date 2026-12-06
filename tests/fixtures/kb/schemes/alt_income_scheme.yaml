@@ -1,0 +1,9 @@
+id: alt_income_scheme
+name: "Alt Income Scheme"
+level: central
+benefit: "Category benefit"
+source: {url: "https://example.org/alt", clause: TODO}
+required_documents: [income_cert, bank_account]
+rules:
+  - {id: income_cap, field: income, op: lt, value: 200000, description: "Income below 2 lakh", source: {url: "https://example.org/alt", clause: "1"}}
+  - {id: category, field: category, op: in, value: [sc, st], description: "SC or ST", source: {url: "https://example.org/alt", clause: "2"}}

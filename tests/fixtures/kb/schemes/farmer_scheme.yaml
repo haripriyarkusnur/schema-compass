@@ -1,0 +1,12 @@
+id: farmer_scheme
+name: "Farmer Scheme"
+level: state
+state: Karnataka
+benefit: "Farmer benefit"
+source: {url: "https://example.org/farmer", clause: TODO}
+required_documents: [land_paper, bank_account]
+prerequisite_schemes: [bank_scheme]
+rules:
+  - {id: is_farmer, field: farmer, op: is_true, description: "Is a farmer", source: {url: "https://example.org/farmer", clause: TODO}}
+  - {id: adult, field: age, op: gte, value: 18, description: "Adult", source: {url: "https://example.org/farmer", clause: TODO}}
+  - {id: state, field: state, op: eq, value: Karnataka, description: "Lives in Karnataka", source: {url: "https://example.org/farmer", clause: TODO}}

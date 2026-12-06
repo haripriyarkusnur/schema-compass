@@ -1,0 +1,47 @@
+# UNVERIFIED SEED DATA. Check every rule against PFRDA's official Atal Pension
+# Yojana scheme documents before setting `verified: true`.
+id: atal_pension
+name: "Atal Pension Yojana (APY)"
+level: central
+benefit: "Guaranteed minimum monthly pension after age 60 in exchange for regular contributions (verify slabs on official site)."
+verified: false
+last_checked: null
+source:
+  url: "https://www.pfrda.org.in/"
+  clause: TODO
+required_documents: [aadhaar, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://www.pfrda.org.in/", clause: TODO}
+  - id: max_age
+    field: age
+    op: lte
+    value: 40
+    description: "Applicant is at most 40 years old at the time of joining"
+    fixable: false
+    source: {url: "https://www.pfrda.org.in/", clause: TODO}
+  - id: savings_account
+    field: has_savings_bank_account
+    op: is_true
+    description: "Applicant has a savings bank or post office savings account"
+    fixable: true
+    source: {url: "https://www.pfrda.org.in/", clause: TODO}
+  - id: not_income_tax_payer
+    field: is_income_tax_payer
+    op: is_false
+    description: "Applicant is not (and has not been) an income-tax payer (exclusion)"
+    fixable: false
+    source: {url: "https://www.pfrda.org.in/", clause: TODO}
+  - id: citizen
+    field: is_indian_citizen
+    op: is_true
+    description: "Applicant is an Indian citizen"
+    fixable: false
+    source: {url: "https://www.pfrda.org.in/", clause: TODO}

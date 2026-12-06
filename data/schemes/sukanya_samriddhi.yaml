@@ -1,0 +1,41 @@
+# UNVERIFIED SEED DATA. Check every rule against the official Sukanya Samriddhi
+# Account Scheme notification / rules before setting `verified: true`.
+id: sukanya_samriddhi
+name: "Sukanya Samriddhi Yojana (SSY)"
+level: central
+benefit: "Small-savings account for a girl child with a government-notified interest rate and tax benefits (verify current terms)."
+verified: false
+last_checked: null
+source:
+  url: "https://www.nsiindia.gov.in/"
+  clause: TODO
+required_documents: [birth_certificate, aadhaar]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: has_daughter
+    field: has_daughter
+    op: is_true
+    description: "Account is opened by the parent or legal guardian of a girl child"
+    fixable: false
+    source: {url: "https://www.nsiindia.gov.in/", clause: TODO}
+  - id: daughter_under_10
+    field: daughter_age
+    op: lt
+    value: 10
+    description: "The girl child is below 10 years of age when the account is opened"
+    fixable: false
+    source: {url: "https://www.nsiindia.gov.in/", clause: TODO}
+  - id: max_two_accounts
+    field: ssy_accounts_in_family
+    op: lt
+    value: 2
+    description: "At most two accounts per family (twins/triplets exception not modelled)"
+    fixable: false
+    source: {url: "https://www.nsiindia.gov.in/", clause: TODO}
+  - id: resident_indian
+    field: is_indian_citizen
+    op: is_true
+    description: "Girl child and guardian are resident Indians"
+    fixable: false
+    source: {url: "https://www.nsiindia.gov.in/", clause: TODO}

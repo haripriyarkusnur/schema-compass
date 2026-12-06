@@ -1,0 +1,59 @@
+# UNVERIFIED SEED DATA. Every rule below must be checked against the official
+# PM-KISAN operational guidelines before `verified` is set to true.
+# Replace each `clause: TODO` with the exact guideline paragraph reference.
+id: pm_kisan
+name: "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)"
+level: central
+benefit: "Income support paid to eligible farmer families in instalments via DBT (amount: verify on official site)."
+verified: false
+last_checked: null
+source:
+  url: "https://pmkisan.gov.in/"
+  clause: TODO
+required_documents: [aadhaar, land_record, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: citizen
+    field: is_indian_citizen
+    op: is_true
+    description: "Applicant is an Indian citizen"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: owns_land
+    field: owns_cultivable_land
+    op: is_true
+    description: "Family owns cultivable land recorded in their name"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: not_income_tax_payer
+    field: is_income_tax_payer
+    op: is_false
+    description: "No family member paid income tax in the last assessment year (exclusion)"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: not_government_employee
+    field: is_government_employee
+    op: is_false
+    description: "Not a serving or retired government employee, other than MTS / Class IV / Group D (exclusion)"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: not_constitutional_post
+    field: holds_constitutional_post
+    op: is_false
+    description: "Does not hold / has not held a constitutional post, and is not a current/former MP, MLA, minister or mayor (exclusion)"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: not_professional
+    field: is_registered_professional
+    op: is_false
+    description: "Not a practising registered professional such as a doctor, engineer, lawyer, CA or architect (exclusion)"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+  - id: pension_below_limit
+    field: monthly_pension
+    op: lt
+    value: 10000
+    description: "Not a pensioner receiving Rs 10,000 or more per month (exclusion)"
+    fixable: false
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}

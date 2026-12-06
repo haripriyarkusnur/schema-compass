@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.env
+.chroma/
+data/raw/
+data/policy_watch_state.json
+.langgraph_state/
+*.sqlite
+frontend/node_modules/
+frontend/dist/
+.DS_Store

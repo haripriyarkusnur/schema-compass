@@ -1,0 +1,37 @@
+# Offices and documents.
+# Office names/URLs are informational and NOT verified; confirm locally.
+offices:
+  - id: uidai
+    name: "UIDAI (Unique Identification Authority of India) - Aadhaar Seva Kendra / enrolment centre"
+    url: "https://uidai.gov.in/"
+  - id: bank_branch
+    name: "Your bank branch (or Business Correspondent / India Post Payments Bank)"
+  - id: revenue_office
+    name: "State Revenue Department (Tahsildar / village accountant office)"
+  - id: birth_registrar
+    name: "Registrar of Births and Deaths (municipality / gram panchayat)"
+
+documents:
+  - id: aadhaar
+    name: "Aadhaar card"
+    issued_by: uidai
+    requires_documents: []
+    fields: [name, dob, gender, address, aadhaar_number]
+
+  - id: bank_passbook
+    name: "Bank account passbook (savings account)"
+    issued_by: bank_branch
+    requires_documents: [aadhaar]
+    fields: [name, account_number, ifsc, address]
+
+  - id: land_record
+    name: "Land ownership record (RoR / khatauni / pahani)"
+    issued_by: revenue_office
+    requires_documents: []
+    fields: [name, survey_number, area_hectares, village]
+
+  - id: birth_certificate
+    name: "Birth certificate"
+    issued_by: birth_registrar
+    requires_documents: []
+    fields: [name, dob, gender, father_name, mother_name]

@@ -1,0 +1,35 @@
+# TEMPLATE - files whose names start with "_" are ignored by the loader.
+# Copy to schemes/<scheme_id>.yaml and fill in.
+#
+# Rules:
+#  * Every rule needs a `source` with the official URL and the exact clause
+#    (section / paragraph number). Use `clause: TODO` until verified.
+#  * `verified: true` is only allowed when NO rule has `clause: TODO`
+#    (scripts/validate_data.py enforces this).
+#  * Fields must be declared in data/fields.yaml; documents in data/documents.yaml.
+#  * ops: eq ne in not_in lt lte gt gte is_true is_false
+#      - is_true / is_false take no `value`
+#      - in / not_in take a list; lt/lte/gt/gte take a number
+#  * `fixable: true` means the applicant can realistically change this
+#    (e.g. open a bank account), so it is surfaced as a near miss.
+id: example_scheme
+name: "Example Scheme (full official name)"
+level: state            # central | state
+state: Karnataka        # required when level is state
+benefit: "One-line summary of the benefit"
+verified: false
+last_checked: null      # YYYY-MM-DD when a human last checked the source
+source:
+  url: "https://official.gov.in/scheme-page"
+  clause: TODO
+required_documents: [aadhaar]
+prerequisite_schemes: []   # scheme ids the applicant must be enrolled in first
+conflicts_with: []         # scheme ids that cannot be availed together
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://official.gov.in/guidelines.pdf", clause: TODO}

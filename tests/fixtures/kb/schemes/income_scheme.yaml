@@ -1,0 +1,9 @@
+id: income_scheme
+name: "Income Scheme"
+level: central
+benefit: "Low-income benefit"
+source: {url: "https://example.org/income", clause: TODO}
+required_documents: [income_cert]
+conflicts_with: [alt_income_scheme]
+rules:
+  - {id: low_income, field: income, op: lt, value: 100000, description: "Income below 1 lakh", source: {url: "https://example.org/income", clause: "2"}}

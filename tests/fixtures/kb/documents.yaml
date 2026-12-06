@@ -1,0 +1,10 @@
+# Synthetic fixture data for tests. Not real schemes.
+offices:
+  - {id: office_a, name: "Office A", url: "https://example.org/a"}
+  - {id: office_b, name: "Office B"}
+documents:
+  - {id: id_card, name: "ID card", issued_by: office_a, fields: [name, dob, gender, address]}
+  - {id: bank_account, name: "Bank account", issued_by: office_b, requires_documents: [id_card], fields: [name, address]}
+  - {id: address_proof, name: "Address proof", issued_by: office_a, requires_documents: [id_card], fields: [name, address]}
+  - {id: income_cert, name: "Income certificate", issued_by: office_b, requires_documents: [address_proof], fields: [name, income]}
+  - {id: land_paper, name: "Land paper", issued_by: office_b, fields: [name]}

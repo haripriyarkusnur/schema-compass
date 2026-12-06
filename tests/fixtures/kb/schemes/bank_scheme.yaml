@@ -1,0 +1,10 @@
+id: bank_scheme
+name: "Bank Scheme"
+level: central
+benefit: "Bank benefit"
+source: {url: "https://example.org/bank", clause: TODO}
+required_documents: [bank_account]
+prerequisite_schemes: [base_scheme]
+rules:
+  - {id: has_bank, field: has_bank, op: is_true, description: "Has a bank account", fixable: true, source: {url: "https://example.org/bank", clause: TODO}}
+  - {id: adult, field: age, op: gte, value: 18, description: "Adult", source: {url: "https://example.org/bank", clause: TODO}}

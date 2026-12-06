@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scheme-compass"
+version = "0.1.0"
+description = "Knowledge graph + MCP server + multi-agent app that turns 'which Indian welfare schemes can I get?' into an ordered action plan."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = [
+    "pydantic>=2.6,<3",
+    "networkx>=3.2",
+    "pyyaml>=6.0",
+    "mcp>=1.2,<2",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+neo4j = ["neo4j>=5.14,<6"]
+rag = ["chromadb>=0.5", "beautifulsoup4>=4.12", "pypdf>=4.0"]
+agents = [
+    "langgraph>=0.2",
+    "langchain-anthropic>=0.3",
+    "langchain-core>=0.3",
+    "anthropic>=0.40",
+    "fastapi>=0.110",
+    "uvicorn[standard]>=0.29",
+]
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.5"]
+all = ["scheme-compass[neo4j,rag,agents,dev]"]
+
+[project.scripts]
+scheme-compass-mcp = "schemegraph.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+markers = [
+    "neo4j: requires a running Neo4j instance",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

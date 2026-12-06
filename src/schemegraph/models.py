@@ -1,0 +1,186 @@
+"""Typed data model for the scheme knowledge graph.
+
+Everything here is plain data. Eligibility logic lives in :mod:`schemegraph.engine`.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+from enum import Enum
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+Op = Literal["eq", "ne", "in", "not_in", "lt", "lte", "gt", "gte", "is_true", "is_false"]
+NUMERIC_OPS = {"lt", "lte", "gt", "gte"}
+LIST_OPS = {"in", "not_in"}
+BOOL_OPS = {"is_true", "is_false"}
+
+FieldType = Literal["int", "float", "bool", "str", "enum"]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Source(_Strict):
+    """Where a fact comes from. ``clause`` is ``"TODO"`` until a human verifies it."""
+
+    url: str
+    clause: str = "TODO"
+
+    @property
+    def is_todo(self) -> bool:
+        return not self.clause.strip() or self.clause.strip().upper() == "TODO"
+
+
+class Rule(_Strict):
+    id: str
+    field: str
+    op: Op
+    value: Any = None
+    description: str
+    fixable: bool = False
+    source: Source
+
+    @model_validator(mode="after")
+    def _check_value_matches_op(self) -> Rule:
+        if self.op in BOOL_OPS and self.value is not None:
+            raise ValueError(f"rule {self.id}: op {self.op} takes no value")
+        if self.op in LIST_OPS and not isinstance(self.value, list):
+            raise ValueError(f"rule {self.id}: op {self.op} needs a list value")
+        if self.op in NUMERIC_OPS and (
+            isinstance(self.value, bool) or not isinstance(self.value, (int, float))
+        ):
+            raise ValueError(f"rule {self.id}: op {self.op} needs a numeric value")
+        if self.op in {"eq", "ne"} and self.value is None:
+            raise ValueError(f"rule {self.id}: op {self.op} needs a value")
+        return self
+
+
+class Office(_Strict):
+    id: str
+    name: str
+    url: str | None = None
+
+
+class Document(_Strict):
+    id: str
+    name: str
+    issued_by: str  # Office id
+    requires_documents: list[str] = Field(default_factory=list)
+    fields: list[str] = Field(default_factory=list)
+
+
+class FieldSpec(_Strict):
+    """A profile field the rules can reference, with questions for the intake agent."""
+
+    id: str
+    type: FieldType
+    description: str
+    choices: list[str] | None = None
+    question: dict[str, str] = Field(default_factory=dict)  # language code -> question text
+
+
+class Scheme(_Strict):
+    id: str
+    name: str
+    level: Literal["central", "state"]
+    state: str | None = None
+    benefit: str
+    rules: list[Rule] = Field(default_factory=list)
+    required_documents: list[str] = Field(default_factory=list)
+    prerequisite_schemes: list[str] = Field(default_factory=list)
+    conflicts_with: list[str] = Field(default_factory=list)
+    verified: bool = False
+    last_checked: date | None = None
+    source: Source
+
+    @model_validator(mode="after")
+    def _check_state(self) -> Scheme:
+        if self.level == "state" and not self.state:
+            raise ValueError(f"scheme {self.id}: state-level schemes need `state`")
+        ids = [r.id for r in self.rules]
+        dupes = {i for i in ids if ids.count(i) > 1}
+        if dupes:
+            raise ValueError(f"scheme {self.id}: duplicate rule ids {sorted(dupes)}")
+        return self
+
+
+# --------------------------------------------------------------------------- results
+
+
+class Outcome(str, Enum):
+    PASS = "pass"
+    FAIL = "fail"
+    UNKNOWN = "unknown"
+
+
+class Status(str, Enum):
+    ELIGIBLE = "eligible"
+    NEEDS_INFO = "needs_info"
+    INELIGIBLE = "ineligible"
+
+
+class RuleResult(BaseModel):
+    rule_id: str
+    field: str
+    op: str
+    expected: Any = None
+    actual: Any = None
+    outcome: Outcome
+    explanation: str
+    fixable: bool
+    source: Source
+
+
+class Decision(BaseModel):
+    scheme_id: str
+    scheme_name: str
+    status: Status
+    verified: bool
+    benefit: str
+    failed_rules: list[RuleResult] = Field(default_factory=list)
+    missing_fields: list[str] = Field(default_factory=list)
+    missing_documents: list[str] = Field(default_factory=list)
+    trace: list[RuleResult] = Field(default_factory=list)
+    source: Source
+
+
+class NearMiss(BaseModel):
+    scheme_id: str
+    scheme_name: str
+    failed_rule: RuleResult
+    fixable: bool
+    unknown_fields: list[str] = Field(default_factory=list)
+
+
+class Conflict(BaseModel):
+    a: str
+    b: str
+    message: str
+
+
+StepKind = Literal["obtain_document", "enroll_prerequisite", "apply"]
+
+
+class PlanStep(BaseModel):
+    order: int
+    kind: StepKind
+    target_id: str
+    name: str
+    issued_by: str | None = None  # office name, for documents
+    office_url: str | None = None
+    depends_on: list[str] = Field(default_factory=list)
+    for_schemes: list[str] = Field(default_factory=list)
+    verified: bool | None = None  # for scheme steps
+
+
+class Plan(BaseModel):
+    steps: list[PlanStep]
+    conflicts: list[Conflict] = Field(default_factory=list)
+    skipped_documents: list[str] = Field(default_factory=list)
+    skipped_schemes: list[str] = Field(default_factory=list)
+
+
+Profile = dict[str, Any]
