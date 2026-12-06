@@ -72,7 +72,10 @@ class Neo4jKB:
 
         driver = GraphDatabase.driver(
             os.environ.get("NEO4J_URI", "bolt://localhost:7687"),
-            auth=(os.environ.get("NEO4J_USER", "neo4j"), os.environ.get("NEO4J_PASSWORD", "password")),
+            auth=(
+                os.environ.get("NEO4J_USER", "neo4j"),
+                os.environ.get("NEO4J_PASSWORD", "password"),
+            ),
         )
         driver.verify_connectivity()
         fields = list(load_catalog().fields.values())

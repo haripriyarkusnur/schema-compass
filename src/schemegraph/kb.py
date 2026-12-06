@@ -28,9 +28,11 @@ class KnowledgeBase(Protocol):
     def document_closure(self, doc_ids: list[str]) -> set[str]:
         """doc_ids plus every document they transitively require."""
         ...
+
     def document_dependencies(self, doc_ids: set[str]) -> dict[str, list[str]]:
         """For each id in doc_ids, the documents it directly requires."""
         ...
+
     def prerequisite_closure(self, scheme_ids: list[str]) -> set[str]:
         """scheme_ids plus every scheme they transitively require."""
         ...

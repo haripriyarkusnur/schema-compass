@@ -81,7 +81,13 @@ async def _run(graph, message, sid="s1", **kw):
 
 async def test_intake_extracts_with_evidence_and_drops_invented_values(tools):
     llm = FakeLLM(
-        turn(updates=[("age", 34, "I am 34"), ("has_bank", True, "I have a bank account"), ("income", 50000, "earn 50k")])
+        turn(
+            updates=[
+                ("age", 34, "I am 34"),
+                ("has_bank", True, "I have a bank account"),
+                ("income", 50000, "earn 50k"),
+            ]
+        )
     )
     graph = build_graph(Deps(tools, llm), InMemorySaver())
     state = await _run(graph, "Hi, I am 34 and I have a bank account")
@@ -96,7 +102,10 @@ async def test_intake_asks_only_missing_fields_two_at_a_time(tools):
     state = await _run(graph, "34")
     asked = [q["field"] for q in state["questions"]]
     assert 1 <= len(asked) <= 2
-    missing = set(state["results"]["missing_fields"][i]["id"] for i in range(len(state["results"]["missing_fields"])))
+    missing = set(
+        state["results"]["missing_fields"][i]["id"]
+        for i in range(len(state["results"]["missing_fields"]))
+    )
     assert set(asked) <= missing
     assert "age" not in asked
 
@@ -197,10 +206,24 @@ async def test_planner_with_nothing_eligible(tools):
 async def test_document_agent_extracts_and_preflights(tools):
     llm = FakeLLM(
         turn(intent="documents"),
-        DocumentExtraction(doc_type="id_card", subject="applicant", name="Ravi Kumar", dob="01/02/1990", gender="M", address=None),
+        DocumentExtraction(
+            doc_type="id_card",
+            subject="applicant",
+            name="Ravi Kumar",
+            dob="01/02/1990",
+            gender="M",
+            address=None,
+        ),
         turn(intent="documents"),
         # model "corrects" the DOB -> not verbatim in the text -> dropped
-        DocumentExtraction(doc_type="bank_account", subject="applicant", name="Ravi Kumaar", dob="1990-02-01", gender=None, address=None),
+        DocumentExtraction(
+            doc_type="bank_account",
+            subject="applicant",
+            name="Ravi Kumaar",
+            dob="1990-02-01",
+            gender=None,
+            address=None,
+        ),
     )
     graph = build_graph(Deps(tools, llm), InMemorySaver())
     await _run(graph, "ID CARD Name: Ravi Kumar DOB: 01/02/1990 Gender: M")
@@ -215,7 +238,9 @@ async def test_document_agent_extracts_and_preflights(tools):
 
 
 async def test_explainer_gives_trace_and_refuses_without_sources(tools):
-    llm = FakeLLM(turn(intent="explain", schemes=["base_scheme"], question="Why must I be an adult?"))
+    llm = FakeLLM(
+        turn(intent="explain", schemes=["base_scheme"], question="Why must I be an adult?")
+    )
     graph = build_graph(Deps(tools, llm), InMemorySaver())
     state = await _run(graph, "Why must I be an adult for base scheme?")
     assert "Base Scheme: needs_info" in state["reply"]

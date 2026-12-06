@@ -32,7 +32,9 @@ class ChatRequest(BaseModel):
     session_id: str = Field(min_length=1, max_length=128)
     message: str = Field(default="", max_length=8000)
     language: Lang | None = None
-    answers: dict[str, Any] = Field(default_factory=dict, description="Direct answers {field: value} from the UI")
+    answers: dict[str, Any] = Field(
+        default_factory=dict, description="Direct answers {field: value} from the UI"
+    )
 
 
 class ChatResponse(BaseModel):
@@ -107,8 +109,12 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
             await client.close()
 
     app = FastAPI(title="scheme-compass", version="0.1.0", lifespan=lifespan)
-    origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",")
-    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
+    origins = os.environ.get("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(
+        ","
+    )
+    app.add_middleware(
+        CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"]
+    )
 
     @app.get("/health")
     async def health():
@@ -142,7 +148,9 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     async def chat(req: ChatRequest):
         config = {"configurable": {"thread_id": req.session_id}}
         try:
-            state = await app.state.graph.ainvoke(turn_input(req.message, req.language, req.answers), config)
+            state = await app.state.graph.ainvoke(
+                turn_input(req.message, req.language, req.answers), config
+            )
         except ToolError as e:
             raise HTTPException(502, f"MCP tool error: {e}") from e
         notice = (await app.state.deps.tools.call("list_schemes", {}))["notice"]
@@ -177,7 +185,8 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
         docs = [x.model_dump(exclude_none=True) for x in req.documents]
         if d.llm is None and any(x.get("text") and not x.get("fields") for x in docs):
             raise HTTPException(
-                422, "Reading document text needs an LLM (set ANTHROPIC_API_KEY); or send extracted `fields`."
+                422,
+                "Reading document text needs an LLM (set ANTHROPIC_API_KEY); or send extracted `fields`.",
             )
         try:
             return await document_agent.check(d, docs, req.scheme_ids)

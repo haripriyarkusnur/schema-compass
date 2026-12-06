@@ -23,7 +23,16 @@ MAX_QUESTIONS = 2
 
 EXPLAIN_WORDS = ("why", "क्यों", "ಯಾಕೆ", "ಏಕೆ", "explain")
 PLAN_WORDS = ("plan", "checklist", "steps", "प्लान", "ಪ್ಲಾನ್", "next step")
-DOC_WORDS = ("aadhaar", "date of birth", "dob", "passbook", "account no", "ifsc", "birth certificate", "document:")
+DOC_WORDS = (
+    "aadhaar",
+    "date of birth",
+    "dob",
+    "passbook",
+    "account no",
+    "ifsc",
+    "birth certificate",
+    "document:",
+)
 
 SYSTEM = """You are the intake assistant of an Indian welfare-scheme helper. You ONLY
 extract facts; a separate rule engine decides eligibility.
@@ -93,13 +102,20 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
             docs = await deps.documents()
             context = {
                 "fields": [
-                    {"id": f["id"], "type": f["type"], "description": f["description"], "choices": f.get("choices")}
+                    {
+                        "id": f["id"],
+                        "type": f["type"],
+                        "description": f["description"],
+                        "choices": f.get("choices"),
+                    }
                     for f in fields.values()
                 ],
                 "documents": [{"id": d["id"], "name": d["name"]} for d in docs],
                 "schemes": [{"id": s["id"], "name": s["name"]} for s in schemes],
                 "pending_questions": [
-                    {"field": f, "question": i18n.question_for(fields[f], lang)} for f in pending if f in fields
+                    {"field": f, "question": i18n.question_for(fields[f], lang)}
+                    for f in pending
+                    if f in fields
                 ],
             }
             history = (state.get("messages") or [])[-6:]
@@ -148,8 +164,14 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     if intent == "explain" and not scheme_ids:
         # Fall back to schemes named in the message.
         lowered = message.casefold()
-        scheme_ids = [s["id"] for s in await deps.schemes() if s["id"] in lowered or s["name"].casefold() in lowered]
-    turn.update(intent=intent, scheme_ids=scheme_ids, question=question, rejected=rejected, notes=notes)
+        scheme_ids = [
+            s["id"]
+            for s in await deps.schemes()
+            if s["id"] in lowered or s["name"].casefold() in lowered
+        ]
+    turn.update(
+        intent=intent, scheme_ids=scheme_ids, question=question, rejected=rejected, notes=notes
+    )
     return {
         "profile": profile,
         "held_documents": held,
@@ -177,7 +199,9 @@ async def ask(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     lang = state.get("language") or "en"
     turn = state.get("turn") or {}
     rejected = turn.get("rejected") or {}
-    ranked = [f for f in rejected if f in fields] + [f for f in rank_missing_fields(results) if f not in rejected]
+    ranked = [f for f in rejected if f in fields] + [
+        f for f in rank_missing_fields(results) if f not in rejected
+    ]
     chosen = ranked[:MAX_QUESTIONS]
     questions = [
         {
@@ -194,5 +218,7 @@ async def ask(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     if "no_llm" in (turn.get("notes") or []):
         parts.append(i18n.t("no_llm", lang))
     if questions:
-        parts.append(i18n.t("ask_intro", lang) + "\n" + "\n".join(f"- {q['question']}" for q in questions))
+        parts.append(
+            i18n.t("ask_intro", lang) + "\n" + "\n".join(f"- {q['question']}" for q in questions)
+        )
     return {"questions": questions, "asked_fields": chosen, "parts": parts}

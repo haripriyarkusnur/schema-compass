@@ -24,7 +24,10 @@ def load(data_dir: str | None, reset: bool, driver=None, database: str | None = 
 
         driver = GraphDatabase.driver(
             os.environ.get("NEO4J_URI", "bolt://localhost:7687"),
-            auth=(os.environ.get("NEO4J_USER", "neo4j"), os.environ.get("NEO4J_PASSWORD", "password")),
+            auth=(
+                os.environ.get("NEO4J_USER", "neo4j"),
+                os.environ.get("NEO4J_PASSWORD", "password"),
+            ),
         )
         close = True
     try:

@@ -35,7 +35,12 @@ def build_graph(cat: Catalog) -> nx.MultiDiGraph:
             name=d.name,
             fields=list(d.fields),
         )
-        g.add_edge(node_key("Document", d.id), node_key("Office", d.issued_by), key="ISSUED_BY", type="ISSUED_BY")
+        g.add_edge(
+            node_key("Document", d.id),
+            node_key("Office", d.issued_by),
+            key="ISSUED_BY",
+            type="ISSUED_BY",
+        )
         for pos, dep in enumerate(d.requires_documents):
             g.add_edge(
                 node_key("Document", d.id),
@@ -81,11 +86,17 @@ def build_graph(cat: Catalog) -> nx.MultiDiGraph:
             )
             g.add_edge(sk, rk, key="ELIGIBLE_IF", type="ELIGIBLE_IF")
         for pos, d in enumerate(s.required_documents):
-            g.add_edge(sk, node_key("Document", d), key="REQUIRES_DOC", type="REQUIRES_DOC", position=pos)
+            g.add_edge(
+                sk, node_key("Document", d), key="REQUIRES_DOC", type="REQUIRES_DOC", position=pos
+            )
         for pos, p in enumerate(s.prerequisite_schemes):
-            g.add_edge(sk, node_key("Scheme", p), key="PREREQUISITE", type="PREREQUISITE", position=pos)
+            g.add_edge(
+                sk, node_key("Scheme", p), key="PREREQUISITE", type="PREREQUISITE", position=pos
+            )
         for pos, c in enumerate(s.conflicts_with):
-            g.add_edge(sk, node_key("Scheme", c), key="CONFLICTS_WITH", type="CONFLICTS_WITH", position=pos)
+            g.add_edge(
+                sk, node_key("Scheme", c), key="CONFLICTS_WITH", type="CONFLICTS_WITH", position=pos
+            )
     return g
 
 
@@ -103,13 +114,20 @@ def cypher_literal(v: Any) -> str:
 
 
 def _props(attrs: dict[str, Any]) -> str:
-    items = [f"{k}: {cypher_literal(v)}" for k, v in sorted(attrs.items()) if k != "label" and v is not None]
+    items = [
+        f"{k}: {cypher_literal(v)}"
+        for k, v in sorted(attrs.items())
+        if k != "label" and v is not None
+    ]
     return "{" + ", ".join(items) + "}"
 
 
 def to_cypher(g: nx.MultiDiGraph) -> list[str]:
     """Idempotent Cypher statements (MERGE) that recreate the graph in Neo4j."""
-    stmts = [f"CREATE CONSTRAINT {lbl.lower()}_id IF NOT EXISTS FOR (n:{lbl}) REQUIRE n.id IS UNIQUE" for lbl in LABELS]
+    stmts = [
+        f"CREATE CONSTRAINT {lbl.lower()}_id IF NOT EXISTS FOR (n:{lbl}) REQUIRE n.id IS UNIQUE"
+        for lbl in LABELS
+    ]
     for _, attrs in sorted(g.nodes(data=True)):
         label, id_ = attrs["label"], attrs["id"]
         props = {k: v for k, v in attrs.items() if k not in ("label", "id")}

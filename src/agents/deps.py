@@ -39,6 +39,8 @@ class Deps:
         assert self.llm is not None
         return await asyncio.to_thread(self.llm.complete_json, system, messages, schema)
 
-    async def llm_text(self, system: str, messages: list[dict[str, str]], max_tokens: int = 1024) -> str:
+    async def llm_text(
+        self, system: str, messages: list[dict[str, str]], max_tokens: int = 1024
+    ) -> str:
         assert self.llm is not None
         return await asyncio.to_thread(self.llm.complete, system, messages, max_tokens)

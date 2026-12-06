@@ -22,7 +22,9 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
 
     # The rule engine's own trace answers "why am I (not) eligible" deterministically.
     decision = (
-        await deps.tools.call("explain_decision", {"scheme_id": sid, "profile": state.get("profile") or {}})
+        await deps.tools.call(
+            "explain_decision", {"scheme_id": sid, "profile": state.get("profile") or {}}
+        )
     ).get("decision")
     if decision:
         lines = [f"{decision['scheme_name']}: {decision['status']}"]
@@ -34,7 +36,9 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     if answer:
         text = answer["answer"]
         if answer["citations"]:
-            text += "\n" + "\n".join(f"[{c['index']}] {c['url']} ({c['section']})" for c in answer["citations"])
+            text += "\n" + "\n".join(
+                f"[{c['index']}] {c['url']} ({c['section']})" for c in answer["citations"]
+            )
         parts.append(text)
     elif rag.get("error"):
         parts.append(f"(Source search unavailable: {rag['error']})")

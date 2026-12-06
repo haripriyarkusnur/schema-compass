@@ -37,25 +37,33 @@ def test_fixture_loads_and_ignores_underscore_files(catalog):
 
 
 def test_unknown_document_reference(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["required_documents"].append("ghost"))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["required_documents"].append("ghost")
+    )
     with pytest.raises(DataError, match="unknown document 'ghost'"):
         load_catalog(tmp_kb)
 
 
 def test_unknown_prerequisite_reference(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d.update(prerequisite_schemes=["ghost"]))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d.update(prerequisite_schemes=["ghost"])
+    )
     with pytest.raises(DataError, match="unknown prerequisite"):
         load_catalog(tmp_kb)
 
 
 def test_unknown_conflict_reference(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d.update(conflicts_with=["ghost"]))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d.update(conflicts_with=["ghost"])
+    )
     with pytest.raises(DataError, match="conflicts with unknown"):
         load_catalog(tmp_kb)
 
 
 def test_unknown_field_reference(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["rules"][0].update(field="shoe_size"))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["rules"][0].update(field="shoe_size")
+    )
     with pytest.raises(DataError, match="unknown field"):
         load_catalog(tmp_kb)
 
@@ -78,13 +86,18 @@ def test_document_dependency_cycle(tmp_kb):
 
 
 def test_prerequisite_cycle(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d.update(prerequisite_schemes=["farmer_scheme"]))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml",
+        lambda d: d.update(prerequisite_schemes=["farmer_scheme"]),
+    )
     with pytest.raises(DataError, match="prerequisite cycle"):
         load_catalog(tmp_kb)
 
 
 def test_invalid_rule_reports_file(tmp_kb):
-    _edit_yaml(tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["rules"][0].update(op="between"))
+    _edit_yaml(
+        tmp_kb / "schemes" / "base_scheme.yaml", lambda d: d["rules"][0].update(op="between")
+    )
     with pytest.raises(DataError, match="base_scheme.yaml"):
         load_catalog(tmp_kb)
 

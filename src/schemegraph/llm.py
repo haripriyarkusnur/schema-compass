@@ -21,7 +21,9 @@ T = TypeVar("T", bound=BaseModel)
 
 
 class LLM(Protocol):
-    def complete(self, system: str, messages: list[dict[str, str]], max_tokens: int = 2048) -> str: ...
+    def complete(
+        self, system: str, messages: list[dict[str, str]], max_tokens: int = 2048
+    ) -> str: ...
 
     def complete_json(self, system: str, messages: list[dict[str, str]], schema: type[T]) -> T: ...
 
@@ -50,13 +52,19 @@ class AnthropicLLM:
 
         chat = self._chat_cls(model=self.model, max_tokens=max_tokens)
         lc = [SystemMessage(content=system)] + [
-            HumanMessage(content=m["content"]) if m["role"] == "user" else AIMessage(content=m["content"])
+            HumanMessage(content=m["content"])
+            if m["role"] == "user"
+            else AIMessage(content=m["content"])
             for m in messages
         ]
         out = chat.invoke(lc)
         content = out.content
         if isinstance(content, list):  # content blocks (text + thinking)
-            content = "".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+            content = "".join(
+                b.get("text", "")
+                for b in content
+                if isinstance(b, dict) and b.get("type") == "text"
+            )
         return str(content).strip()
 
     def complete_json(self, system: str, messages: list[dict[str, str]], schema: type[T]) -> T:
@@ -68,7 +76,9 @@ class AnthropicLLM:
             output_format=schema,
         )
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
-            raise LLMUnavailable(f"model returned no structured output (stop_reason={resp.stop_reason})")
+            raise LLMUnavailable(
+                f"model returned no structured output (stop_reason={resp.stop_reason})"
+            )
         return resp.parsed_output
 
 

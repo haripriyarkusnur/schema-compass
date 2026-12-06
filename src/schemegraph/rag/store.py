@@ -104,7 +104,10 @@ class SourceStore:
         self.collection.upsert(
             ids=list(uniq),
             documents=[c.text for c in uniq.values()],
-            metadatas=[{"scheme_id": c.scheme_id, "url": c.url, "section": c.section} for c in uniq.values()],
+            metadatas=[
+                {"scheme_id": c.scheme_id, "url": c.url, "section": c.section}
+                for c in uniq.values()
+            ],
         )
         return len(uniq)
 
@@ -117,8 +120,20 @@ class SourceStore:
     def query(self, question: str, scheme_id: str, k: int = 4) -> list[Chunk]:
         if self.count() == 0:
             return []
-        res = self.collection.query(query_texts=[question], n_results=k, where={"scheme_id": scheme_id})
+        res = self.collection.query(
+            query_texts=[question], n_results=k, where={"scheme_id": scheme_id}
+        )
         out = []
-        for text, meta, dist in zip(res["documents"][0], res["metadatas"][0], res["distances"][0]):
-            out.append(Chunk(text=text, scheme_id=meta["scheme_id"], url=meta["url"], section=meta["section"], distance=float(dist)))
+        for text, meta, dist in zip(
+            res["documents"][0], res["metadatas"][0], res["distances"][0], strict=True
+        ):
+            out.append(
+                Chunk(
+                    text=text,
+                    scheme_id=meta["scheme_id"],
+                    url=meta["url"],
+                    section=meta["section"],
+                    distance=float(dist),
+                )
+            )
         return out

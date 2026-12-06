@@ -38,8 +38,24 @@ def test_score_counts_errors():
 
 def test_preflight_metrics():
     cases = [
-        {"id": "1", "injection": "i", "documents": [{"doc_type": "a", "fields": {"name": "Ravi Kumar"}}, {"doc_type": "b", "fields": {"name": "Prakash Rao"}}], "expected": [{"field": "name", "severity": "error"}]},
-        {"id": "2", "injection": "i", "documents": [{"doc_type": "a", "fields": {"gender": "M"}}, {"doc_type": "b", "fields": {"gender": "F"}}], "expected": []},
+        {
+            "id": "1",
+            "injection": "i",
+            "documents": [
+                {"doc_type": "a", "fields": {"name": "Ravi Kumar"}},
+                {"doc_type": "b", "fields": {"name": "Prakash Rao"}},
+            ],
+            "expected": [{"field": "name", "severity": "error"}],
+        },
+        {
+            "id": "2",
+            "injection": "i",
+            "documents": [
+                {"doc_type": "a", "fields": {"gender": "M"}},
+                {"doc_type": "b", "fields": {"gender": "F"}},
+            ],
+            "expected": [],
+        },
     ]
     pf = run_eval.eval_preflight(cases)
     assert (pf["tp"], pf["fp"], pf["fn"]) == (1, 1, 0)

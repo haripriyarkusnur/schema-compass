@@ -61,7 +61,10 @@ def fetch(url: str, timeout: float = 30.0) -> tuple[bytes, str]:
     import httpx
 
     with httpx.Client(
-        follow_redirects=True, timeout=timeout, headers={"User-Agent": USER_AGENT}, verify=_ssl_context()
+        follow_redirects=True,
+        timeout=timeout,
+        headers={"User-Agent": USER_AGENT},
+        verify=_ssl_context(),
     ) as c:
         r = c.get(url)
         r.raise_for_status()
@@ -73,7 +76,9 @@ def html_sections(html: bytes | str) -> list[tuple[str, str]]:
     from bs4 import BeautifulSoup
 
     soup = BeautifulSoup(html, "html.parser")
-    for tag in soup(["script", "style", "noscript", "nav", "footer"]):  # not <form>: ASP.NET wraps the page in one
+    for tag in soup(
+        ["script", "style", "noscript", "nav", "footer"]
+    ):  # not <form>: ASP.NET wraps the page in one
         tag.decompose()
     title = (soup.title.get_text(" ", strip=True) if soup.title else "") or "Page"
     blocks: list[tuple[str, str]] = []

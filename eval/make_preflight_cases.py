@@ -17,10 +17,30 @@ import yaml
 OUT = Path(__file__).resolve().parents[1] / "data" / "eval" / "preflight_cases.yaml"
 
 PEOPLE = [
-    {"name": "Ravi Kumar", "dob": "14/03/1988", "gender": "Male", "address": "12 MG Road, Mysuru, Karnataka 570001"},
-    {"name": "Lakshmi Devi", "dob": "02/11/1975", "gender": "Female", "address": "House 4, Ward 7, Hubballi, Dharwad, Karnataka 580020"},
-    {"name": "Mohammed Irfan Shaikh", "dob": "21/07/1992", "gender": "Male", "address": "Plot 9, Station Road, Gulbarga, Karnataka 585101"},
-    {"name": "Sunita Yadav", "dob": "05/01/1983", "gender": "Female", "address": "Village Rampur, Tehsil Sadar, Gorakhpur, Uttar Pradesh 273001"},
+    {
+        "name": "Ravi Kumar",
+        "dob": "14/03/1988",
+        "gender": "Male",
+        "address": "12 MG Road, Mysuru, Karnataka 570001",
+    },
+    {
+        "name": "Lakshmi Devi",
+        "dob": "02/11/1975",
+        "gender": "Female",
+        "address": "House 4, Ward 7, Hubballi, Dharwad, Karnataka 580020",
+    },
+    {
+        "name": "Mohammed Irfan Shaikh",
+        "dob": "21/07/1992",
+        "gender": "Male",
+        "address": "Plot 9, Station Road, Gulbarga, Karnataka 585101",
+    },
+    {
+        "name": "Sunita Yadav",
+        "dob": "05/01/1983",
+        "gender": "Female",
+        "address": "Village Rampur, Tehsil Sadar, Gorakhpur, Uttar Pradesh 273001",
+    },
 ]
 
 # (injection id, function(person) -> second document's fields, expected findings, note)
@@ -29,15 +49,55 @@ INJECTIONS = [
     ("case_punct", lambda p: {**p, "name": p["name"].upper() + "."}, [], "case/punctuation only"),
     ("dob_reformat", lambda p: {**p, "dob": _iso(p["dob"])}, [], "same date, ISO format"),
     ("year_only", lambda p: {**p, "dob": p["dob"][-4:]}, [], "year of birth only, same year"),
-    ("address_abbrev", lambda p: {**p, "address": " ".join(p["address"].split()[:4])}, [], "shortened address"),
-    ("name_reorder", lambda p: {**p, "name": " ".join(reversed(p["name"].split()))}, [("name", "warning")], "surname first"),
-    ("name_typo", lambda p: {**p, "name": _typo(p["name"])}, [("name", "warning")], "one-letter spelling slip"),
-    ("name_other_person", lambda p: {**p, "name": "Prakash Rao"}, [("name", "error")], "a different person"),
-    ("dob_day_month_swap", lambda p: {**p, "dob": _swap(p["dob"])}, [("dob", "error")], "day/month swapped"),
-    ("dob_year_off", lambda p: {**p, "dob": p["dob"][:-1] + str((int(p["dob"][-1]) + 1) % 10)}, [("dob", "error")], "wrong year"),
-    ("gender_flip", lambda p: {**p, "gender": "Female" if p["gender"] == "Male" else "Male"}, [("gender", "error")], "gender differs"),
+    (
+        "address_abbrev",
+        lambda p: {**p, "address": " ".join(p["address"].split()[:4])},
+        [],
+        "shortened address",
+    ),
+    (
+        "name_reorder",
+        lambda p: {**p, "name": " ".join(reversed(p["name"].split()))},
+        [("name", "warning")],
+        "surname first",
+    ),
+    (
+        "name_typo",
+        lambda p: {**p, "name": _typo(p["name"])},
+        [("name", "warning")],
+        "one-letter spelling slip",
+    ),
+    (
+        "name_other_person",
+        lambda p: {**p, "name": "Prakash Rao"},
+        [("name", "error")],
+        "a different person",
+    ),
+    (
+        "dob_day_month_swap",
+        lambda p: {**p, "dob": _swap(p["dob"])},
+        [("dob", "error")],
+        "day/month swapped",
+    ),
+    (
+        "dob_year_off",
+        lambda p: {**p, "dob": p["dob"][:-1] + str((int(p["dob"][-1]) + 1) % 10)},
+        [("dob", "error")],
+        "wrong year",
+    ),
+    (
+        "gender_flip",
+        lambda p: {**p, "gender": "Female" if p["gender"] == "Male" else "Male"},
+        [("gender", "error")],
+        "gender differs",
+    ),
     ("gender_abbrev", lambda p: {**p, "gender": p["gender"][0]}, [], "M/F abbreviation"),
-    ("address_moved", lambda p: {**p, "address": "Flat 22, Lake View Apartments, Whitefield, Bengaluru 560066"}, [("address", "warning")], "different address"),
+    (
+        "address_moved",
+        lambda p: {**p, "address": "Flat 22, Lake View Apartments, Whitefield, Bengaluru 560066"},
+        [("address", "warning")],
+        "different address",
+    ),
     (
         "name_and_dob",
         lambda p: {**p, "name": "Prakash Rao", "dob": _swap(p["dob"])},
@@ -49,7 +109,12 @@ INJECTIONS = [
 # Hard, realistic cases a clerk would treat as a *warning* (probably same person).
 HARD = [
     ("Ravi Kumar", "R. Kumar", [("name", "warning")], "initial instead of first name"),
-    ("Mohammed Irfan Shaikh", "Mohd Irfan Shaikh", [("name", "warning")], "common abbreviation Mohd"),
+    (
+        "Mohammed Irfan Shaikh",
+        "Mohd Irfan Shaikh",
+        [("name", "warning")],
+        "common abbreviation Mohd",
+    ),
     ("Lakshmi Devi", "Laxmi Devi", [("name", "warning")], "transliteration variant"),
     ("Sunita Yadav", "Sunita Devi Yadav", [("name", "warning")], "middle name added"),
 ]
@@ -113,7 +178,10 @@ def main() -> None:
         "# careful reviewer would want flagged (field + severity), not what the checker does.\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(header + yaml.safe_dump({"cases": build()}, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    OUT.write_text(
+        header + yaml.safe_dump({"cases": build()}, allow_unicode=True, sort_keys=False),
+        encoding="utf-8",
+    )
     print(f"wrote {OUT}")
 
 

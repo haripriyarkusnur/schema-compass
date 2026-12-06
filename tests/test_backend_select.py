@@ -23,6 +23,14 @@ def test_neo4j_backend_satisfies_interface():
     pytest.importorskip("neo4j")
     from schemegraph.neo4j_backend import Neo4jKB
 
-    for name in ("list_schemes", "get_scheme", "get_document", "get_office", "list_fields",
-                 "document_closure", "document_dependencies", "prerequisite_closure"):
+    for name in (
+        "list_schemes",
+        "get_scheme",
+        "get_document",
+        "get_office",
+        "list_fields",
+        "document_closure",
+        "document_dependencies",
+        "prerequisite_closure",
+    ):
         assert callable(getattr(Neo4jKB, name))

@@ -71,16 +71,29 @@ def explain_with_sources(
     if not hits:
         return _refuse(scheme_id, "no relevant source passages retrieved")
     citations = [
-        Citation(index=i, url=c.url, section=c.section, snippet=c.text[:300]) for i, c in enumerate(hits, start=1)
+        Citation(index=i, url=c.url, section=c.section, snippet=c.text[:300])
+        for i, c in enumerate(hits, start=1)
     ]
     llm = llm if llm is not None else (get_llm() if use_llm else None)
     if llm is None:
         # No LLM configured: return the passages themselves (still cited, still no guessing).
         body = "\n".join(f"[{c.index}] {c.snippet}" for c in citations)
-        return Answer(answered=True, answer=f"Relevant passages from official sources:\n{body}", citations=citations, mode="extractive")
+        return Answer(
+            answered=True,
+            answer=f"Relevant passages from official sources:\n{body}",
+            citations=citations,
+            mode="extractive",
+        )
 
-    context = "\n\n".join(f"[{c.index}] ({c.url} - {c.section})\n{h.text}" for c, h in zip(citations, hits))
-    text = llm.complete(SYSTEM, [{"role": "user", "content": f"Sources:\n{context}\n\nQuestion: {question}"}], max_tokens=600)
+    context = "\n\n".join(
+        f"[{c.index}] ({c.url} - {c.section})\n{h.text}"
+        for c, h in zip(citations, hits, strict=True)
+    )
+    text = llm.complete(
+        SYSTEM,
+        [{"role": "user", "content": f"Sources:\n{context}\n\nQuestion: {question}"}],
+        max_tokens=600,
+    )
     if NOT_FOUND in text:
         return _refuse(scheme_id, "sources retrieved but they do not answer the question")
     used = {int(n) for n in re.findall(r"\[(\d+)\]", text)}

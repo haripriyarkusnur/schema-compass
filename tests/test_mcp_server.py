@@ -23,7 +23,9 @@ def _payload(result) -> dict:
 @pytest.fixture
 def server_params():
     env = {**os.environ, "SCHEME_DATA_DIR": str(FIXTURE_KB), "GRAPH_BACKEND": "memory"}
-    return StdioServerParameters(command=sys.executable, args=["-m", "schemegraph.mcp_server"], env=env)
+    return StdioServerParameters(
+        command=sys.executable, args=["-m", "schemegraph.mcp_server"], env=env
+    )
 
 
 async def test_lists_tools_and_plans_over_stdio(server_params):
@@ -51,10 +53,17 @@ async def test_lists_tools_and_plans_over_stdio(server_params):
             assert data["plan"]["skipped_documents"] == ["id_card"]
 
             elig = _payload(
-                await session.call_tool("find_eligible_schemes", {"profile": {"age": 30, "has_bank": True}})
+                await session.call_tool(
+                    "find_eligible_schemes", {"profile": {"age": 30, "has_bank": True}}
+                )
             )
             assert {d["scheme_id"] for d in elig["eligible"]} == {"base_scheme", "bank_scheme"}
-            assert {f["id"] for f in elig["missing_fields"]} == {"income", "category", "farmer", "state"}
+            assert {f["id"] for f in elig["missing_fields"]} == {
+                "income",
+                "category",
+                "farmer",
+                "state",
+            }
             assert "notice" in elig
 
             err = _payload(await session.call_tool("get_scheme", {"scheme_id": "nope"}))

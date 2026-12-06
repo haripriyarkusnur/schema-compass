@@ -6,7 +6,7 @@ Everything here is plain data. Eligibility logic lives in :mod:`schemegraph.engi
 from __future__ import annotations
 
 from datetime import date
-from enum import Enum
+from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -110,13 +110,13 @@ class Scheme(_Strict):
 # --------------------------------------------------------------------------- results
 
 
-class Outcome(str, Enum):
+class Outcome(StrEnum):
     PASS = "pass"
     FAIL = "fail"
     UNKNOWN = "unknown"
 
 
-class Status(str, Enum):
+class Status(StrEnum):
     ELIGIBLE = "eligible"
     NEEDS_INFO = "needs_info"
     INELIGIBLE = "ineligible"

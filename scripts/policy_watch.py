@@ -15,7 +15,7 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from schemegraph.loader import load_catalog
@@ -45,7 +45,7 @@ def text_hash(url: str, content: bytes, content_type: str) -> str:
 
 def run(state_path: Path, data_dir: str | None = None, fetcher=fetch) -> dict:
     previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
-    now = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    now = datetime.now(UTC).isoformat(timespec="seconds")
     current, changed, new, errors = {}, [], [], []
     for url, schemes in sorted(watched_urls(data_dir).items()):
         try:
@@ -60,11 +60,23 @@ def run(state_path: Path, data_dir: str | None = None, fetcher=fetch) -> dict:
         if url not in previous:
             new.append({"url": url, "schemes": sorted(schemes)})
         elif previous[url]["hash"] != h:
-            changed.append({"url": url, "schemes": sorted(schemes), "previous_check": previous[url]["checked_at"]})
+            changed.append(
+                {
+                    "url": url,
+                    "schemes": sorted(schemes),
+                    "previous_check": previous[url]["checked_at"],
+                }
+            )
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state_path.write_text(json.dumps(current, indent=2), encoding="utf-8")
     flagged = sorted({s for c in changed for s in c["schemes"]})
-    return {"checked_at": now, "changed": changed, "new": new, "errors": errors, "flagged_schemes": flagged}
+    return {
+        "checked_at": now,
+        "changed": changed,
+        "new": new,
+        "errors": errors,
+        "flagged_schemes": flagged,
+    }
 
 
 def to_markdown(result: dict) -> str:
@@ -73,7 +85,11 @@ def to_markdown(result: dict) -> str:
         lines += ["**Re-verify these schemes:** " + ", ".join(result["flagged_schemes"]), ""]
     else:
         lines += ["No source changes detected.", ""]
-    for title, key in (("Changed", "changed"), ("Newly watched", "new"), ("Fetch errors", "errors")):
+    for title, key in (
+        ("Changed", "changed"),
+        ("Newly watched", "new"),
+        ("Fetch errors", "errors"),
+    ):
         if result[key]:
             lines.append(f"## {title}")
             for item in result[key]:
@@ -84,7 +100,9 @@ def to_markdown(result: dict) -> str:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--state", default="data/policy_watch_state.json")
     ap.add_argument("--report", default=None)
     ap.add_argument("--data-dir", default=None)

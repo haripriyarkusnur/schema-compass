@@ -149,9 +149,7 @@ def eval_rule(rule: Rule, profile: Profile) -> RuleResult:
 # --------------------------------------------------------------------------- documents
 
 
-def needed_documents(
-    kb: KnowledgeBase, roots: Iterable[str], held: Iterable[str] = ()
-) -> set[str]:
+def needed_documents(kb: KnowledgeBase, roots: Iterable[str], held: Iterable[str] = ()) -> set[str]:
     """Documents reachable from ``roots`` via REQUIRES_DOC, not descending past held ones.
 
     A held document's own prerequisites are not needed again for it.
@@ -233,9 +231,7 @@ def evaluate_all(
 def find_eligible(
     kb: KnowledgeBase, profile: Profile, held_documents: Iterable[str] = ()
 ) -> list[Decision]:
-    return [
-        d for d in evaluate_all(kb, profile, held_documents) if d.status is Status.ELIGIBLE
-    ]
+    return [d for d in evaluate_all(kb, profile, held_documents) if d.status is Status.ELIGIBLE]
 
 
 def group_by_status(decisions: list[Decision]) -> dict[str, list[Decision]]:
@@ -356,9 +352,7 @@ def plan(
             if p in schemes:
                 g.add_edge(p, sid)
     target_set = set(targets)
-    order = nx.lexicographical_topological_sort(
-        g, key=lambda n: (1 if n in target_set else 0, n)
-    )
+    order = nx.lexicographical_topological_sort(g, key=lambda n: (1 if n in target_set else 0, n))
     for sid in order:
         s = schemes[sid]
         steps.append(

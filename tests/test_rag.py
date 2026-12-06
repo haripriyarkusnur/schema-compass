@@ -70,25 +70,35 @@ def test_answers_with_citations(store):
 
 def test_refuses_when_nothing_relevant(store):
     llm = FakeLLM("should not be called")
-    a = explain_with_sources("What is the capital of France?", "farmer_scheme", store=store, llm=llm)
+    a = explain_with_sources(
+        "What is the capital of France?", "farmer_scheme", store=store, llm=llm
+    )
     assert not a.answered and a.mode == "refused"
     assert llm.calls == []
 
 
 def test_refuses_for_other_scheme(store):
-    a = explain_with_sources("Why are pensioners excluded?", "other_scheme", store=store, llm=FakeLLM("x [1]"))
+    a = explain_with_sources(
+        "Why are pensioners excluded?", "other_scheme", store=store, llm=FakeLLM("x [1]")
+    )
     assert not a.answered
 
 
 def test_refuses_when_llm_says_not_found_or_cites_nothing(store):
-    a = explain_with_sources("Why are pensioners excluded?", "farmer_scheme", store=store, llm=FakeLLM("NOT_IN_SOURCES"))
+    a = explain_with_sources(
+        "Why are pensioners excluded?", "farmer_scheme", store=store, llm=FakeLLM("NOT_IN_SOURCES")
+    )
     assert not a.answered
-    a = explain_with_sources("Why are pensioners excluded?", "farmer_scheme", store=store, llm=FakeLLM("Because."))
+    a = explain_with_sources(
+        "Why are pensioners excluded?", "farmer_scheme", store=store, llm=FakeLLM("Because.")
+    )
     assert not a.answered
 
 
 def test_extractive_mode_without_llm(store):
-    a = explain_with_sources("Why are pensioners excluded?", "farmer_scheme", store=store, use_llm=False)
+    a = explain_with_sources(
+        "Why are pensioners excluded?", "farmer_scheme", store=store, use_llm=False
+    )
     assert a.answered and a.mode == "extractive"
     assert "[1]" in a.answer
 

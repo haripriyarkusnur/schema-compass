@@ -100,7 +100,12 @@ class _SessionClient:
 
 
 class StdioMCPToolClient(_SessionClient):
-    def __init__(self, command: str | None = None, args: list[str] | None = None, env: dict[str, str] | None = None):
+    def __init__(
+        self,
+        command: str | None = None,
+        args: list[str] | None = None,
+        env: dict[str, str] | None = None,
+    ):
         self.params = StdioServerParameters(
             command=command or sys.executable,
             args=args or ["-m", "schemegraph.mcp_server"],

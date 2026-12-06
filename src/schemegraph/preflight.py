@@ -208,7 +208,9 @@ def preflight(
     kb: KnowledgeBase | None = None,
     scheme_ids: list[str] | None = None,
 ) -> PreflightResult:
-    docs = [d if isinstance(d, DocumentInput) else DocumentInput.model_validate(d) for d in documents]
+    docs = [
+        d if isinstance(d, DocumentInput) else DocumentInput.model_validate(d) for d in documents
+    ]
     findings: list[Finding] = []
 
     by_subject: dict[str, list[tuple[int, DocumentInput]]] = {}

@@ -17,7 +17,9 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     profile = state.get("profile") or {}
     held = state.get("held_documents") or []
     lang = state.get("language") or "en"
-    res = await deps.tools.call("find_eligible_schemes", {"profile": profile, "held_documents": held})
+    res = await deps.tools.call(
+        "find_eligible_schemes", {"profile": profile, "held_documents": held}
+    )
     nm = (await deps.tools.call("list_near_misses", {"profile": profile}))["near_misses"]
     results = {k: res[k] for k in ("eligible", "needs_info", "ineligible", "missing_fields")}
 
@@ -25,9 +27,15 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     if profile:
         for key in ("eligible", "needs_info", "ineligible"):
             if results[key]:
-                parts.append(i18n.t(key, lang) + ":\n" + "\n".join(_line(d, lang) for d in results[key]))
+                parts.append(
+                    i18n.t(key, lang) + ":\n" + "\n".join(_line(d, lang) for d in results[key])
+                )
         for n in nm:
-            parts.append(i18n.t("near_miss", lang, scheme=n["scheme_name"], rule=n["failed_rule"]["explanation"]))
+            parts.append(
+                i18n.t(
+                    "near_miss", lang, scheme=n["scheme_name"], rule=n["failed_rule"]["explanation"]
+                )
+            )
         if results["eligible"]:
             parts.append(i18n.t("offer_plan", lang))
     else:
@@ -36,4 +44,6 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
 
 
 async def explain_decision(deps: Deps, scheme_id: str, profile: dict[str, Any]) -> dict[str, Any]:
-    return (await deps.tools.call("explain_decision", {"scheme_id": scheme_id, "profile": profile}))["decision"]
+    return (
+        await deps.tools.call("explain_decision", {"scheme_id": scheme_id, "profile": profile})
+    )["decision"]

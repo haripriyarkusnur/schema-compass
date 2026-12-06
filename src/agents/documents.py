@@ -31,16 +31,24 @@ def _norm(s: str) -> str:
 async def extract(deps: Deps, text: str, doc_type_hint: str | None = None) -> dict[str, Any]:
     """Return {"doc_type", "subject", "fields", "dropped"} for one document's text."""
     if deps.llm is None:
-        raise RuntimeError("document extraction needs an LLM (set ANTHROPIC_API_KEY) or pre-extracted fields")
+        raise RuntimeError(
+            "document extraction needs an LLM (set ANTHROPIC_API_KEY) or pre-extracted fields"
+        )
     docs = await deps.documents()
     msg = (
         f"Document ids: {json.dumps([{'id': d['id'], 'name': d['name']} for d in docs])}\n"
         + (f"The user says this is: {doc_type_hint}\n" if doc_type_hint else "")
         + f"Document text:\n<<<\n{text}\n>>>"
     )
-    ex: DocumentExtraction = await deps.llm_json(SYSTEM, [{"role": "user", "content": msg}], DocumentExtraction)
+    ex: DocumentExtraction = await deps.llm_json(
+        SYSTEM, [{"role": "user", "content": msg}], DocumentExtraction
+    )
     known = {d["id"] for d in docs}
-    doc_type = doc_type_hint if doc_type_hint in known else (ex.doc_type if ex.doc_type in known else "unknown")
+    doc_type = (
+        doc_type_hint
+        if doc_type_hint in known
+        else (ex.doc_type if ex.doc_type in known else "unknown")
+    )
     norm_text = _norm(text)
     fields, dropped = {}, []
     for f in FIELDS:
@@ -65,8 +73,12 @@ async def check(
             if d.get("subject"):
                 e["subject"] = d["subject"]
         else:
-            e = {"doc_type": d.get("doc_type") or "unknown", "subject": d.get("subject") or "applicant",
-                 "fields": d.get("fields") or {}, "dropped": []}
+            e = {
+                "doc_type": d.get("doc_type") or "unknown",
+                "subject": d.get("subject") or "applicant",
+                "fields": d.get("fields") or {},
+                "dropped": [],
+            }
         extracted.append(e)
     res = await deps.tools.call(
         "preflight_check",
@@ -100,10 +112,18 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     eligible = [d["scheme_id"] for d in (state.get("results") or {}).get("eligible", [])]
     res = await deps.tools.call(
         "preflight_check",
-        {"documents": [{k: e[k] for k in ("doc_type", "subject", "fields")} for e in docs], "scheme_ids": eligible},
+        {
+            "documents": [{k: e[k] for k in ("doc_type", "subject", "fields")} for e in docs],
+            "scheme_ids": eligible,
+        },
     )
     parts.append(format_result({"preflight": res["preflight"]}, lang))
     held = list(state.get("held_documents") or [])
     if new["doc_type"] != "unknown" and new["doc_type"] not in held:
         held.append(new["doc_type"])
-    return {"documents": docs, "preflight": res["preflight"], "held_documents": held, "parts": parts}
+    return {
+        "documents": docs,
+        "preflight": res["preflight"],
+        "held_documents": held,
+        "parts": parts,
+    }

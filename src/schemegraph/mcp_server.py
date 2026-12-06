@@ -76,7 +76,13 @@ def _field_questions(kb: KnowledgeBase, field_ids: list[str]) -> list[dict[str, 
     for fid in field_ids:
         spec = specs.get(fid)
         out.append(
-            {"id": fid, "type": spec.type, "description": spec.description, "choices": spec.choices, "question": spec.question}
+            {
+                "id": fid,
+                "type": spec.type,
+                "description": spec.description,
+                "choices": spec.choices,
+                "question": spec.question,
+            }
             if spec
             else {"id": fid, "type": None, "description": fid, "choices": None, "question": {}}
         )
@@ -93,7 +99,11 @@ def list_schemes(level: str | None = None, state: str | None = None) -> dict[str
     if level:
         schemes = [s for s in schemes if s.level == level]
     if state:
-        schemes = [s for s in schemes if s.level == "central" or (s.state or "").casefold() == state.casefold()]
+        schemes = [
+            s
+            for s in schemes
+            if s.level == "central" or (s.state or "").casefold() == state.casefold()
+        ]
     return _ok(schemes=[_scheme_summary(s) for s in schemes])
 
 

@@ -35,18 +35,35 @@ def test_health_and_schemes():
         h = c.get("/health").json()
         assert h["status"] == "ok" and h["mcp"] is True and h["llm_configured"] is False
         docs = c.get("/documents").json()["documents"]
-        assert {d["id"] for d in docs} == {"id_card", "bank_account", "address_proof", "income_cert", "land_paper"}
+        assert {d["id"] for d in docs} == {
+            "id_card",
+            "bank_account",
+            "address_proof",
+            "income_cert",
+            "land_paper",
+        }
         s = c.get("/schemes").json()
         assert "notice" in s and len(s["schemes"]) == 5
 
 
 def test_chat_roundtrip_with_answers_without_llm():
     with client() as c:
-        r = c.post("/chat", json={"session_id": "x", "message": "", "answers": {"age": 30, "has_bank": "yes"}, "language": "en"})
+        r = c.post(
+            "/chat",
+            json={
+                "session_id": "x",
+                "message": "",
+                "answers": {"age": 30, "has_bank": "yes"},
+                "language": "en",
+            },
+        )
         assert r.status_code == 200
         body = r.json()
         assert body["profile"] == {"age": 30, "has_bank": True}
-        assert {d["scheme_id"] for d in body["results"]["eligible"]} == {"base_scheme", "bank_scheme"}
+        assert {d["scheme_id"] for d in body["results"]["eligible"]} == {
+            "base_scheme",
+            "bank_scheme",
+        }
         assert body["notice"].startswith("Information may be incomplete")
         assert 1 <= len(body["questions"]) <= 2
 
@@ -59,7 +76,16 @@ def test_chat_with_mocked_llm():
 
 
 def test_preflight_endpoint_with_fields_and_text():
-    llm = FakeLLM(DocumentExtraction(doc_type="bank_account", subject="applicant", name="Suresh Patil", dob=None, gender=None, address=None))
+    llm = FakeLLM(
+        DocumentExtraction(
+            doc_type="bank_account",
+            subject="applicant",
+            name="Suresh Patil",
+            dob=None,
+            gender=None,
+            address=None,
+        )
+    )
     with client(llm) as c:
         r = c.post(
             "/documents/preflight",
@@ -85,7 +111,17 @@ def test_preflight_text_without_llm_is_422():
 
 def test_plan_and_eligibility_endpoints():
     with client() as c:
-        p = c.post("/plan", json={"scheme_ids": ["bank_scheme"], "held_documents": ["id_card"]}).json()
-        assert [s["target_id"] for s in p["plan"]["steps"]] == ["bank_account", "base_scheme", "bank_scheme"]
+        p = c.post(
+            "/plan", json={"scheme_ids": ["bank_scheme"], "held_documents": ["id_card"]}
+        ).json()
+        assert [s["target_id"] for s in p["plan"]["steps"]] == [
+            "bank_account",
+            "base_scheme",
+            "bank_scheme",
+        ]
         e = c.post("/eligibility", json={"profile": {"age": 10}}).json()
-        assert [d["scheme_id"] for d in e["ineligible"]] == ["bank_scheme", "base_scheme", "farmer_scheme"]
+        assert [d["scheme_id"] for d in e["ineligible"]] == [
+            "bank_scheme",
+            "base_scheme",
+            "farmer_scheme",
+        ]

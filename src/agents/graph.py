@@ -40,7 +40,9 @@ class AgentState(TypedDict, total=False):
 
 def _route(state: AgentState) -> str:
     intent = (state.get("turn") or {}).get("intent", "eligibility")
-    return {"plan": "plan", "documents": "documents", "explain": "explain"}.get(intent, "eligibility")
+    return {"plan": "plan", "documents": "documents", "explain": "explain"}.get(
+        intent, "eligibility"
+    )
 
 
 def _after_eligibility(state: AgentState) -> str:
@@ -85,7 +87,12 @@ def build_graph(deps: Deps, checkpointer=None):
     g.add_conditional_edges(
         "understand",
         _route,
-        {"eligibility": "eligibility", "plan": "eligibility", "documents": "documents", "explain": "explainer"},
+        {
+            "eligibility": "eligibility",
+            "plan": "eligibility",
+            "documents": "documents",
+            "explain": "explainer",
+        },
     )
     g.add_conditional_edges("eligibility", _after_eligibility, {"planner": "planner", "ask": "ask"})
     g.add_edge("ask", "compose")
@@ -96,7 +103,9 @@ def build_graph(deps: Deps, checkpointer=None):
     return g.compile(checkpointer=checkpointer)
 
 
-def turn_input(message: str, language: str | None = None, answers: dict[str, Any] | None = None) -> dict[str, Any]:
+def turn_input(
+    message: str, language: str | None = None, answers: dict[str, Any] | None = None
+) -> dict[str, Any]:
     """Input for one user turn. Transient per-turn fields are reset here."""
     inp: dict[str, Any] = {
         "messages": [{"role": "user", "content": message}] if message else [],

@@ -9,7 +9,7 @@ from schemegraph.preflight import DocumentInput, normalise_text, parse_date, pre
 
 def docs(*field_sets, types=None):
     types = types or [f"doc{i}" for i in range(len(field_sets))]
-    return [DocumentInput(doc_type=t, fields=f) for t, f in zip(types, field_sets)]
+    return [DocumentInput(doc_type=t, fields=f) for t, f in zip(types, field_sets, strict=True)]
 
 
 def codes(result):
@@ -17,7 +17,12 @@ def codes(result):
 
 
 def test_identical_documents_are_ready():
-    r = preflight(docs({"name": "Ravi Kumar", "dob": "01/02/1990"}, {"name": "RAVI  KUMAR.", "dob": "1990-02-01"}))
+    r = preflight(
+        docs(
+            {"name": "Ravi Kumar", "dob": "01/02/1990"},
+            {"name": "RAVI  KUMAR.", "dob": "1990-02-01"},
+        )
+    )
     assert r.findings == []
     assert r.ready_to_submit is True
 
@@ -95,7 +100,9 @@ def test_address_mismatch_is_warning():
 
 
 def test_abbreviated_address_is_ok():
-    r = preflight(docs({"address": "12 MG Road, Mysuru, Karnataka 570001"}, {"address": "12 MG Road Mysuru"}))
+    r = preflight(
+        docs({"address": "12 MG Road, Mysuru, Karnataka 570001"}, {"address": "12 MG Road Mysuru"})
+    )
     assert r.findings == []
 
 

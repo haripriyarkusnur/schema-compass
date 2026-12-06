@@ -1,20 +1,167 @@
 # scheme-compass
 
-Turns "which Indian welfare schemes can I get?" into an ordered action plan, using a
-deterministic rule engine over a knowledge graph (not LLM guesses).
+**"Which Indian welfare schemes can I get?" → an ordered, cited action plan.**
 
-> **Seed data is UNVERIFIED.** The three seeded schemes have every rule marked
-> `clause: TODO` and `verified: false`. Verify against official sources before relying on them.
+scheme-compass is a knowledge graph of welfare schemes, the documents they need and the offices
+that issue them, plus a deterministic rule engine over it. It is exposed as an **MCP server**,
+wrapped in a **multi-agent assistant** (English / हिन्दी / ಕನ್ನಡ) and a mobile-first web app. It
+also has a **document pre-flight check** (does the name on your Aadhaar match your passbook?) and
+a measurable **evaluation benchmark**.
 
-(Full documentation is added in later phases.)
+> [!WARNING]
+> **The seed data is UNVERIFIED.** The three seeded central schemes (PM-KISAN, Sukanya Samriddhi
+> Yojana, Atal Pension Yojana) have every rule marked `clause: TODO` and `verified: false`. They
+> encode commonly cited criteria and **must be checked against the official guidelines** before
+> anyone relies on them. The app says so on every screen and in every API response.
+
+## Design principles
+
+1. **Eligibility is decided by a deterministic rule engine over the graph, never by LLM free text.**
+   LLMs are used only to (a) extract a profile from conversation, (b) extract fields from document
+   text, and (c) explain results in plain language, with citations.
+2. **Unknown is not "no".** A missing profile value is `unknown`; the scheme is `needs_info`, and
+   the assistant asks for exactly those fields, one or two at a time. Nothing is guessed.
+3. **Every rule carries its source** (`url` + `clause`), and every decision ships with a
+   rule-by-rule trace. Unverified rules are flagged in the UI.
+4. **Guardrails on the LLM:** extracted profile values must quote their evidence from the user's
+   own words; document fields must appear verbatim in the document text; RAG answers must cite
+   retrieved passages or the system refuses.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Data["Knowledge base (YAML, git-reviewed)"]
+        Y1[schemes/*.yaml<br/>rules + sources]
+        Y2[documents.yaml<br/>docs + offices]
+        Y3[fields.yaml<br/>questions en/hi/kn]
+        Y4[sources.yaml]
+    end
+
+    subgraph Core["schemegraph (Python)"]
+        L[loader<br/>validation] --> KB{{KnowledgeBase}}
+        KB --> MEM[(networkx<br/>in-memory)]
+        KB --> NEO[(Neo4j<br/>Cypher)]
+        E[rule engine<br/>eligible / needs_info / ineligible<br/>near misses, conflicts, plan]
+        P[preflight<br/>name / dob / gender / address]
+        R[RAG<br/>Chroma + citations]
+    end
+
+    Y1 & Y2 & Y3 --> L
+    Y4 --> ING[scripts/ingest.py] --> R
+    Y4 --> PW[scripts/policy_watch.py<br/>flags changed sources]
+    E --> KB
+    P --> KB
+
+    MCP[[MCP server<br/>FastMCP stdio<br/>11 tools]] --> E & P & R
+
+    subgraph Agents["Multi-agent app (LangGraph supervisor)"]
+        U[intake: understand] -->|eligibility| EL[eligibility] --> ASK[intake: ask<br/>missing fields only]
+        U -->|plan| EL2[eligibility] --> PL[planner]
+        U -->|documents| DOC[document agent]
+        U -->|why?| EX[explainer]
+    end
+    Agents -- MCP client --> MCP
+    Agents -. extraction / explanation only .-> LLM[(Claude via<br/>Anthropic API)]
+    API[FastAPI<br/>/chat /documents/preflight<br/>/schemes /health] --> Agents
+    UI[React + Vite<br/>chat · results · plan · documents] --> API
+    CD[Claude Desktop /<br/>any MCP client] --> MCP
+```
+
+The agents **only** talk to the knowledge graph through MCP tools (a stdio client in production,
+MCP's in-memory transport in tests); none of them import the engine.
+
+## Repository layout
+
+```
+src/schemegraph/     models, loader, kb (memory + Neo4j), engine, preflight, graph + Cypher export,
+                     mcp_server, llm wrapper, rag/
+src/agents/          intake, eligibility, planner, documents, explainer, LangGraph supervisor, FastAPI
+data/                documents.yaml, fields.yaml, schemes/*.yaml (+ _template.yaml), sources.yaml, eval/
+eval/                run_eval.py, make_preflight_cases.py, thresholds.yaml, results.md
+scripts/             validate_data.py, load_neo4j.py, ingest.py, policy_watch.py
+frontend/            React + Vite + TypeScript app
+tests/               pytest suite on synthetic fixtures (tests/fixtures/kb)
+```
+
+## Setup
+
+Requirements: Python 3.11+, Node 20+ (for the frontend), optionally Docker (for Neo4j).
+
+```bash
+python -m venv .venv
+# Windows:  .venv\Scripts\activate        macOS/Linux:  source .venv/bin/activate
+pip install -e ".[all]"
+cp .env.example .env          # then fill in ANTHROPIC_API_KEY if you have one
+```
+
+Without an API key everything still runs: the engine, MCP server, pre-flight on typed fields, and
+the chat with tap-to-answer questions (or `field=value` messages). Free-text understanding,
+document-text extraction, LLM explanations and the LLM baseline need `ANTHROPIC_API_KEY`
+(`LLM_MODEL` defaults to `claude-sonnet-5-5`).
+
+### Check the data, run the tests and the benchmark
+
+```bash
+python scripts/validate_data.py      # fails if a verified scheme has a rule without a source clause
+pytest -q                            # Neo4j parity test is skipped unless Neo4j is reachable
+python eval/run_eval.py              # writes eval/results.md and the table below
+python eval/run_eval.py --baseline   # + vector-RAG/LLM baseline (needs API key and an ingested index)
+```
+
+### Run the backend (FastAPI + agents)
+
+```bash
+uvicorn agents.api:app --reload --port 8000
+# GET http://localhost:8000/health
+```
+
+The app spawns the MCP server itself over stdio (`MCP_TRANSPORT=stdio`). Conversation state is
+persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
+
+| Endpoint | Purpose |
+|---|---|
+| `POST /chat` `{session_id, message, language?, answers?}` | one conversational turn; returns reply, profile, grouped results, questions, plan |
+| `POST /documents/preflight` `{documents:[{text \| fields, doc_type?, subject?}], scheme_ids?}` | extract (LLM) and cross-check documents |
+| `GET /schemes`, `GET /documents`, `GET /fields` | catalog |
+| `POST /eligibility`, `POST /plan` | direct engine calls (via MCP) for the UI |
+| `GET /health` | MCP reachability, LLM configured, backend |
+
+### Run the frontend
+
+```bash
+cd frontend
+npm install
+npm run dev          # http://localhost:5173, proxies /api -> http://localhost:8000
+npm test             # Vitest
+npm run build
+```
+
+### Run the MCP server on its own
+
+```bash
+python -m schemegraph.mcp_server          # stdio; SCHEME_DATA_DIR / GRAPH_BACKEND from env
+```
 
 ## MCP server
 
-`python -m schemegraph.mcp_server` runs a FastMCP server over stdio with these tools:
-`list_schemes`, `get_scheme`, `list_fields`, `find_eligible_schemes`, `explain_decision`,
-`list_near_misses`, `get_prerequisites`, `plan_application_path`, `preflight_check`,
-`explain_with_sources`. Every response includes a `notice` saying the data may be incomplete,
-that you should check the `verified` flag, and that you should confirm with the issuing office.
+`python -m schemegraph.mcp_server` runs a FastMCP server (pinned `mcp>=1.2,<2`) over stdio:
+
+| Tool | What it does |
+|---|---|
+| `list_schemes(level?, state?)` | schemes with `verified` flag and source |
+| `get_scheme(scheme_id)` | full record: rules with sources, documents, prerequisites, conflicts |
+| `list_fields(field_ids?)` / `list_documents()` | vocabulary: field types + questions (en/hi/kn), documents + offices |
+| `find_eligible_schemes(profile, held_documents?)` | eligible / needs_info / ineligible + missing fields with questions |
+| `explain_decision(scheme_id, profile)` | rule-by-rule trace with sources |
+| `list_near_misses(profile)` | schemes failing exactly one rule, with `fixable` |
+| `get_prerequisites(scheme_id)` | transitive prerequisite schemes and documents (dependency order) |
+| `plan_application_path(scheme_ids, held_documents?, enrolled_schemes?)` | ordered steps: documents → prerequisites → apply |
+| `preflight_check(documents, scheme_ids?)` | cross-document consistency + missing required documents |
+| `explain_with_sources(question, scheme_id)` | cited answer from indexed official sources, or a refusal |
+
+Every response includes a `notice`: data may be incomplete, check the `verified` flag, and confirm
+with the issuing office.
 
 ### Claude Desktop config
 
@@ -25,10 +172,10 @@ macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`), adjus
 {
   "mcpServers": {
     "scheme-compass": {
-      "command": "C:\path\to\scheme-compass\.venv\Scripts\python.exe",
+      "command": "C:\\path\\to\\scheme-compass\\.venv\\Scripts\\python.exe",
       "args": ["-m", "schemegraph.mcp_server"],
       "env": {
-        "SCHEME_DATA_DIR": "C:\path\to\scheme-compass\data",
+        "SCHEME_DATA_DIR": "C:\\path\\to\\scheme-compass\\data",
         "GRAPH_BACKEND": "memory"
       }
     }
@@ -38,9 +185,51 @@ macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`), adjus
 
 On macOS/Linux use `/path/to/scheme-compass/.venv/bin/python`.
 
+## Neo4j backend (optional)
+
+```bash
+docker compose up -d neo4j                      # bolt://localhost:7687, neo4j / schemecompass
+NEO4J_PASSWORD=schemecompass python scripts/load_neo4j.py --reset
+GRAPH_BACKEND=neo4j NEO4J_PASSWORD=schemecompass python -m schemegraph.mcp_server
+NEO4J_PASSWORD=schemecompass pytest tests/test_neo4j_parity.py -rs
+```
+
+`Neo4jKB` implements the same `KnowledgeBase` interface as the in-memory backend: lookups and
+graph traversals (document and prerequisite closures) are Cypher queries, and rule evaluation stays
+in Python, so both backends must give identical decisions and plans. The parity test checks this on
+every eval profile, and CI runs it against a Neo4j service container. `python scripts/load_neo4j.py
+--dry-run` prints the Cypher.
+
+## RAG explanations and the policy watcher
+
+```bash
+python scripts/ingest.py              # fetch data/sources.yaml -> chunk by section -> Chroma (.chroma/)
+python scripts/policy_watch.py --report policy_watch_report.md
+```
+
+RAG only explains; it never decides. Each chunk keeps `scheme_id`, `url` and `section` metadata.
+`explain_with_sources` refuses when nothing relevant is retrieved, when the model answers
+`NOT_IN_SOURCES`, or when its answer cites no retrieved passage. The policy watcher re-fetches every
+source URL (sources.yaml plus each scheme's and rule's `source.url`), hashes the *extracted text*
+and flags schemes whose sources changed so a human can re-verify them. It changes nothing
+automatically.
+
+`data/sources.yaml` currently lists scheme home pages. Replace them with the specific guideline
+pages/PDFs when you verify the rules; home pages rarely contain the eligibility text, so the
+explainer will (correctly) refuse many questions until you do.
+
+## Docker
+
+```bash
+docker compose --profile app up --build     # api :8000, web :8080, neo4j :7474/:7687
+```
+
 ## Evaluation
 
-See [eval/results.md](eval/results.md) for details and caveats.
+`python eval/run_eval.py` scores the engine on 36 hand-labelled profiles (108 decisions),
+optionally compares it with a plain vector-RAG + LLM baseline that has no graph, and measures the
+pre-flight checker on 60 synthetic document pairs with injected mismatches. CI fails if the numbers
+drop below `eval/thresholds.yaml`. Details, misses and caveats: [eval/results.md](eval/results.md).
 
 <!-- EVAL:START -->
 _Generated by `python eval/run_eval.py` on 2026-12-06._
@@ -58,3 +247,34 @@ _Generated by `python eval/run_eval.py` on 2026-12-06._
 |---|---|---|---|---|
 | 100.0% | 100.0% | 100.0% | 92.5% | 40 / 0 / 0 |
 <!-- EVAL:END -->
+
+**Read the caveats before quoting these numbers.** The eligibility labels were written by hand from
+the same unverified seed rules the engine executes. So 100% means the engine applies the encoded
+rules faithfully (boundaries, unknown handling, a failed rule outranking unknown fields); it says
+nothing about real-world correctness. The pre-flight set is synthetic. Its hard cases (initials,
+transliteration variants, an added middle name) show where the string-similarity heuristic is
+stricter than a clerk would be.
+
+## What is and isn't tested
+
+* Tested offline in CI: engine, loader validation, graph/Cypher export, preflight, MCP over real
+  stdio and in-memory transports, agents and FastAPI with a mocked LLM, RAG with an offline
+  embedding, policy watcher with a fake fetcher, frontend components (Vitest), Neo4j parity (CI
+  service container).
+* Not covered by automated tests: live Claude calls (extraction quality, explanation quality, the
+  LLM baseline's accuracy) and live government websites (they change, and some block automated
+  clients).
+
+## Limitations and next steps
+
+* Seed rules are unverified, and there are only three schemes. See [CONTRIBUTING.md](CONTRIBUTING.md) to add more.
+* Rule explanations are generated in English; questions and UI chrome are localized
+  (Hindi/Kannada wording needs native review).
+* Rules are flat conjunctions; schemes with OR-groups or family-level conditions need a richer rule
+  model (e.g. `any_of` groups, household members).
+* Name matching is string-based; transliteration-aware matching would cut false errors.
+
+## License
+
+MIT. Scheme names belong to the Government of India; this project is not affiliated with any
+government body.

@@ -29,7 +29,9 @@ def test_markup_only_changes_ignored(tmp_path):
     html = [b"<html><body><p>Text</p><script>var t=1</script></body></html>"]
     policy_watch.run(state, str(FIXTURE_KB), lambda u: (html[0], "text/html"))
     html[0] = b"<html><body><p>Text</p><script>var t=2</script></body></html>"
-    assert policy_watch.run(state, str(FIXTURE_KB), lambda u: (html[0], "text/html"))["changed"] == []
+    assert (
+        policy_watch.run(state, str(FIXTURE_KB), lambda u: (html[0], "text/html"))["changed"] == []
+    )
 
 
 def test_fetch_errors_reported(tmp_path):
