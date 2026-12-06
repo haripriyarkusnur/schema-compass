@@ -112,9 +112,11 @@ python eval/run_eval.py --baseline   # + vector-RAG/LLM baseline (needs API key 
 ### Run the backend (FastAPI + agents)
 
 ```bash
-uvicorn agents.api:app --reload --port 8000
+uvicorn agents.api:app --reload --port 8000 --env-file .env
 # GET http://localhost:8000/health
 ```
+
+(`--env-file` loads `.env`; the MCP server subprocess inherits the same environment.)
 
 The app spawns the MCP server itself over stdio (`MCP_TRANSPORT=stdio`). Conversation state is
 persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
