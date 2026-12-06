@@ -136,8 +136,28 @@ def _compare_name(a: str, b: str) -> tuple[str, Severity, str] | None:
     return ("NAME_MISMATCH", "error", f"Names do not match (similarity {ratio:.2f})")
 
 
+MONTH_FIRST_FORMATS = ("%m/%d/%Y", "%m-%d-%Y", "%m.%d.%Y")
+
+
+def parse_month_first(value: Any) -> date | None:
+    """A date that is only valid as MM/DD/YYYY (Indian documents use DD/MM/YYYY)."""
+    s = re.sub(r"\s+", " ", str(value)).strip()
+    for fmt in MONTH_FIRST_FORMATS:
+        try:
+            return datetime.strptime(s, fmt).date()
+        except ValueError:
+            continue
+    return None
+
+
 def _compare_dob(a: Any, b: Any) -> tuple[str, Severity, str] | None:
     da, db = parse_date(a), parse_date(b)
+    if (da is None) != (db is None) and parse_month_first(a if da is None else b):
+        return (
+            "DOB_MISMATCH",
+            "error",
+            "Dates of birth differ: one is only a valid date in month/day order (day and month swapped?)",
+        )
     if da is None or db is None:
         return ("DOB_UNPARSEABLE", "warning", "Could not read one of the dates of birth")
     if isinstance(da, int) or isinstance(db, int):

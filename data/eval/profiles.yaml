@@ -1,0 +1,206 @@
+# EVALUATION PROFILES - HAND-LABELLED, NOT VERIFIED.
+#
+# !! The expected statuses below were derived by hand from the UNVERIFIED seed
+# !! rules in data/schemes/*.yaml (all `clause: TODO`). They are NOT ground truth.
+# !! Before using these numbers to claim anything, a human must re-derive every
+# !! expected value from the official scheme guidelines.
+#
+# Because the labels come from the same seed rules the engine executes, the graph
+# engine's accuracy here measures *implementation fidelity* (does the engine apply
+# the encoded rules correctly, incl. unknown handling and boundaries), not
+# real-world correctness. The LLM baseline is compared on the same labels.
+#
+# status: eligible | needs_info | ineligible
+#   - a missing field is "unknown" -> needs_info (never guessed)
+#   - any failed rule -> ineligible, even if other fields are unknown
+#
+# Anchor: a farmer family that passes every seeded PM-KISAN rule.
+_farmer: &farmer
+  is_indian_citizen: true
+  owns_cultivable_land: true
+  is_income_tax_payer: false
+  is_government_employee: false
+  holds_constitutional_post: false
+  is_registered_professional: false
+  monthly_pension: 0
+
+profiles:
+  - id: p01
+    note: small farmer, 35, has bank account, no daughter
+    profile: {<<: *farmer, age: 35, has_savings_bank_account: true, has_daughter: false}
+    expected: {pm_kisan: eligible, sukanya_samriddhi: ineligible, atal_pension: eligible}
+
+  - id: p02
+    note: farmer, 45, daughter aged 5, no SSY account yet
+    profile: {<<: *farmer, age: 45, has_savings_bank_account: true, has_daughter: true, daughter_age: 5, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: eligible, sukanya_samriddhi: eligible, atal_pension: ineligible}
+
+  - id: p03
+    note: nothing known yet
+    profile: {}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p04
+    note: only age known
+    profile: {age: 30}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p05
+    note: 17 years old (below APY minimum)
+    profile: {age: 17, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p06
+    note: exactly 18 (APY lower boundary)
+    profile: {age: 18, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: eligible}
+
+  - id: p07
+    note: exactly 40 (APY upper boundary)
+    profile: {age: 40, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: eligible}
+
+  - id: p08
+    note: 41 (just above APY maximum)
+    profile: {age: 41, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p09
+    note: no bank account (APY near miss, fixable)
+    profile: {age: 30, is_indian_citizen: true, has_savings_bank_account: false, is_income_tax_payer: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p10
+    note: farmer who paid income tax
+    profile: {<<: *farmer, is_income_tax_payer: true, age: 30, has_savings_bank_account: true}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p11
+    note: farmer who is a government employee, age unknown
+    profile: {<<: *farmer, is_government_employee: true}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p12
+    note: farmer with pension of exactly 10000
+    profile: {<<: *farmer, monthly_pension: 10000}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p13
+    note: farmer with pension of 9999
+    profile: {<<: *farmer, monthly_pension: 9999}
+    expected: {pm_kisan: eligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p14
+    note: farmer who is a practising doctor
+    profile: {<<: *farmer, is_registered_professional: true}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p15
+    note: farmer who is a former MLA
+    profile: {<<: *farmer, holds_constitutional_post: true}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p16
+    note: landless citizen
+    profile: {is_indian_citizen: true, owns_cultivable_land: false}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p17
+    note: not an Indian citizen
+    profile: {<<: *farmer, is_indian_citizen: false, age: 30, has_savings_bank_account: true, has_daughter: true, daughter_age: 4, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: ineligible, atal_pension: ineligible}
+
+  - id: p18
+    note: daughter aged 9, family already has one SSY account
+    profile: {is_indian_citizen: true, has_daughter: true, daughter_age: 9, ssy_accounts_in_family: 1}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: eligible, atal_pension: needs_info}
+
+  - id: p19
+    note: daughter aged exactly 10
+    profile: {is_indian_citizen: true, has_daughter: true, daughter_age: 10, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: ineligible, atal_pension: needs_info}
+
+  - id: p20
+    note: family already has two SSY accounts
+    profile: {is_indian_citizen: true, has_daughter: true, daughter_age: 3, ssy_accounts_in_family: 2}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: ineligible, atal_pension: needs_info}
+
+  - id: p21
+    note: has a daughter, age not given
+    profile: {is_indian_citizen: true, has_daughter: true, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p22
+    note: no daughter, nothing else known
+    profile: {has_daughter: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: ineligible, atal_pension: needs_info}
+
+  - id: p23
+    note: farmer, pension not stated
+    profile: {is_indian_citizen: true, owns_cultivable_land: true, is_income_tax_payer: false, is_government_employee: false, holds_constitutional_post: false, is_registered_professional: false}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p24
+    note: landless mother, 28, daughter aged 2
+    profile: {age: 28, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false, has_daughter: true, daughter_age: 2, ssy_accounts_in_family: 0, owns_cultivable_land: false}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: eligible, atal_pension: eligible}
+
+  - id: p25
+    note: retired government employee farmer, 62, pension 25000
+    profile: {<<: *farmer, is_government_employee: true, monthly_pension: 25000, age: 62, has_savings_bank_account: true, has_daughter: false}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: ineligible, atal_pension: ineligible}
+
+  - id: p26
+    note: young farmer, 22, no bank account
+    profile: {<<: *farmer, age: 22, has_savings_bank_account: false}
+    expected: {pm_kisan: eligible, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p27
+    note: farmer, income-tax status unknown
+    profile: {is_indian_citizen: true, owns_cultivable_land: true, is_government_employee: false, holds_constitutional_post: false, is_registered_professional: false, monthly_pension: 0, age: 30, has_savings_bank_account: true}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p28
+    note: farmer, 39, daughter aged 9 with one existing account
+    profile: {<<: *farmer, age: 39, has_savings_bank_account: true, has_daughter: true, daughter_age: 9, ssy_accounts_in_family: 1}
+    expected: {pm_kisan: eligible, sukanya_samriddhi: eligible, atal_pension: eligible}
+
+  - id: p29
+    note: 25-year-old income-tax payer
+    profile: {age: 25, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: true}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: needs_info, atal_pension: ineligible}
+
+  - id: p30
+    note: 50-year-old landless widow, daughter aged 12
+    profile: {age: 50, is_indian_citizen: true, has_savings_bank_account: true, is_income_tax_payer: false, owns_cultivable_land: false, has_daughter: true, daughter_age: 12, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: ineligible, atal_pension: ineligible}
+
+  - id: p31
+    note: newborn daughter (age 0)
+    profile: {is_indian_citizen: true, has_daughter: true, daughter_age: 0, ssy_accounts_in_family: 0}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: eligible, atal_pension: needs_info}
+
+  - id: p32
+    note: farmer, constitutional-post question unanswered
+    profile: {is_indian_citizen: true, owns_cultivable_land: true, is_income_tax_payer: false, is_government_employee: false, is_registered_professional: false, monthly_pension: 0}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p33
+    note: citizenship not stated, otherwise eligible-looking
+    profile: {owns_cultivable_land: true, is_income_tax_payer: false, is_government_employee: false, holds_constitutional_post: false, is_registered_professional: false, monthly_pension: 0, age: 30, has_savings_bank_account: true}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  - id: p34
+    note: daughter aged 11, account count unknown (fail dominates unknown)
+    profile: {is_indian_citizen: true, has_daughter: true, daughter_age: 11}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: ineligible, atal_pension: needs_info}
+
+  - id: p35
+    note: 16-year-old non-citizen
+    profile: {age: 16, is_indian_citizen: false}
+    expected: {pm_kisan: ineligible, sukanya_samriddhi: ineligible, atal_pension: ineligible}
+
+  - id: p36
+    note: farmer, professional status unknown
+    profile: {is_indian_citizen: true, owns_cultivable_land: true, is_income_tax_payer: false, is_government_employee: false, holds_constitutional_post: false, monthly_pension: 0}
+    expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}

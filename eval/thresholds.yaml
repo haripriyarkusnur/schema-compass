@@ -1,0 +1,6 @@
+# Regression floors for eval/run_eval.py (CI fails below these).
+# Set to the values measured when the benchmark was created; raise them as things improve.
+engine_accuracy_min: 1.0
+preflight_precision_min: 1.0
+preflight_recall_min: 1.0
+preflight_severity_agreement_min: 0.925

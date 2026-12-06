@@ -65,6 +65,12 @@ def test_dob_year_only_matching_is_ok():
     assert r.findings == []
 
 
+def test_dob_day_month_swap_only_valid_as_mm_dd_is_error():
+    r = preflight(docs({"dob": "14/03/1988"}, {"dob": "03/14/1988"}))
+    assert codes(r) == [("DOB_MISMATCH", "error")]
+    assert "swapped" in r.findings[0].message
+
+
 def test_dob_unparseable_is_warning():
     r = preflight(docs({"dob": "??"}, {"dob": "01/02/1990"}))
     assert codes(r) == [("DOB_UNPARSEABLE", "warning")]
