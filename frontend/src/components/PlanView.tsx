@@ -10,7 +10,9 @@ function useChecked(key: string) {
       return {};
     }
   });
-  useEffect(() => localStorage.setItem(key, JSON.stringify(checked)), [key, checked]);
+  useEffect(() => {
+    localStorage.setItem(key, JSON.stringify(checked));
+  }, [key, checked]);
   return [checked, setChecked] as const;
 }
 

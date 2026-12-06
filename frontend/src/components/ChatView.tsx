@@ -86,7 +86,11 @@ export function ChatView({
 }) {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
-  useEffect(() => endRef.current?.scrollIntoView?.({ behavior: "smooth" }), [messages.length]);
+  useEffect(() => {
+    // Block body on purpose: newer browsers return a Promise from scrollIntoView,
+    // and an effect must not return anything but a cleanup function.
+    endRef.current?.scrollIntoView?.({ behavior: "smooth" });
+  }, [messages.length]);
 
   return (
     <div className="chat">
