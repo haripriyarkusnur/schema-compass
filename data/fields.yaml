@@ -4,6 +4,7 @@
 fields:
   - id: age
     type: int
+    increases_yearly: true
     description: "Applicant's age in completed years"
     question:
       en: "How old are you (in years)?"
@@ -101,6 +102,7 @@ fields:
 
   - id: daughter_age
     type: int
+    increases_yearly: true
     description: "Age in completed years of the daughter the account would be opened for"
     question:
       en: "How old is your daughter (in years)?"

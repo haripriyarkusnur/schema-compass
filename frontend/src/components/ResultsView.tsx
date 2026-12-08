@@ -1,5 +1,6 @@
 import { t } from "../i18n";
-import type { Decision, Lang, NearMiss, Outcome, Results, Status } from "../types";
+import type { Deadline, Decision, Lang, NearMiss, Outcome, Results, Status } from "../types";
+import { Deadlines } from "./Deadlines";
 import { IconAlert, IconCheck, IconChevron, IconHelp, IconLink, IconList, IconSparkle, IconX } from "./icons";
 import { VerifiedBadge } from "./VerifiedBadge";
 
@@ -86,10 +87,12 @@ function SchemeCard({ decision, lang }: { decision: Decision; lang: Lang }) {
 export function ResultsView({
   results,
   nearMisses = [],
+  deadlines = [],
   lang,
 }: {
   results: Results | null;
   nearMisses?: NearMiss[];
+  deadlines?: Deadline[];
   lang: Lang;
 }) {
   if (!results)
@@ -112,6 +115,7 @@ export function ResultsView({
           </a>
         ))}
       </nav>
+      <Deadlines deadlines={deadlines} lang={lang} />
       {nearMisses.length > 0 && (
         <section aria-labelledby="group-near" className="near">
           <h2 id="group-near">

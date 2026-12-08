@@ -27,6 +27,7 @@ def test_every_tool_includes_notice():
         srv.find_eligible_schemes(profile),
         srv.explain_decision("bank_scheme", profile),
         srv.list_near_misses(profile),
+        srv.list_deadlines(profile),
         srv.get_prerequisites("farmer_scheme"),
         srv.plan_application_path(["bank_scheme"]),
         srv.preflight_check([{"doc_type": "id_card", "fields": {"name": "A"}}], ["base_scheme"]),

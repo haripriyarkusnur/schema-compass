@@ -190,3 +190,68 @@ def test_plan_skips_enrolled_prerequisites(kb):
 def test_unknown_scheme_raises(kb):
     with pytest.raises(KeyError):
         evaluate(kb, "nope", {})
+
+
+# ------------------------------------------------------------------ deadlines
+
+
+@pytest.fixture(scope="module")
+def real_kb():
+    from schemegraph.kb import InMemoryKB
+    from schemegraph.loader import load_catalog
+
+    from .conftest import REAL_DATA
+
+    return InMemoryKB(load_catalog(REAL_DATA))
+
+
+APY_OK = {
+    "is_indian_citizen": True,
+    "has_savings_bank_account": True,
+    "is_income_tax_payer": False,
+}
+
+
+def test_deadline_from_max_joining_age(real_kb):
+    from schemegraph.engine import deadlines
+
+    dl = [d for d in deadlines(real_kb, {**APY_OK, "age": 38}) if d.scheme_id == "atal_pension"]
+    assert len(dl) == 1
+    d = dl[0]
+    assert (d.rule_id, d.field, d.closes_at, d.years_left) == ("max_age", "age", 41, 3)
+    assert d.urgency == "soon" and d.verified is False and d.source.is_todo
+
+
+def test_deadline_urgency_and_lt_bound(real_kb):
+    from schemegraph.engine import deadlines
+
+    assert deadlines(real_kb, {**APY_OK, "age": 40})[0].urgency == "urgent"
+    ssy = [
+        d
+        for d in deadlines(real_kb, {"has_daughter": True, "daughter_age": 4})
+        if d.scheme_id == "sukanya_samriddhi"
+    ]
+    assert [(d.field, d.closes_at, d.years_left, d.urgency) for d in ssy] == [
+        ("daughter_age", 10, 6, "later")
+    ]
+
+
+def test_no_deadline_when_unknown_failed_or_ineligible(real_kb):
+    from schemegraph.engine import deadlines
+
+    assert not [d for d in deadlines(real_kb, {}) if d.scheme_id == "atal_pension"]
+    # past the window: rule fails, so no deadline (and the scheme is ineligible)
+    assert not [
+        d for d in deadlines(real_kb, {**APY_OK, "age": 45}) if d.scheme_id == "atal_pension"
+    ]
+    # ruled out by another rule: no deadline either
+    out = deadlines(real_kb, {**APY_OK, "age": 30, "is_income_tax_payer": True})
+    assert not [d for d in out if d.scheme_id == "atal_pension"]
+
+
+def test_deadlines_sorted_soonest_first(real_kb):
+    from schemegraph.engine import deadlines
+
+    out = deadlines(real_kb, {**APY_OK, "age": 25, "has_daughter": True, "daughter_age": 9})
+    assert [d.years_left for d in out] == sorted(d.years_left for d in out)
+    assert out[0].scheme_id == "sukanya_samriddhi"

@@ -66,6 +66,11 @@ def test_chat_roundtrip_with_answers_without_llm():
         }
         assert body["notice"].startswith("Information may be incomplete")
         assert 1 <= len(body["questions"]) <= 2
+        # max joining age 60 at age 30: a deadline, also stated in the reply
+        [dl] = body["deadlines"]
+        assert (dl["scheme_id"], dl["closes_at"], dl["years_left"]) == ("bank_scheme", 61, 31)
+        assert "Don't miss these deadlines" in body["reply"]
+        assert "until you turn 61" in body["reply"]
 
 
 def test_chat_with_mocked_llm():

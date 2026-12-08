@@ -6,6 +6,7 @@ against a user profile. Missing profile values are ``unknown`` and never guessed
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from collections.abc import Iterable
 from typing import Any
@@ -16,6 +17,7 @@ from .kb import KnowledgeBase
 from .models import (
     BOOL_OPS,
     Conflict,
+    Deadline,
     Decision,
     NearMiss,
     Outcome,
@@ -267,6 +269,68 @@ def near_misses(kb: KnowledgeBase, profile: Profile) -> list[NearMiss]:
                 )
             )
     return out
+
+
+URGENT_YEARS = 1
+SOON_YEARS = 3
+
+
+def _closes_at(rule: Rule) -> float:
+    """First whole value at which an upper-bound rule stops passing."""
+    v = float(rule.value)
+    if rule.op == "lte":
+        return math.floor(v) + 1
+    return float(math.ceil(v))  # lt
+
+
+def deadlines(
+    kb: KnowledgeBase, profile: Profile, decisions: list[Decision] | None = None
+) -> list[Deadline]:
+    """Windows that close as time passes, for schemes the profile is not ruled out of.
+
+    Only upper-bound rules (``lt``/``lte``) on fields marked ``increases_yearly`` count,
+    and only when the rule currently passes. Unknown values produce no deadline.
+    """
+    yearly = {f.id for f in kb.list_fields() if f.increases_yearly}
+    if not yearly:
+        return []
+    if decisions is None:
+        decisions = evaluate_all(kb, profile)
+    out: list[Deadline] = []
+    for d in decisions:
+        if d.status is Status.INELIGIBLE:
+            continue
+        scheme = kb.get_scheme(d.scheme_id)
+        for r in scheme.rules:
+            if r.field not in yearly or r.op not in {"lt", "lte"}:
+                continue
+            res = next(t for t in d.trace if t.rule_id == r.id)
+            current = _as_number(profile.get(r.field))
+            if res.outcome is not Outcome.PASS or current is None:
+                continue
+            closes = _closes_at(r)
+            left = closes - current
+            if left <= 0:
+                continue
+            urgency = (
+                "urgent" if left <= URGENT_YEARS else "soon" if left <= SOON_YEARS else "later"
+            )
+            out.append(
+                Deadline(
+                    scheme_id=d.scheme_id,
+                    scheme_name=d.scheme_name,
+                    rule_id=r.id,
+                    field=r.field,
+                    current=current,
+                    closes_at=closes,
+                    years_left=left,
+                    urgency=urgency,
+                    description=r.description,
+                    verified=scheme.verified,
+                    source=r.source,
+                )
+            )
+    return sorted(out, key=lambda x: (x.years_left, x.scheme_id, x.rule_id))
 
 
 def find_conflicts(kb: KnowledgeBase, scheme_ids: Iterable[str]) -> list[Conflict]:

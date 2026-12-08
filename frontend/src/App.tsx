@@ -201,9 +201,16 @@ export default function App() {
             notice={t("notice", lang)}
           />
         )}
-        {tab === "results" && <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} lang={lang} />}
+        {tab === "results" && <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} />}
         {tab === "plan" && (
-          <PlanView plan={plan} lang={lang} onMakePlan={makePlan} canPlan={eligibleIds.length > 0} busy={busy} />
+          <PlanView
+            plan={plan}
+            lang={lang}
+            onMakePlan={makePlan}
+            canPlan={eligibleIds.length > 0}
+            busy={busy}
+            deadlines={last?.deadlines}
+          />
         )}
         {tab === "documents" && <DocumentsView lang={lang} schemeIds={eligibleIds} />}
       </main>

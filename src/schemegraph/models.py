@@ -80,6 +80,9 @@ class FieldSpec(_Strict):
     description: str
     choices: list[str] | None = None
     question: dict[str, str] = Field(default_factory=dict)  # language code -> question text
+    # True for values that grow by one each year (ages). Upper-bound rules on such
+    # fields are time windows that close, so the engine reports them as deadlines.
+    increases_yearly: bool = False
 
 
 class Scheme(_Strict):
@@ -153,6 +156,28 @@ class NearMiss(BaseModel):
     failed_rule: RuleResult
     fixable: bool
     unknown_fields: list[str] = Field(default_factory=list)
+
+
+Urgency = Literal["urgent", "soon", "later"]
+
+
+class Deadline(BaseModel):
+    """A time window that closes: an upper-bound rule on a yearly-increasing field.
+
+    Derived only from scheme rules; ``closes_at`` is the first value that fails the rule.
+    """
+
+    scheme_id: str
+    scheme_name: str
+    rule_id: str
+    field: str
+    current: float
+    closes_at: float
+    years_left: float
+    urgency: Urgency
+    description: str
+    verified: bool
+    source: Source
 
 
 class Conflict(BaseModel):

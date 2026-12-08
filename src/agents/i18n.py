@@ -40,6 +40,26 @@ T: dict[str, dict[str, str]] = {
         "hi": "लगभग: {scheme} - केवल एक शर्त पूरी नहीं होती: {rule}",
         "kn": "ಬಹುತೇಕ: {scheme} - ಕೇವಲ ಒಂದು ಷರತ್ತು ಪೂರೈಸಿಲ್ಲ: {rule}",
     },
+    "deadlines": {
+        "en": "Don't miss these deadlines",
+        "hi": "ये समय-सीमाएँ न चूकें",
+        "kn": "ಈ ಗಡುವುಗಳನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ",
+    },
+    "deadline_age": {
+        "en": "{scheme}: you can join only until you turn {at} (within {years} year(s))",
+        "hi": "{scheme}: आप केवल {at} वर्ष के होने तक ही जुड़ सकते हैं ({years} वर्ष के भीतर)",
+        "kn": "{scheme}: ನಿಮಗೆ {at} ವರ್ಷ ತುಂಬುವವರೆಗೆ ಮಾತ್ರ ಸೇರಬಹುದು ({years} ವರ್ಷದೊಳಗೆ)",
+    },
+    "deadline_daughter_age": {
+        "en": "{scheme}: the account must be opened before your daughter turns {at} (within {years} year(s))",
+        "hi": "{scheme}: बेटी के {at} वर्ष की होने से पहले खाता खोलना ज़रूरी है ({years} वर्ष के भीतर)",
+        "kn": "{scheme}: ಮಗಳಿಗೆ {at} ವರ್ಷ ತುಂಬುವ ಮೊದಲು ಖಾತೆ ತೆರೆಯಬೇಕು ({years} ವರ್ಷದೊಳಗೆ)",
+    },
+    "deadline_generic": {
+        "en": "{scheme}: {rule} (closes within {years} year(s))",
+        "hi": "{scheme}: {rule} ({years} वर्ष के भीतर बंद)",
+        "kn": "{scheme}: {rule} ({years} ವರ್ಷದೊಳಗೆ ಮುಕ್ತಾಯ)",
+    },
     "unverified": {
         "en": "(rules not yet verified against official sources)",
         "hi": "(नियमों की आधिकारिक स्रोतों से अभी पुष्टि नहीं हुई है)",

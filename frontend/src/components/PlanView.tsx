@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "../i18n";
-import type { Lang, Plan, PlanStep } from "../types";
+import type { Deadline, Lang, Plan, PlanStep } from "../types";
+import { Deadlines } from "./Deadlines";
 import { IconAlert, IconCheck, IconFile, IconPin, IconRoute, IconSparkle } from "./icons";
 
 function useChecked(key: string) {
@@ -69,12 +70,14 @@ export function PlanView({
   onMakePlan,
   canPlan,
   busy,
+  deadlines = [],
 }: {
   plan: Plan | null;
   lang: Lang;
   onMakePlan: () => void;
   canPlan: boolean;
   busy: boolean;
+  deadlines?: Deadline[];
 }) {
   const [checked, setChecked] = useChecked("scheme-compass-plan-checked");
   const docs = plan?.steps.filter((s) => s.kind === "obtain_document") ?? [];
@@ -107,6 +110,7 @@ export function PlanView({
         </button>
       </div>
 
+      {plan && <Deadlines deadlines={deadlines.filter((d) => plan.steps.some((s) => s.target_id === d.scheme_id))} lang={lang} />}
       {plan && (
         <>
           {docs.length > 0 && (

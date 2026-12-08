@@ -1,5 +1,5 @@
 fields:
-  - {id: age, type: int, description: "Age", question: {en: "Age?", hi: "उम्र?", kn: "ವಯಸ್ಸು?"}}
+  - {id: age, type: int, increases_yearly: true, description: "Age", question: {en: "Age?", hi: "उम्र?", kn: "ವಯಸ್ಸು?"}}
   - {id: income, type: int, description: "Annual income", question: {en: "Income?"}}
   - {id: farmer, type: bool, description: "Is a farmer", question: {en: "Farmer?"}}
   - {id: has_bank, type: bool, description: "Has bank account", question: {en: "Bank account?"}}

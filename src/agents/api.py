@@ -46,6 +46,7 @@ class ChatResponse(BaseModel):
     questions: list[dict[str, Any]]
     results: dict[str, Any] | None = None
     near_misses: list[dict[str, Any]] = Field(default_factory=list)
+    deadlines: list[dict[str, Any]] = Field(default_factory=list)
     plan: dict[str, Any] | None = None
     preflight: dict[str, Any] | None = None
     explanation: dict[str, Any] | None = None
@@ -163,6 +164,7 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
             questions=state.get("questions") or [],
             results=state.get("results"),
             near_misses=state.get("near_misses") or [],
+            deadlines=state.get("deadlines") or [],
             plan=state.get("plan"),
             preflight=state.get("preflight"),
             explanation=state.get("explanation"),

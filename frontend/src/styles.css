@@ -295,6 +295,34 @@ button.ghost { background: transparent; border-style: dashed; border-color: #cfc
 .near-list li { display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; font-size: 0.92rem; }
 .near-list li span:not(.badge) { color: var(--ink-2); flex-basis: 100%; }
 
+/* ---------- deadlines ---------- */
+.deadlines { margin-bottom: 1.25rem; }
+.deadlines h2 { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.6rem; font-size: 1rem; color: var(--ink); }
+.deadlines h2 svg { color: var(--accent-600); }
+.deadlines ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.55rem; }
+.deadline {
+  display: flex; align-items: center; gap: 0.9rem; padding: 0.8rem 1rem; background: var(--surface);
+  border: 1px solid var(--line); border-left: 5px solid var(--brand-600); border-radius: var(--r); box-shadow: var(--shadow-sm);
+}
+.deadline.urg-urgent { border-left-color: var(--err); background: linear-gradient(90deg, var(--err-bg), var(--surface) 45%); }
+.deadline.urg-soon { border-left-color: var(--accent); background: linear-gradient(90deg, var(--accent-50), var(--surface) 45%); }
+.dl-years { display: grid; place-items: center; min-width: 52px; height: 52px; border-radius: 14px; background: var(--brand-50); color: var(--brand-700); line-height: 1; flex: none; }
+.dl-years strong { font-size: 1.35rem; }
+.dl-years small { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.urg-urgent .dl-years { background: var(--err-bg); color: var(--err); }
+.urg-soon .dl-years { background: var(--warn-bg); color: var(--warn); }
+.dl-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; }
+.dl-scheme { font-weight: 700; }
+.dl-what { color: var(--ink-2); font-size: 0.9rem; }
+.dl-side { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; flex: none; }
+.pill.urg-pill-urgent { background: var(--err); color: #fff; }
+.pill.urg-pill-soon { background: var(--accent); color: #3d2600; }
+.pill.urg-pill-later { background: var(--brand-50); color: var(--brand-700); }
+@media (max-width: 640px) {
+  .deadline { flex-wrap: wrap; }
+  .dl-side { flex-direction: row; width: 100%; padding-left: calc(52px + 0.9rem); align-items: center; }
+}
+
 .group { margin-bottom: 1.4rem; scroll-margin-top: 1rem; }
 .group h2 { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; margin: 0 0 0.6rem; color: var(--muted); }
 .group h2::before { content: ""; width: 10px; height: 10px; border-radius: 50%; }

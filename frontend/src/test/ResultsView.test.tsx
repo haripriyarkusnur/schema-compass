@@ -83,3 +83,29 @@ describe("ResultsView", () => {
     expect(screen.getByText(/No results yet/)).toBeInTheDocument();
   });
 });
+
+describe("deadlines", () => {
+  it("lists closing windows with urgency, in the chosen language", async () => {
+    const { Deadlines } = await import("../components/Deadlines");
+    const dl = {
+      scheme_id: "atal_pension",
+      scheme_name: "Atal Pension Yojana (APY)",
+      rule_id: "max_age",
+      field: "age",
+      current: 38,
+      closes_at: 41,
+      years_left: 3,
+      urgency: "soon" as const,
+      description: "at most 40",
+      verified: false,
+      source: { url: "https://www.pfrda.org.in/", clause: "TODO" },
+    };
+    const { unmount } = render(<Deadlines deadlines={[dl]} lang="en" />);
+    expect(screen.getByRole("region", { name: /Don't miss these deadlines/ })).toBeInTheDocument();
+    expect(screen.getByText(/Join before you turn 41/)).toBeInTheDocument();
+    expect(screen.getByText("Soon")).toBeInTheDocument();
+    unmount();
+    render(<Deadlines deadlines={[{ ...dl, field: "daughter_age", closes_at: 10 }]} lang="hi" />);
+    expect(screen.getByText(/बेटी के 10 वर्ष/)).toBeInTheDocument();
+  });
+});

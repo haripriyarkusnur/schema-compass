@@ -28,6 +28,7 @@ class AgentState(TypedDict, total=False):
     documents: list[dict[str, Any]]
     results: dict[str, Any] | None
     near_misses: list[dict[str, Any]]
+    deadlines: list[dict[str, Any]]
     plan: dict[str, Any] | None
     preflight: dict[str, Any] | None
     explanation: dict[str, Any] | None

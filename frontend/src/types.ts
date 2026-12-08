@@ -55,6 +55,20 @@ export interface NearMiss {
   fixable: boolean;
 }
 
+export interface Deadline {
+  scheme_id: string;
+  scheme_name: string;
+  rule_id: string;
+  field: string;
+  current: number;
+  closes_at: number;
+  years_left: number;
+  urgency: "urgent" | "soon" | "later";
+  description: string;
+  verified: boolean;
+  source: Source;
+}
+
 export interface PlanStep {
   order: number;
   kind: "obtain_document" | "enroll_prerequisite" | "apply";
@@ -99,6 +113,7 @@ export interface ChatResponse {
   questions: FieldQuestion[];
   results: Results | null;
   near_misses: NearMiss[];
+  deadlines?: Deadline[];
   plan: Plan | null;
   preflight: Preflight | null;
   notice: string;

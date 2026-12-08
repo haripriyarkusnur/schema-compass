@@ -86,6 +86,27 @@ const STRINGS = {
   warning: { en: "Warning", hi: "चेतावनी", kn: "ಎಚ್ಚರಿಕೆ" },
   noFindings: { en: "No problems found.", hi: "कोई समस्या नहीं मिली।", kn: "ಯಾವುದೇ ಸಮಸ್ಯೆ ಕಂಡುಬಂದಿಲ್ಲ." },
   loading: { en: "Working…", hi: "काम चल रहा है…", kn: "ಕೆಲಸ ನಡೆಯುತ್ತಿದೆ…" },
+  deadlinesTitle: { en: "Don't miss these deadlines", hi: "ये समय-सीमाएँ न चूकें", kn: "ಈ ಗಡುವುಗಳನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ" },
+  deadline_age: {
+    en: "Join before you turn {at}",
+    hi: "{at} वर्ष के होने से पहले जुड़ें",
+    kn: "{at} ವರ್ಷ ತುಂಬುವ ಮೊದಲು ಸೇರಿ",
+  },
+  deadline_daughter_age: {
+    en: "Open the account before your daughter turns {at}",
+    hi: "बेटी के {at} वर्ष की होने से पहले खाता खोलें",
+    kn: "ಮಗಳಿಗೆ {at} ವರ್ಷ ತುಂಬುವ ಮೊದಲು ಖಾತೆ ತೆರೆಯಿರಿ",
+  },
+  deadline_generic: { en: "{rule}", hi: "{rule}", kn: "{rule}" },
+  yearsLeft: {
+    en: "within {n} year(s)",
+    hi: "{n} वर्ष के भीतर",
+    kn: "{n} ವರ್ಷದೊಳಗೆ",
+  },
+  yr: { en: "yr", hi: "वर्ष", kn: "ವರ್ಷ" },
+  urgent: { en: "Act now", hi: "अभी करें", kn: "ಈಗಲೇ ಮಾಡಿ" },
+  soon: { en: "Soon", hi: "जल्द", kn: "ಶೀಘ್ರದಲ್ಲಿ" },
+  later: { en: "Plan ahead", hi: "पहले से योजना बनाएँ", kn: "ಮುಂಚಿತವಾಗಿ ಯೋಜಿಸಿ" },
   startOver: { en: "Start over", hi: "फिर से शुरू करें", kn: "ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ" },
 } as const;
 

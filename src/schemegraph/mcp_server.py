@@ -178,6 +178,16 @@ def list_near_misses(profile: dict[str, Any]) -> dict[str, Any]:
 
 
 @mcp.tool()
+def list_deadlines(profile: dict[str, Any]) -> dict[str, Any]:
+    """Eligibility windows that close with time (e.g. a maximum joining age), soonest first.
+
+    Derived only from upper-bound rules on age-like fields that currently pass. Schemes the
+    profile is ruled out of, and unknown values, produce no deadline.
+    """
+    return _ok(deadlines=_dump(engine.deadlines(get_kb(), profile)))
+
+
+@mcp.tool()
 def get_prerequisites(scheme_id: str) -> dict[str, Any]:
     """Prerequisite schemes (transitive) and required documents (transitive, in dependency order)."""
     kb = get_kb()
@@ -258,6 +268,7 @@ TOOL_NAMES = [
     "find_eligible_schemes",
     "explain_decision",
     "list_near_misses",
+    "list_deadlines",
     "get_prerequisites",
     "plan_application_path",
     "preflight_check",
