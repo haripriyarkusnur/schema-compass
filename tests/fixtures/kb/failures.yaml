@@ -1,0 +1,22 @@
+failures:
+  - id: link_missing
+    title: {en: "ID not linked to bank", hi: "आईडी बैंक से नहीं जुड़ी"}
+    stage: payment
+    applies_to: []
+    match: ["aadhaar not seeded", "not linked"]
+    explanation: {en: "The ID is not linked to the bank account."}
+    fix_steps:
+      - {text: {en: "Ask the bank to link it.", hi: "बैंक से जुड़वाएँ।"}, office: office_b, document: id_card}
+      - {text: {en: "Check again later."}}
+    verified: false
+    source: {url: "https://example.org/fail", clause: TODO}
+  - id: farmer_land
+    title: {en: "Land not verified"}
+    stage: payment
+    applies_to: [farmer_scheme]
+    match: ["land seeding no", "land not verified"]
+    explanation: {en: "Land records are not verified."}
+    fix_steps:
+      - {text: {en: "Get the land paper verified."}, office: office_b, document: land_paper}
+    verified: false
+    source: {url: "https://example.org/fail", clause: TODO}

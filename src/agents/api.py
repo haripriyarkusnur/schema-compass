@@ -70,6 +70,12 @@ class EligibilityRequest(BaseModel):
     held_documents: list[str] = Field(default_factory=list)
 
 
+class DiagnoseRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=2000)
+    scheme_id: str | None = None
+    language: Lang = "en"
+
+
 class PlanRequest(BaseModel):
     scheme_ids: list[str] = Field(min_length=1)
     held_documents: list[str] = Field(default_factory=list)
@@ -180,6 +186,17 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     @app.post("/plan")
     async def plan(req: PlanRequest):
         return await app.state.deps.tools.call("plan_application_path", req.model_dump())
+
+    @app.post("/diagnose")
+    async def diagnose(req: DiagnoseRequest):
+        res = await app.state.deps.tools.call("diagnose_problem", req.model_dump())
+        if "error" in res:
+            raise HTTPException(422, res["error"])
+        return res
+
+    @app.get("/failures")
+    async def failures(language: Lang = "en"):
+        return await app.state.deps.tools.call("list_failure_causes", {"language": language})
 
     @app.post("/documents/preflight")
     async def documents_preflight(req: PreflightRequest):

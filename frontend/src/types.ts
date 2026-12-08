@@ -125,3 +125,37 @@ export interface DocumentInfo {
   issued_by_name: string;
   fields: string[];
 }
+
+export interface FixStepOut {
+  order: number;
+  text: string;
+  office: string | null;
+  office_url: string | null;
+  document: string | null;
+  document_id: string | null;
+}
+
+export interface DiagnosisMatch {
+  cause_id: string;
+  title: string;
+  stage: "application" | "payment";
+  explanation: string;
+  fix_steps: FixStepOut[];
+  matched_phrases: string[];
+  score: number;
+  applies_to: string[];
+  verified: boolean;
+  source: Source;
+}
+
+export interface Diagnosis {
+  message: string;
+  recognized: boolean;
+  matches: DiagnosisMatch[];
+}
+
+export interface SchemeSummary {
+  id: string;
+  name: string;
+  verified: boolean;
+}

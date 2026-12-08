@@ -130,3 +130,14 @@ def test_plan_and_eligibility_endpoints():
             "base_scheme",
             "farmer_scheme",
         ]
+
+
+def test_diagnose_endpoint():
+    with client() as c:
+        r = c.post("/diagnose", json={"message": "land seeding: NO", "scheme_id": "farmer_scheme"})
+        assert r.status_code == 200
+        body = r.json()
+        assert body["notice"] and body["diagnosis"]["matches"][0]["cause_id"] == "farmer_land"
+        assert c.post("/diagnose", json={"message": "x", "scheme_id": "nope"}).status_code == 422
+        assert c.post("/diagnose", json={"message": ""}).status_code == 422
+        assert len(c.get("/failures").json()["causes"]) == 2

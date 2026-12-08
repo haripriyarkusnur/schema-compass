@@ -81,3 +81,32 @@ def test_predict_baseline_uses_retrieval_and_llm():
             return schema(status="needs_info", reason="age unknown")
 
     assert run_eval.predict_baseline({}, "atal_pension", "APY", Store(), LLM()) == "needs_info"
+
+
+def test_diagnose_cases_well_formed_and_no_false_alarms():
+    cat = load_catalog(REAL_DATA)
+    cases = run_eval.load_diagnose_cases()
+    assert len({c["id"] for c in cases}) == len(cases)
+    for c in cases:
+        assert c["expected"] is None or c["expected"] in cat.failures
+        assert c.get("scheme") is None or c["scheme"] in cat.schemes
+    d = run_eval.eval_diagnose(cat, cases)
+    assert d["false_alarms"] == 0 and d["wrong"] == 0
+    assert d["accuracy_excl_hard"] == 1.0
+    # only the deliberately hard cases are missed
+    assert all(hard for *_, hard in d["misses"])
+
+
+def test_eval_diagnose_counts_each_kind():
+    cat = load_catalog(REAL_DATA)
+    cases = [
+        {"id": "ok", "message": "Aadhaar not seeded", "expected": "aadhaar_not_seeded"},
+        {"id": "wrong", "message": "account dormant", "expected": "invalid_ifsc"},
+        {"id": "none", "message": "hello", "expected": "invalid_ifsc", "hard": True},
+        {"id": "fa", "message": "invalid IFSC", "expected": None},
+        {"id": "quiet", "message": "credited", "expected": None},
+    ]
+    d = run_eval.eval_diagnose(cat, cases)
+    assert (d["correct"], d["wrong"], d["unrecognized"], d["false_alarms"]) == (1, 1, 1, 1)
+    assert d["accuracy"] == 1 / 3 and d["accuracy_excl_hard"] == 1 / 2
+    assert d["false_alarm_rate"] == 0.5

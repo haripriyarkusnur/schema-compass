@@ -1,0 +1,279 @@
+# Known reasons an application is rejected or a benefit payment fails, and how to fix them.
+#
+# UNVERIFIED SEED DATA. The causes below are commonly reported Direct Benefit Transfer
+# (DBT) problems, written in general terms. Before setting `verified: true` on an entry:
+#   * copy the exact status wording the official portal / bank uses into `match`, and
+#   * cite the official FAQ or circular in `source.clause`, and set `last_checked`.
+# Hindi (hi) and Kannada (kn) wording should be reviewed by a native speaker.
+#
+# Template for a new entry:
+#   - id: short_snake_case_id
+#     title: {en: "...", hi: "...", kn: "..."}
+#     stage: payment            # or: application
+#     applies_to: []            # scheme ids; empty = any scheme
+#     match: ["phrase one", "phrase two"]   # words must appear in this order
+#     explanation: {en: "..."}
+#     fix_steps:
+#       - {text: {en: "..."}, office: bank_branch, document: aadhaar}
+#     verified: false
+#     last_checked: null
+#     source: {url: "https://...", clause: TODO}
+
+failures:
+  - id: aadhaar_not_seeded
+    title:
+      en: "Aadhaar is not linked to your bank account for DBT"
+      hi: "DBT के लिए आपका आधार बैंक खाते से जुड़ा नहीं है"
+      kn: "DBT ಗಾಗಿ ನಿಮ್ಮ ಆಧಾರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗಿಲ್ಲ"
+    stage: payment
+    applies_to: []
+    match:
+      - "aadhaar not seeded"
+      - "aadhaar seeding pending"
+      - "aadhaar not linked"
+      - "not linked with aadhaar"
+      - "aadhaar not mapped"
+      - "not seeded with bank"
+      - "npci mapper"
+      - "dbt not enabled"
+      - "seeding failed"
+    explanation:
+      en: "Government payments are sent to the bank account that is mapped to your Aadhaar number. If your Aadhaar is not linked (seeded) to an account for DBT, the payment cannot be credited."
+      hi: "सरकारी भुगतान उस बैंक खाते में जाता है जो आपके आधार नंबर से जुड़ा (मैप) है। अगर आधार किसी खाते से DBT के लिए जुड़ा नहीं है, तो पैसा जमा नहीं हो सकता।"
+      kn: "ಸರ್ಕಾರಿ ಹಣವು ನಿಮ್ಮ ಆಧಾರ್ ಸಂಖ್ಯೆಗೆ ಜೋಡಿಸಿದ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಹೋಗುತ್ತದೆ. ಆಧಾರ್ DBT ಗಾಗಿ ಯಾವುದೇ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗದಿದ್ದರೆ ಹಣ ಜಮೆ ಆಗುವುದಿಲ್ಲ."
+    fix_steps:
+      - text:
+          en: "Take your Aadhaar card and passbook to your bank branch and ask them to link (seed) Aadhaar to the account for DBT."
+          hi: "आधार कार्ड और पासबुक लेकर अपनी बैंक शाखा जाएँ और DBT के लिए आधार को खाते से जोड़ने (सीडिंग) के लिए कहें।"
+          kn: "ಆಧಾರ್ ಕಾರ್ಡ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್ ತೆಗೆದುಕೊಂಡು ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ, DBT ಗಾಗಿ ಆಧಾರ್ ಅನ್ನು ಖಾತೆಗೆ ಜೋಡಿಸಲು ಕೇಳಿ."
+        office: bank_branch
+        document: aadhaar
+      - text:
+          en: "Ask the bank to confirm the account is mapped for DBT, and keep the acknowledgement slip."
+          hi: "बैंक से पुष्टि करें कि खाता DBT के लिए मैप हो गया है, और रसीद संभाल कर रखें।"
+          kn: "ಖಾತೆ DBT ಗಾಗಿ ಜೋಡಣೆಯಾಗಿದೆ ಎಂದು ಬ್ಯಾಂಕ್‌ನಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ ಮತ್ತು ರಸೀದಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ."
+        office: bank_branch
+      - text:
+          en: "Check the payment status again after a few days; pending instalments are usually retried, but confirm with the scheme office."
+          hi: "कुछ दिन बाद भुगतान की स्थिति फिर देखें; रुकी किस्तें आमतौर पर दोबारा भेजी जाती हैं, पर योजना कार्यालय से पुष्टि करें।"
+          kn: "ಕೆಲವು ದಿನಗಳ ನಂತರ ಪಾವತಿ ಸ್ಥಿತಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ; ಬಾಕಿ ಕಂತುಗಳನ್ನು ಸಾಮಾನ್ಯವಾಗಿ ಮತ್ತೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ಆದರೆ ಯೋಜನಾ ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿ."
+    verified: false
+    last_checked: null
+    source: {url: "https://dbtbharat.gov.in/", clause: TODO}
+
+  - id: account_inactive
+    title:
+      en: "Your bank account is inactive, closed or frozen"
+      hi: "आपका बैंक खाता निष्क्रिय, बंद या फ्रीज़ है"
+      kn: "ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಖಾತೆ ನಿಷ್ಕ್ರಿಯ, ಮುಚ್ಚಿದ ಅಥವಾ ಸ್ಥಗಿತಗೊಂಡಿದೆ"
+    stage: payment
+    applies_to: []
+    match:
+      - "account inactive"
+      - "account not active"
+      - "account closed"
+      - "account dormant"
+      - "dormant"
+      - "account frozen"
+      - "account blocked"
+      - "account does not exist"
+      - "invalid account"
+      - "kyc expired"
+    explanation:
+      en: "The bank could not credit the money because the account is not active. Accounts with no transactions for a long time, or with pending KYC, are often made inactive."
+      hi: "खाता सक्रिय न होने से बैंक पैसा जमा नहीं कर सका। लंबे समय तक लेन-देन न होने या KYC बाकी होने पर खाते अक्सर निष्क्रिय हो जाते हैं।"
+      kn: "ಖಾತೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲದ ಕಾರಣ ಬ್ಯಾಂಕ್ ಹಣ ಜಮೆ ಮಾಡಲಾಗಲಿಲ್ಲ. ಬಹಳ ಕಾಲ ವಹಿವಾಟು ಇಲ್ಲದ ಅಥವಾ KYC ಬಾಕಿ ಇರುವ ಖಾತೆಗಳು ಹೆಚ್ಚಾಗಿ ನಿಷ್ಕ್ರಿಯವಾಗುತ್ತವೆ."
+    fix_steps:
+      - text:
+          en: "Visit your bank branch with Aadhaar and passbook and ask to reactivate the account (complete KYC if asked)."
+          hi: "आधार और पासबुक लेकर बैंक शाखा जाएँ और खाता फिर से चालू करवाएँ (माँगने पर KYC पूरा करें)।"
+          kn: "ಆಧಾರ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್‌ನೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಲು ಕೇಳಿ (ಕೇಳಿದರೆ KYC ಪೂರ್ಣಗೊಳಿಸಿ)."
+        office: bank_branch
+        document: bank_passbook
+      - text:
+          en: "If the account was closed, open a new one and get Aadhaar linked to it for DBT; then update the account in the scheme application."
+          hi: "अगर खाता बंद हो गया है, तो नया खाता खोलें, उसे DBT के लिए आधार से जुड़वाएँ, फिर योजना आवेदन में खाता अपडेट करें।"
+          kn: "ಖಾತೆ ಮುಚ್ಚಿದ್ದರೆ, ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ, DBT ಗಾಗಿ ಆಧಾರ್ ಜೋಡಿಸಿ, ನಂತರ ಯೋಜನೆಯ ಅರ್ಜಿಯಲ್ಲಿ ಖಾತೆಯನ್ನು ನವೀಕರಿಸಿ."
+        office: bank_branch
+    verified: false
+    last_checked: null
+    source: {url: "https://dbtbharat.gov.in/", clause: TODO}
+
+  - id: name_mismatch
+    title:
+      en: "Your name does not match across records"
+      hi: "अलग-अलग रिकॉर्ड में आपका नाम मेल नहीं खाता"
+      kn: "ದಾಖಲೆಗಳಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಹೊಂದಾಣಿಕೆಯಾಗುತ್ತಿಲ್ಲ"
+    stage: application
+    applies_to: []
+    match:
+      - "name mismatch"
+      - "name not matching"
+      - "name not match"
+      - "name does not match"
+      - "demographic mismatch"
+      - "aadhaar mismatch"
+      - "aadhaar authentication failed"
+    explanation:
+      en: "The name on your application, Aadhaar and bank account must match. Spelling differences, a missing initial or a different word order can cause a rejection."
+      hi: "आवेदन, आधार और बैंक खाते में नाम एक जैसा होना चाहिए। वर्तनी का फ़र्क, छूटा हुआ इनिशियल या शब्दों का अलग क्रम अस्वीकृति का कारण बन सकता है।"
+      kn: "ಅರ್ಜಿ, ಆಧಾರ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಖಾತೆಯಲ್ಲಿ ಹೆಸರು ಒಂದೇ ಇರಬೇಕು. ಕಾಗುಣಿತ ವ್ಯತ್ಯಾಸ, ಬಿಟ್ಟುಹೋದ ಇನಿಶಿಯಲ್ ಅಥವಾ ಪದಗಳ ಬೇರೆ ಕ್ರಮ ತಿರಸ್ಕಾರಕ್ಕೆ ಕಾರಣವಾಗಬಹುದು."
+    fix_steps:
+      - text:
+          en: "Use the Documents tab to compare the name on your Aadhaar and passbook and find which one differs."
+          hi: "आधार और पासबुक पर नाम मिलाने के लिए 'दस्तावेज़' टैब का उपयोग करें और देखें कि कौन-सा अलग है।"
+          kn: "ಆಧಾರ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿನ ಹೆಸರನ್ನು ಹೋಲಿಸಲು 'ದಾಖಲೆಗಳು' ಟ್ಯಾಬ್ ಬಳಸಿ ಮತ್ತು ಯಾವುದು ಬೇರೆ ಇದೆ ಎಂದು ನೋಡಿ."
+      - text:
+          en: "If Aadhaar is wrong, request a name update at an Aadhaar enrolment / update centre."
+          hi: "अगर आधार में नाम ग़लत है, तो आधार नामांकन / अपडेट केंद्र पर नाम सुधार का अनुरोध करें।"
+          kn: "ಆಧಾರ್‌ನಲ್ಲಿ ಹೆಸರು ತಪ್ಪಾಗಿದ್ದರೆ, ಆಧಾರ್ ನೋಂದಣಿ / ನವೀಕರಣ ಕೇಂದ್ರದಲ್ಲಿ ಹೆಸರು ತಿದ್ದುಪಡಿಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ."
+        office: uidai
+        document: aadhaar
+      - text:
+          en: "If the bank record is wrong, ask your branch to correct the name to match Aadhaar."
+          hi: "अगर बैंक रिकॉर्ड ग़लत है, तो शाखा से नाम आधार के अनुसार ठीक करवाएँ।"
+          kn: "ಬ್ಯಾಂಕ್ ದಾಖಲೆ ತಪ್ಪಾಗಿದ್ದರೆ, ಆಧಾರ್‌ಗೆ ಹೊಂದುವಂತೆ ಹೆಸರನ್ನು ಸರಿಪಡಿಸಲು ಶಾಖೆಯನ್ನು ಕೇಳಿ."
+        office: bank_branch
+        document: bank_passbook
+      - text:
+          en: "Then ask the scheme office (or CSC) to correct the name in your application."
+          hi: "फिर योजना कार्यालय (या CSC) से आवेदन में नाम ठीक करवाएँ।"
+          kn: "ನಂತರ ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ CSC) ಯಲ್ಲಿ ಅರ್ಜಿಯಲ್ಲಿನ ಹೆಸರನ್ನು ಸರಿಪಡಿಸಿ."
+        office: csc
+    verified: false
+    last_checked: null
+    source: {url: "https://uidai.gov.in/", clause: TODO}
+
+  - id: invalid_ifsc
+    title:
+      en: "The bank IFSC or account number on your application is wrong"
+      hi: "आवेदन में बैंक का IFSC या खाता संख्या ग़लत है"
+      kn: "ಅರ್ಜಿಯಲ್ಲಿನ ಬ್ಯಾಂಕ್ IFSC ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ತಪ್ಪಾಗಿದೆ"
+    stage: payment
+    applies_to: []
+    match:
+      - "invalid ifsc"
+      - "ifsc not valid"
+      - "wrong ifsc"
+      - "incorrect account number"
+      - "invalid account number"
+      - "bank details incorrect"
+    explanation:
+      en: "Payments fail when the IFSC or account number does not match a real account. IFSC codes change when banks merge, so an old code can stop working."
+      hi: "IFSC या खाता संख्या किसी असली खाते से मेल न खाए तो भुगतान विफल होता है। बैंकों के विलय पर IFSC बदल जाते हैं, इसलिए पुराना कोड काम करना बंद कर सकता है।"
+      kn: "IFSC ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ನಿಜವಾದ ಖಾತೆಗೆ ಹೊಂದದಿದ್ದರೆ ಪಾವತಿ ವಿಫಲವಾಗುತ್ತದೆ. ಬ್ಯಾಂಕ್‌ಗಳು ವಿಲೀನವಾದಾಗ IFSC ಬದಲಾಗುತ್ತದೆ, ಹಳೆಯ ಕೋಡ್ ಕೆಲಸ ಮಾಡದಿರಬಹುದು."
+    fix_steps:
+      - text:
+          en: "Check the current IFSC and your account number in your passbook or with the bank."
+          hi: "पासबुक में या बैंक से मौजूदा IFSC और अपनी खाता संख्या जाँचें।"
+          kn: "ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿ ಅಥವಾ ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ಪ್ರಸ್ತುತ IFSC ಮತ್ತು ನಿಮ್ಮ ಖಾತೆ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."
+        office: bank_branch
+        document: bank_passbook
+      - text:
+          en: "Ask the scheme office (or CSC) to correct the bank details in your application."
+          hi: "योजना कार्यालय (या CSC) से आवेदन में बैंक विवरण ठीक करवाएँ।"
+          kn: "ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ CSC) ಯಲ್ಲಿ ಅರ್ಜಿಯ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಸರಿಪಡಿಸಿ."
+        office: csc
+    verified: false
+    last_checked: null
+    source: {url: "https://dbtbharat.gov.in/", clause: TODO}
+
+  - id: ekyc_pending
+    title:
+      en: "Your e-KYC is not complete"
+      hi: "आपका ई-केवाईसी पूरा नहीं हुआ है"
+      kn: "ನಿಮ್ಮ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಂಡಿಲ್ಲ"
+    stage: payment
+    applies_to: [pm_kisan]
+    match:
+      - "ekyc pending"
+      - "ekyc not done"
+      - "ekyc not completed"
+      - "ekyc status no"
+      - "complete ekyc"
+    explanation:
+      en: "The scheme requires Aadhaar-based e-KYC before instalments are released. Until it is done, payments can be held."
+      hi: "किस्त जारी होने से पहले योजना में आधार-आधारित ई-केवाईसी ज़रूरी है। यह पूरा होने तक भुगतान रुका रह सकता है।"
+      kn: "ಕಂತು ಬಿಡುಗಡೆಗೆ ಮೊದಲು ಯೋಜನೆಗೆ ಆಧಾರ್ ಆಧಾರಿತ ಇ-ಕೆವೈಸಿ ಅಗತ್ಯ. ಅದು ಮುಗಿಯುವವರೆಗೆ ಪಾವತಿ ತಡೆಹಿಡಿಯಬಹುದು."
+    fix_steps:
+      - text:
+          en: "Complete e-KYC on the official scheme portal (OTP to your Aadhaar-linked mobile), or with your fingerprint at a CSC."
+          hi: "योजना के आधिकारिक पोर्टल पर ई-केवाईसी पूरा करें (आधार से जुड़े मोबाइल पर OTP), या CSC पर अंगूठे के निशान से।"
+          kn: "ಯೋಜನೆಯ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳಿಸಿ (ಆಧಾರ್ ಜೋಡಿತ ಮೊಬೈಲ್‌ಗೆ OTP), ಅಥವಾ CSC ಯಲ್ಲಿ ಬೆರಳಚ್ಚಿನೊಂದಿಗೆ."
+        office: csc
+        document: aadhaar
+      - text:
+          en: "If your mobile number is not linked to Aadhaar, update it at an Aadhaar centre first."
+          hi: "अगर आपका मोबाइल नंबर आधार से नहीं जुड़ा है, तो पहले आधार केंद्र पर उसे अपडेट करें।"
+          kn: "ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ಆಧಾರ್‌ಗೆ ಜೋಡಣೆಯಾಗಿಲ್ಲದಿದ್ದರೆ, ಮೊದಲು ಆಧಾರ್ ಕೇಂದ್ರದಲ್ಲಿ ನವೀಕರಿಸಿ."
+        office: uidai
+    verified: false
+    last_checked: null
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+
+  - id: land_seeding_pending
+    title:
+      en: "Your land records are not verified for the scheme"
+      hi: "योजना के लिए आपके भूमि रिकॉर्ड सत्यापित नहीं हैं"
+      kn: "ಯೋಜನೆಗಾಗಿ ನಿಮ್ಮ ಭೂ ದಾಖಲೆಗಳು ಪರಿಶೀಲನೆಯಾಗಿಲ್ಲ"
+    stage: payment
+    applies_to: [pm_kisan]
+    match:
+      - "land seeding no"
+      - "land seeding pending"
+      - "land not seeded"
+      - "land record not verified"
+      - "land details not verified"
+      - "land verification pending"
+    explanation:
+      en: "Payments under this scheme depend on your land ownership being verified against state land records. If that link is missing, instalments can be held."
+      hi: "इस योजना का भुगतान राज्य के भूमि रिकॉर्ड से आपके स्वामित्व के सत्यापन पर निर्भर है। यह न होने पर किस्तें रुक सकती हैं।"
+      kn: "ಈ ಯೋಜನೆಯ ಪಾವತಿ ರಾಜ್ಯದ ಭೂ ದಾಖಲೆಗಳೊಂದಿಗೆ ನಿಮ್ಮ ಮಾಲೀಕತ್ವದ ಪರಿಶೀಲನೆಯನ್ನು ಅವಲಂಬಿಸಿದೆ. ಅದು ಇಲ್ಲದಿದ್ದರೆ ಕಂತುಗಳು ತಡೆಹಿಡಿಯಬಹುದು."
+    fix_steps:
+      - text:
+          en: "Get a current copy of your land record (RoR / khatauni / pahani) in your name."
+          hi: "अपने नाम का मौजूदा भूमि रिकॉर्ड (RoR / खतौनी / पहाणी) निकलवाएँ।"
+          kn: "ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿರುವ ಪ್ರಸ್ತುತ ಭೂ ದಾಖಲೆ (RoR / ಪಹಣಿ) ಪಡೆಯಿರಿ."
+        office: revenue_office
+        document: land_record
+      - text:
+          en: "Take it to the agriculture office (or the officer handling the scheme in your block) and ask for land verification."
+          hi: "उसे कृषि कार्यालय (या आपके ब्लॉक में योजना देखने वाले अधिकारी) के पास ले जाएँ और भूमि सत्यापन का अनुरोध करें।"
+          kn: "ಅದನ್ನು ಕೃಷಿ ಕಚೇರಿಗೆ (ಅಥವಾ ನಿಮ್ಮ ಬ್ಲಾಕ್‌ನಲ್ಲಿ ಯೋಜನೆ ನೋಡಿಕೊಳ್ಳುವ ಅಧಿಕಾರಿಗೆ) ತೆಗೆದುಕೊಂಡು ಹೋಗಿ ಭೂ ಪರಿಶೀಲನೆಗೆ ಕೇಳಿ."
+        office: agri_office
+    verified: false
+    last_checked: null
+    source: {url: "https://pmkisan.gov.in/", clause: TODO}
+
+  - id: pending_verification
+    title:
+      en: "Your application is still being verified"
+      hi: "आपके आवेदन का सत्यापन अभी चल रहा है"
+      kn: "ನಿಮ್ಮ ಅರ್ಜಿಯ ಪರಿಶೀಲನೆ ಇನ್ನೂ ನಡೆಯುತ್ತಿದೆ"
+    stage: application
+    applies_to: []
+    match:
+      - "pending for approval"
+      - "pending approval"
+      - "pending verification"
+      - "pending at state"
+      - "pending at district"
+      - "under process"
+      - "under verification"
+    explanation:
+      en: "Nothing is wrong yet: an officer still has to approve the application. You usually do not need to do anything unless you are asked for documents."
+      hi: "अभी कोई गड़बड़ी नहीं है: किसी अधिकारी को आवेदन मंज़ूर करना बाकी है। जब तक दस्तावेज़ न माँगे जाएँ, आमतौर पर आपको कुछ करने की ज़रूरत नहीं है।"
+      kn: "ಇನ್ನೂ ಯಾವುದೇ ತೊಂದರೆ ಇಲ್ಲ: ಅಧಿಕಾರಿ ಅರ್ಜಿಯನ್ನು ಅನುಮೋದಿಸಬೇಕಿದೆ. ದಾಖಲೆಗಳನ್ನು ಕೇಳದ ಹೊರತು ಸಾಮಾನ್ಯವಾಗಿ ನೀವು ಏನೂ ಮಾಡಬೇಕಿಲ್ಲ."
+    fix_steps:
+      - text:
+          en: "Check the status again in a few weeks. Keep your application or registration number safe."
+          hi: "कुछ हफ़्तों बाद स्थिति फिर देखें। अपना आवेदन या पंजीकरण नंबर संभाल कर रखें।"
+          kn: "ಕೆಲವು ವಾರಗಳ ನಂತರ ಸ್ಥಿತಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ. ನಿಮ್ಮ ಅರ್ಜಿ ಅಥವಾ ನೋಂದಣಿ ಸಂಖ್ಯೆಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಿ."
+      - text:
+          en: "If it stays pending for a long time, ask at the scheme office or a CSC which level it is pending at."
+          hi: "अगर लंबे समय तक लंबित रहे, तो योजना कार्यालय या CSC पर पूछें कि किस स्तर पर रुका है।"
+          kn: "ಬಹಳ ಕಾಲ ಬಾಕಿ ಉಳಿದರೆ, ಯಾವ ಹಂತದಲ್ಲಿ ಬಾಕಿ ಇದೆ ಎಂದು ಯೋಜನಾ ಕಚೇರಿ ಅಥವಾ CSC ಯಲ್ಲಿ ಕೇಳಿ."
+        office: csc
+    verified: false
+    last_checked: null
+    source: {url: "https://dbtbharat.gov.in/", clause: TODO}

@@ -110,6 +110,51 @@ class Scheme(_Strict):
         return self
 
 
+# --------------------------------------------------------------------------- failures
+
+LocalText = dict[str, str]  # language code -> text; "en" is required
+
+
+def _need_en(t: LocalText, where: str) -> None:
+    if not (t.get("en") or "").strip():
+        raise ValueError(f"{where}: needs English ('en') text")
+
+
+class FixStep(_Strict):
+    text: LocalText
+    office: str | None = None  # Office id
+    document: str | None = None  # Document id
+
+
+class FailureCause(_Strict):
+    """A known reason an application is rejected or a benefit payment fails, and its fix.
+
+    ``match`` lists phrases; a status message matches a phrase when it contains every
+    word of it (after normalising case, punctuation and common spellings).
+    """
+
+    id: str
+    title: LocalText
+    stage: Literal["application", "payment"]
+    applies_to: list[str] = Field(default_factory=list)  # scheme ids; empty = any scheme
+    match: list[str] = Field(min_length=1)
+    explanation: LocalText
+    fix_steps: list[FixStep] = Field(min_length=1)
+    verified: bool = False
+    last_checked: date | None = None
+    source: Source
+
+    @model_validator(mode="after")
+    def _check_text(self) -> FailureCause:
+        _need_en(self.title, f"failure {self.id} title")
+        _need_en(self.explanation, f"failure {self.id} explanation")
+        for i, st in enumerate(self.fix_steps):
+            _need_en(st.text, f"failure {self.id} fix_steps[{i}]")
+        if any(not m.strip() for m in self.match):
+            raise ValueError(f"failure {self.id}: empty match phrase")
+        return self
+
+
 # --------------------------------------------------------------------------- results
 
 
@@ -178,6 +223,34 @@ class Deadline(BaseModel):
     description: str
     verified: bool
     source: Source
+
+
+class FixStepOut(BaseModel):
+    order: int
+    text: str
+    office: str | None = None
+    office_url: str | None = None
+    document: str | None = None
+    document_id: str | None = None
+
+
+class DiagnosisMatch(BaseModel):
+    cause_id: str
+    title: str
+    stage: str
+    explanation: str
+    fix_steps: list[FixStepOut]
+    matched_phrases: list[str]
+    score: int
+    applies_to: list[str]
+    verified: bool
+    source: Source
+
+
+class Diagnosis(BaseModel):
+    message: str
+    recognized: bool
+    matches: list[DiagnosisMatch] = Field(default_factory=list)
 
 
 class Conflict(BaseModel):

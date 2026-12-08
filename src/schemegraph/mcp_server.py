@@ -17,7 +17,9 @@ from typing import Any
 from mcp.server.fastmcp import FastMCP
 
 from . import engine
+from .diagnose import diagnose
 from .kb import KnowledgeBase, UnknownIdError, load_kb
+from .loader import Catalog, load_catalog
 from .preflight import DocumentInput, preflight
 
 NOTICE = (
@@ -35,8 +37,15 @@ def get_kb() -> KnowledgeBase:
     return load_kb()
 
 
+@lru_cache(maxsize=1)
+def get_catalog() -> Catalog:
+    """The YAML catalog, for data that is not in the graph (failure causes)."""
+    return load_catalog()
+
+
 def reset_kb() -> None:
     get_kb.cache_clear()
+    get_catalog.cache_clear()
 
 
 def _ok(**payload: Any) -> dict[str, Any]:
@@ -244,6 +253,41 @@ def preflight_check(
 
 
 @mcp.tool()
+def diagnose_problem(
+    message: str, scheme_id: str | None = None, language: str = "en"
+) -> dict[str, Any]:
+    """Match a rejection / payment-failure status message to known causes and fixes.
+
+    Deterministic phrase matching against the failure catalog (no LLM). Returns
+    `recognized: false` with no matches rather than guessing. Each match lists the
+    phrases that matched, ordered fix steps (with the office to visit) and its source.
+    """
+    if not message.strip():
+        return _err("message is empty")
+    cat = get_catalog()
+    if scheme_id and scheme_id not in cat.schemes:
+        return _err(f"unknown scheme {scheme_id!r}")
+    return _ok(diagnosis=_dump(diagnose(cat, message, scheme_id, language)))
+
+
+@mcp.tool()
+def list_failure_causes(language: str = "en") -> dict[str, Any]:
+    """Known rejection / payment-failure causes (id, title, stage, schemes, verified)."""
+    return _ok(
+        causes=[
+            {
+                "id": c.id,
+                "title": c.title.get(language) or c.title["en"],
+                "stage": c.stage,
+                "applies_to": c.applies_to,
+                "verified": c.verified,
+            }
+            for c in get_catalog().failures.values()
+        ]
+    )
+
+
+@mcp.tool()
 def explain_with_sources(question: str, scheme_id: str) -> dict[str, Any]:
     """Answer a 'why' question about a scheme from indexed official sources, with citations.
 
@@ -272,6 +316,8 @@ TOOL_NAMES = [
     "get_prerequisites",
     "plan_application_path",
     "preflight_check",
+    "diagnose_problem",
+    "list_failure_causes",
     "explain_with_sources",
 ]
 

@@ -1,0 +1,50 @@
+# Diagnosis benchmark: status messages -> expected failure cause (or none).
+# SYNTHETIC: written to resemble the kinds of messages people report, NOT copied from
+# official portals. `expected: null` means nothing should be flagged (no false alarms).
+cases:
+  # --- aadhaar_not_seeded
+  - {id: a1, scheme: null, message: "Payment failed - AADHAR NOT SEEDED", expected: aadhaar_not_seeded}
+  - {id: a2, scheme: null, message: "Reason: Aadhaar is not seeded with any bank account", expected: aadhaar_not_seeded}
+  - {id: a3, scheme: pm_kisan, message: "Aadhaar seeding status: Pending", expected: aadhaar_not_seeded}
+  - {id: a4, scheme: null, message: "Transaction rejected: Aadhaar not mapped in NPCI mapper", expected: aadhaar_not_seeded}
+  - {id: a5, scheme: null, message: "Your account is not linked with Aadhaar for DBT", expected: aadhaar_not_seeded}
+  - {id: a6, scheme: null, message: "DBT not enabled for this account", expected: aadhaar_not_seeded}
+  # --- account_inactive
+  - {id: b1, scheme: null, message: "Credit failed: account dormant", expected: account_inactive}
+  - {id: b2, scheme: null, message: "A/c closed", expected: account_inactive}
+  - {id: b3, scheme: null, message: "Beneficiary account is frozen", expected: account_inactive}
+  - {id: b4, scheme: null, message: "Account inoperative due to no transactions", expected: account_inactive}
+  - {id: b5, scheme: null, message: "Aadhaar seeded: Yes. Account not active.", expected: account_inactive}
+  - {id: b6, scheme: null, message: "Account blocked, KYC expired", expected: account_inactive}
+  # --- name_mismatch
+  - {id: c1, scheme: null, message: "Rejected: name mismatch between Aadhaar and application", expected: name_mismatch}
+  - {id: c2, scheme: null, message: "Name as per Aadhaar mismatch", expected: name_mismatch}
+  - {id: c3, scheme: null, message: "Beneficiary name not matching with bank records", expected: name_mismatch}
+  - {id: c4, scheme: pm_kisan, message: "Aadhaar authentication failed (demographic mismatch)", expected: name_mismatch}
+  # --- invalid_ifsc
+  - {id: d1, scheme: null, message: "Invalid IFSC code", expected: invalid_ifsc}
+  - {id: d2, scheme: null, message: "Payment returned: incorrect account number", expected: invalid_ifsc}
+  - {id: d3, scheme: null, message: "IFSC not valid after bank merger", expected: invalid_ifsc}
+  # --- ekyc_pending (pm_kisan only)
+  - {id: e1, scheme: pm_kisan, message: "eKYC Status: No", expected: ekyc_pending}
+  - {id: e2, scheme: pm_kisan, message: "Please complete e-KYC to receive the next instalment", expected: ekyc_pending}
+  - {id: e3, scheme: pm_kisan, message: "E KYC not done", expected: ekyc_pending}
+  # --- land_seeding_pending (pm_kisan only)
+  - {id: f1, scheme: pm_kisan, message: "Land Seeding: NO", expected: land_seeding_pending}
+  - {id: f2, scheme: pm_kisan, message: "Land record not verified by state", expected: land_seeding_pending}
+  # --- pending_verification
+  - {id: g1, scheme: pm_kisan, message: "Pending for approval at state level", expected: pending_verification}
+  - {id: g2, scheme: null, message: "Application under verification", expected: pending_verification}
+  - {id: g3, scheme: null, message: "Status: Under process", expected: pending_verification}
+  # --- no false alarms
+  - {id: n1, scheme: pm_kisan, message: "eKYC Status: Yes", expected: null}
+  - {id: n2, scheme: pm_kisan, message: "Land Seeding: Yes", expected: null}
+  - {id: n3, scheme: null, message: "Aadhaar seeded: Yes. Payment credited.", expected: null}
+  - {id: n4, scheme: null, message: "Amount credited to account ending 1234", expected: null}
+  - {id: n5, scheme: null, message: "Application approved", expected: null}
+  - {id: n6, scheme: null, message: "Your registration was successful", expected: null}
+  # --- scheme filter: a PM-KISAN-only cause must not fire for another scheme
+  - {id: s1, scheme: atal_pension, message: "eKYC Status: No", expected: null}
+  # --- hard: known limits of phrase matching (kept to show where it fails)
+  - {id: h1, scheme: null, hard: true, message: "आधार बैंक खाते से सीड नहीं है", expected: aadhaar_not_seeded}
+  - {id: h2, scheme: null, hard: true, message: "Seeding of UID with A/c pending", expected: aadhaar_not_seeded}

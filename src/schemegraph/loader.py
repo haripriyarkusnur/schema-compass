@@ -5,6 +5,7 @@ Layout of a data directory::
     documents.yaml       # offices + documents
     fields.yaml          # profile fields the rules may reference
     schemes/*.yaml       # one scheme per file; files starting with "_" are ignored
+    failures.yaml        # optional: known rejection / payment-failure causes and fixes
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import networkx as nx
 import yaml
 from pydantic import ValidationError
 
-from .models import Document, FieldSpec, Office, Scheme
+from .models import Document, FailureCause, FieldSpec, Office, Scheme
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -32,6 +33,7 @@ class Catalog:
     documents: dict[str, Document] = field(default_factory=dict)
     fields: dict[str, FieldSpec] = field(default_factory=dict)
     schemes: dict[str, Scheme] = field(default_factory=dict)
+    failures: dict[str, FailureCause] = field(default_factory=dict)
     data_dir: Path | None = None
 
 
@@ -140,4 +142,21 @@ def load_catalog(data_dir: str | Path | None = None) -> Catalog:
     cycle = _find_cycle({s.id: s.prerequisite_schemes for s in cat.schemes.values()})
     if cycle:
         raise DataError(f"prerequisite cycle: {' -> '.join(cycle)}")
+
+    # ---- failure causes (optional)
+    fail_path = root / "failures.yaml"
+    if fail_path.exists():
+        for i, f in enumerate((_read_yaml(fail_path) or {}).get("failures") or []):
+            cause = _build(FailureCause, f, f"{fail_path}: failures[{i}]")
+            if cause.id in cat.failures:
+                raise DataError(f"{fail_path}: duplicate failure id {cause.id!r}")
+            for sid in cause.applies_to:
+                if sid not in cat.schemes:
+                    raise DataError(f"failure {cause.id!r}: unknown scheme {sid!r}")
+            for st in cause.fix_steps:
+                if st.office and st.office not in cat.offices:
+                    raise DataError(f"failure {cause.id!r}: unknown office {st.office!r}")
+                if st.document and st.document not in cat.documents:
+                    raise DataError(f"failure {cause.id!r}: unknown document {st.document!r}")
+            cat.failures[cause.id] = cause
     return cat

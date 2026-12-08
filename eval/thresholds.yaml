@@ -4,3 +4,5 @@ engine_accuracy_min: 1.0
 preflight_precision_min: 1.0
 preflight_recall_min: 1.0
 preflight_severity_agreement_min: 0.925
+diagnose_accuracy_min: 0.931   # 27/29; the 2 misses are the deliberately hard cases
+diagnose_false_alarm_max: 0.0

@@ -28,6 +28,9 @@ def test_every_tool_includes_notice():
         srv.explain_decision("bank_scheme", profile),
         srv.list_near_misses(profile),
         srv.list_deadlines(profile),
+        srv.diagnose_problem("Aadhaar not seeded"),
+        srv.diagnose_problem("   "),
+        srv.list_failure_causes(),
         srv.get_prerequisites("farmer_scheme"),
         srv.plan_application_path(["bank_scheme"]),
         srv.preflight_check([{"doc_type": "id_card", "fields": {"name": "A"}}], ["base_scheme"]),
@@ -72,3 +75,17 @@ def test_preflight_tool():
     )["preflight"]
     assert r["ready_to_submit"] is False
     assert [f["code"] for f in r["findings"]] == ["DOB_MISMATCH"]
+
+
+def test_diagnose_problem_tool():
+    r = srv.diagnose_problem("Status: AADHAR NOT SEEDED", language="hi")
+    assert r["diagnosis"]["recognized"] is True
+    assert r["diagnosis"]["matches"][0]["cause_id"] == "link_missing"
+    assert srv.diagnose_problem("all good")["diagnosis"] == {
+        "message": "all good",
+        "recognized": False,
+        "matches": [],
+    }
+    assert "unknown scheme" in srv.diagnose_problem("x", scheme_id="nope")["error"]
+    ids = {c["id"] for c in srv.list_failure_causes()["causes"]}
+    assert ids == {"link_missing", "farmer_land"}

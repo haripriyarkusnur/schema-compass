@@ -10,6 +10,11 @@ offices:
     name: "State Revenue Department (Tahsildar / village accountant office)"
   - id: birth_registrar
     name: "Registrar of Births and Deaths (municipality / gram panchayat)"
+  - id: csc
+    name: "Common Service Centre (CSC) near you"
+    url: "https://www.csc.gov.in/"
+  - id: agri_office
+    name: "Block / district agriculture office"
 
 documents:
   - id: aadhaar

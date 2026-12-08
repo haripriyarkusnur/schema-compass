@@ -6,6 +6,7 @@
 (b) Baseline: plain vector-RAG + LLM, no graph (--baseline; skipped without
     ANTHROPIC_API_KEY or an ingested Chroma index).
 (c) Preflight: precision / recall of findings on data/eval/preflight_cases.yaml.
+(d) Diagnosis: top-1 accuracy and false alarms on data/eval/diagnose_cases.yaml.
 
 Writes eval/results.md and embeds the table in README.md between EVAL markers.
 Exits non-zero if the graph engine (or preflight) falls below eval/thresholds.yaml.
@@ -29,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from schemegraph import engine  # noqa: E402
+from schemegraph.diagnose import diagnose  # noqa: E402
 from schemegraph.kb import InMemoryKB  # noqa: E402
 from schemegraph.loader import load_catalog  # noqa: E402
 from schemegraph.preflight import preflight  # noqa: E402
@@ -42,6 +44,50 @@ START, END = "<!-- EVAL:START -->", "<!-- EVAL:END -->"
 def load_profiles(path: Path | None = None) -> list[dict]:
     path = path or ROOT / "data" / "eval" / "profiles.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8"))["profiles"]
+
+
+def load_diagnose_cases(path: Path | None = None) -> list[dict]:
+    path = path or ROOT / "data" / "eval" / "diagnose_cases.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["cases"]
+
+
+def eval_diagnose(catalog, cases: list[dict]) -> dict:
+    """Top-1 cause accuracy on messages that have a cause; false alarms on ones that don't."""
+    pos = [c for c in cases if c["expected"]]
+    neg = [c for c in cases if not c["expected"]]
+    correct = easy_correct = unrecognized = wrong = false_alarms = 0
+    misses = []
+    for c in cases:
+        d = diagnose(catalog, c["message"], c.get("scheme"))
+        top = d.matches[0].cause_id if d.matches else None
+        if c["expected"]:
+            if top == c["expected"]:
+                correct += 1
+                easy_correct += not c.get("hard")
+                continue
+            if top is None:
+                unrecognized += 1
+            else:
+                wrong += 1
+        elif top is None:
+            continue
+        else:
+            false_alarms += 1
+        misses.append((c["id"], c["message"], c["expected"], top, bool(c.get("hard"))))
+    easy = [c for c in pos if not c.get("hard")]
+    return {
+        "cases": len(cases),
+        "positives": len(pos),
+        "negatives": len(neg),
+        "accuracy": correct / len(pos) if pos else 1.0,
+        "accuracy_excl_hard": easy_correct / len(easy) if easy else 1.0,
+        "correct": correct,
+        "unrecognized": unrecognized,
+        "wrong": wrong,
+        "false_alarms": false_alarms,
+        "false_alarm_rate": false_alarms / len(neg) if neg else 0.0,
+        "misses": misses,
+    }
 
 
 def load_preflight_cases(path: Path | None = None) -> list[dict]:
@@ -208,7 +254,12 @@ def pct(x: float) -> str:
 
 
 def render(
-    engine_score: dict, baseline_score: dict | None, baseline_note: str, pf: dict, n_profiles: int
+    engine_score: dict,
+    baseline_score: dict | None,
+    baseline_note: str,
+    pf: dict,
+    n_profiles: int,
+    dg: dict | None = None,
 ) -> str:
     schemes = list(engine_score["per_scheme"])
     lines = [
@@ -242,10 +293,21 @@ def render(
         f"| {pct(pf['precision'])} | {pct(pf['recall'])} | {pct(pf['f1'])} | {pct(pf['severity_agreement'])} | "
         f"{pf['tp']} / {pf['fp']} / {pf['fn']} |",
     ]
+    if dg:
+        lines += [
+            "",
+            f"**Failure diagnosis** ({dg['positives']} synthetic status messages with a known cause, "
+            f"{dg['negatives']} that should raise nothing)",
+            "",
+            "| Top-1 accuracy | Excluding hard cases | Not recognised | Wrong cause | False alarms |",
+            "|---|---|---|---|---|",
+            f"| {pct(dg['accuracy'])} ({dg['correct']}/{dg['positives']}) | {pct(dg['accuracy_excl_hard'])} | "
+            f"{dg['unrecognized']} | {dg['wrong']} | {dg['false_alarms']}/{dg['negatives']} |",
+        ]
     return "\n".join(lines)
 
 
-def render_details(engine_score, baseline_score, baseline_note, pf) -> str:
+def render_details(engine_score, baseline_score, baseline_note, pf, dg=None) -> str:
     out = [
         "",
         "## Details",
@@ -259,6 +321,12 @@ def render_details(engine_score, baseline_score, baseline_note, pf) -> str:
         out.append(f"| {inj} | {ok}/{n} |")
     out += ["", "### Pre-flight misses", ""]
     out += [f"- `{cid}` {field}: {why}" for cid, field, why in pf["misses"]] or ["- none"]
+    if dg:
+        out += ["", "### Diagnosis misses", ""]
+        out += [
+            f'- `{cid}`{" (hard)" if hard else ""} "{msg}": expected {exp}, got {got or "not recognised"}'
+            for cid, msg, exp, got, hard in dg["misses"]
+        ] or ["- none"]
     out += ["", "### Engine errors", ""]
     out += [
         f"- {e['profile']} / {e['scheme']}: expected {e['expected']}, got {e['predicted']}"
@@ -279,6 +347,9 @@ def render_details(engine_score, baseline_score, baseline_note, pf) -> str:
         "  is handicapped; index the official guideline PDFs for a fair comparison.",
         "- The pre-flight set is synthetic and small; the `hard_name_variant` cases (initials,",
         "  transliteration, abbreviations) show where the string-similarity heuristic disagrees with a clerk.",
+        "- The diagnosis messages are synthetic and were written by the same author as the phrase list, so",
+        "  accuracy is optimistic. The `hard` cases (Hindi text, synonyms like UID) show what phrase",
+        "  matching misses; real status messages copied from portals would make this benchmark meaningful.",
     ]
     return "\n".join(out)
 
@@ -298,6 +369,9 @@ def update_readme(table: str) -> None:
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles default to cp1252
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
@@ -326,17 +400,15 @@ def main() -> int:
     baseline_score = score(preds, profiles) if preds else None
 
     pf = eval_preflight(load_preflight_cases())
-    table = render(engine_score, baseline_score, baseline_note, pf, len(profiles))
+    dg = eval_diagnose(load_catalog(ROOT / "data"), load_diagnose_cases())
+    table = render(engine_score, baseline_score, baseline_note, pf, len(profiles), dg)
+    details = render_details(engine_score, baseline_score, baseline_note, pf, dg)
     print(table)
-    print(render_details(engine_score, baseline_score, baseline_note, pf))
+    print(details)
 
     if not args.no_write:
         RESULTS_MD.write_text(
-            "# Evaluation results\n\n"
-            + table
-            + "\n"
-            + render_details(engine_score, baseline_score, baseline_note, pf)
-            + "\n",
+            "# Evaluation results\n\n" + table + "\n" + details + "\n",
             encoding="utf-8",
         )
         if not args.no_readme:
@@ -357,6 +429,12 @@ def main() -> int:
     if pf["severity_agreement"] < th.get("preflight_severity_agreement_min", 0):
         failures.append(
             f"preflight severity agreement {pf['severity_agreement']:.3f} < {th['preflight_severity_agreement_min']}"
+        )
+    if dg["accuracy"] < th.get("diagnose_accuracy_min", 0):
+        failures.append(f"diagnosis accuracy {dg['accuracy']:.3f} < {th['diagnose_accuracy_min']}")
+    if dg["false_alarm_rate"] > th.get("diagnose_false_alarm_max", 1):
+        failures.append(
+            f"diagnosis false-alarm rate {dg['false_alarm_rate']:.3f} > {th['diagnose_false_alarm_max']}"
         )
     if failures:
         print("\nREGRESSION: " + "; ".join(failures), file=sys.stderr)

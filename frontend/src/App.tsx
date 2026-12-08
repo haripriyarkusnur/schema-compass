@@ -2,19 +2,21 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 import { ChatView, type ChatMessage } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
-import { IconChat, IconCompass, IconFile, IconList, IconRefresh, IconRoute } from "./components/icons";
+import { FixView } from "./components/FixView";
+import { IconChat, IconCompass, IconFile, IconList, IconRefresh, IconRoute, IconTool } from "./components/icons";
 import { Notice } from "./components/Notice";
 import { PlanView } from "./components/PlanView";
 import { ResultsView } from "./components/ResultsView";
 import { LANGUAGES, t } from "./i18n";
 import type { ChatResponse, Lang, Plan } from "./types";
 
-type Tab = "chat" | "results" | "plan" | "documents";
-const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments"; Icon: typeof IconChat }[] = [
+type Tab = "chat" | "results" | "plan" | "documents" | "fix";
+const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments" | "tabFix"; Icon: typeof IconChat }[] = [
   { id: "chat", key: "tabChat", Icon: IconChat },
   { id: "results", key: "tabResults", Icon: IconList },
   { id: "plan", key: "tabPlan", Icon: IconRoute },
   { id: "documents", key: "tabDocuments", Icon: IconFile },
+  { id: "fix", key: "tabFix", Icon: IconTool },
 ];
 
 function newSessionId() {
@@ -175,7 +177,14 @@ export default function App() {
               onClick={() => setTab(id)}
             >
               <Icon size={20} />
-              <span>{t(key, lang)}</span>
+              {id === "fix" ? (
+                <>
+                  <span className="tab-label">{t(key, lang)}</span>
+                  <span className="tab-label-short">{t("tabFixShort", lang)}</span>
+                </>
+              ) : (
+                <span>{t(key, lang)}</span>
+              )}
               {badge(id) > 0 && <span className="tab-badge">{badge(id)}</span>}
             </button>
           ))}
@@ -213,6 +222,7 @@ export default function App() {
           />
         )}
         {tab === "documents" && <DocumentsView lang={lang} schemeIds={eligibleIds} />}
+        {tab === "fix" && <FixView lang={lang} />}
       </main>
     </div>
   );

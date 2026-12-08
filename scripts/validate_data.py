@@ -6,6 +6,7 @@ Fails (exit 1) when:
   * the loader rejects the data (bad YAML/schema, unknown references, cycles, ...);
   * a scheme marked `verified: true` has any rule (or its own source) without a real
     source clause (empty or "TODO"), or has no `last_checked` date;
+  * a failure cause marked `verified: true` has no source clause or `last_checked`;
   * data/sources.yaml or data/eval/profiles.yaml reference unknown schemes.
 Unverified schemes are listed as warnings so nobody mistakes them for checked data.
 """
@@ -43,6 +44,14 @@ def validate(data_dir: str | Path | None = None) -> tuple[list[str], list[str]]:
             warnings.append(
                 f"{s.id}: NOT VERIFIED ({len(todo_rules)}/{len(s.rules)} rules have clause TODO)"
             )
+    for c in cat.failures.values():
+        if c.verified:
+            if c.source.is_todo:
+                errors.append(f"failure {c.id}: verified: true but the source has no clause")
+            if c.last_checked is None:
+                errors.append(f"failure {c.id}: verified: true but last_checked is not set")
+        else:
+            warnings.append(f"failure {c.id}: NOT VERIFIED (status wording and fix unchecked)")
     root = Path(cat.data_dir)
     sources = root / "sources.yaml"
     if sources.exists():
