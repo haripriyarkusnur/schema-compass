@@ -3,6 +3,7 @@
 // backend session, so answers never mix. Everything stays in this browser's storage.
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "./components/ChatView";
+import type { Application, HeldDoc } from "./tracker";
 import type { ChatResponse, Plan } from "./types";
 
 export interface Family {
@@ -13,6 +14,8 @@ export interface Family {
   last: ChatResponse | null;
   plan: Plan | null;
   updatedAt: string;
+  applications?: Record<string, Application>; // scheme id -> tracked application
+  documents?: Record<string, HeldDoc>; // document id -> held (wallet)
 }
 
 const KEY = "sc-families";

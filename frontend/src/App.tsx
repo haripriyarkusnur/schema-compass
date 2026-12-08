@@ -18,6 +18,7 @@ import { Notice } from "./components/Notice";
 import { PlanView } from "./components/PlanView";
 import { ResultsView } from "./components/ResultsView";
 import { checkedKey, newId, useFamilies } from "./families";
+import { reminders as remindersFor, usableDocuments } from "./tracker";
 import { LANGUAGES, t } from "./i18n";
 import type { Lang } from "./types";
 
@@ -111,13 +112,15 @@ export default function App() {
   };
 
   const eligibleIds = last?.results?.eligible.map((d) => d.scheme_id) ?? [];
+  const heldDocs = [...new Set([...(last?.held_documents ?? []), ...usableDocuments(active.documents)])];
+  const due = remindersFor(active.applications, active.documents);
 
   const makePlan = async () => {
     const { id } = active;
     setBusy(true);
     setError(null);
     try {
-      const r = await api.plan(eligibleIds, last?.held_documents ?? []);
+      const r = await api.plan(eligibleIds, heldDocs);
       update(id, () => ({ plan: r.plan }));
     } catch (e) {
       setError((e as Error).message);
@@ -143,7 +146,13 @@ export default function App() {
   }, [active.sessionId]);
 
   const badge = (id: Tab) =>
-    id === "results" && last?.results ? last.results.eligible.length : id === "plan" && plan ? plan.steps.length : 0;
+    id === "results" && last?.results
+      ? last.results.eligible.length
+      : id === "plan" && due.length
+        ? due.length
+        : id === "plan" && plan
+          ? plan.steps.length
+          : 0;
 
   return (
     <div className="app">
@@ -205,7 +214,9 @@ export default function App() {
               ) : (
                 <span>{t(key, lang)}</span>
               )}
-              {badge(id) > 0 && <span className="tab-badge">{badge(id)}</span>}
+              {badge(id) > 0 && (
+                <span className={`tab-badge ${id === "plan" && due.length ? "alert" : ""}`}>{badge(id)}</span>
+              )}
             </button>
           ))}
         </nav>
@@ -243,9 +254,26 @@ export default function App() {
             busy={busy}
             deadlines={last?.deadlines}
             storageKey={checkedKey(active.sessionId)}
+            applications={active.applications}
+            onApplication={(sid, a) =>
+              update(active.id, (f) => {
+                const next = { ...(f.applications ?? {}) };
+                if (a) next[sid] = a;
+                else delete next[sid];
+                return { applications: next };
+              })
+            }
+            reminders={due}
           />
         )}
-        {view === "documents" && <DocumentsView lang={lang} schemeIds={eligibleIds} />}
+        {view === "documents" && (
+          <DocumentsView
+            lang={lang}
+            schemeIds={eligibleIds}
+            wallet={active.documents}
+            onWallet={(next) => update(active.id, () => ({ documents: next }))}
+          />
+        )}
         {view === "fix" && <FixView lang={lang} />}
         {view === "families" && (
           <FamiliesView

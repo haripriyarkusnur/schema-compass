@@ -3,6 +3,9 @@ import { t } from "../i18n";
 import type { Deadline, Lang, Plan, PlanStep } from "../types";
 import { Deadlines } from "./Deadlines";
 import { ReadAloud } from "./ReadAloud";
+import { Reminders } from "./Reminders";
+import { TrackApply } from "./TrackApply";
+import type { Application, Reminder } from "../tracker";
 import { IconAlert, IconCheck, IconFile, IconPin, IconRoute, IconSparkle } from "./icons";
 
 function useChecked(key: string) {
@@ -24,11 +27,15 @@ function Step({
   lang,
   done,
   onToggle,
+  app,
+  onApplication,
 }: {
   s: PlanStep;
   lang: Lang;
   done: boolean;
   onToggle: () => void;
+  app?: Application;
+  onApplication?: (a: Application | null) => void;
 }) {
   return (
     <li className={`step ${done ? "done" : ""} kind-${s.kind}`}>
@@ -61,6 +68,9 @@ function Step({
           <IconCheck size={16} strokeWidth={3} />
         </span>
       </label>
+      {s.kind === "apply" && onApplication && (
+        <TrackApply schemeId={s.target_id} schemeName={s.name} app={app} lang={lang} onChange={onApplication} />
+      )}
     </li>
   );
 }
@@ -73,6 +83,9 @@ export function PlanView({
   busy,
   deadlines = [],
   storageKey = "scheme-compass-plan-checked",
+  applications = {},
+  onApplication,
+  reminders = [],
 }: {
   plan: Plan | null;
   lang: Lang;
@@ -81,6 +94,9 @@ export function PlanView({
   busy: boolean;
   deadlines?: Deadline[];
   storageKey?: string;
+  applications?: Record<string, Application>;
+  onApplication?: (schemeId: string, a: Application | null) => void;
+  reminders?: Reminder[];
 }) {
   const [checked, setChecked] = useChecked(storageKey);
   const docs = plan?.steps.filter((s) => s.kind === "obtain_document") ?? [];
@@ -123,6 +139,7 @@ export function PlanView({
         </button>
       </div>
 
+      <Reminders items={reminders} lang={lang} />
       {plan && <Deadlines deadlines={deadlines.filter((d) => plan.steps.some((s) => s.target_id === d.scheme_id))} lang={lang} />}
       {plan && (
         <>
@@ -144,7 +161,15 @@ export function PlanView({
             </h3>
             <ol className="timeline">
               {schemes.map((s) => (
-                <Step key={s.target_id} s={s} lang={lang} done={!!checked[s.target_id]} onToggle={() => toggle(s.target_id)} />
+                <Step
+                  key={s.target_id}
+                  s={s}
+                  lang={lang}
+                  done={!!checked[s.target_id]}
+                  onToggle={() => toggle(s.target_id)}
+                  app={applications[s.target_id]}
+                  onApplication={onApplication && ((a) => onApplication(s.target_id, a))}
+                />
               ))}
             </ol>
           </section>

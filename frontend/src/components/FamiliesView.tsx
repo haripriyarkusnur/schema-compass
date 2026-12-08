@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { readChecked, type Family } from "../families";
+import { reminders, usableDocuments } from "../tracker";
 import { t } from "../i18n";
 import type { Lang, Plan } from "../types";
 import { deadlineText } from "./Deadlines";
-import { IconCheck, IconEdit, IconHourglass, IconPlus, IconPrinter, IconTrash, IconUsers } from "./icons";
+import { IconBell, IconCheck, IconEdit, IconHourglass, IconPlus, IconPrinter, IconTrash, IconUsers } from "./icons";
 
 function summary(f: Family) {
   const r = f.last?.results;
@@ -18,6 +19,7 @@ function summary(f: Family) {
     next: deadlines[0],
     done: steps.filter((s) => checked[s.target_id]).length,
     total: steps.length,
+    reminders: reminders(f.applications, f.documents).length,
   };
 }
 
@@ -166,6 +168,11 @@ function FamilyCard({
             </span>
           )}
           {s.total > 0 && <span className="family-progress">{t("progress", lang, { n: s.done, m: s.total })}</span>}
+          {s.reminders > 0 && (
+            <span className="family-reminders">
+              <IconBell size={13} /> {s.reminders} {t("remindersTitle", lang)}
+            </span>
+          )}
         </div>
       ) : (
         <p className="muted">{t("notStarted", lang)}</p>
@@ -230,7 +237,8 @@ export function FamiliesView({
     let family = f;
     if (!f.plan && eligible.length) {
       try {
-        const r = await api.plan(eligible, f.last?.held_documents ?? []);
+        const held = [...new Set([...(f.last?.held_documents ?? []), ...usableDocuments(f.documents)])];
+        const r = await api.plan(eligible, held);
         onSavePlan(f.id, r.plan);
         family = { ...f, plan: r.plan };
       } catch {

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import { t, type StringKey } from "../i18n";
+import type { HeldDoc } from "../tracker";
 import type { DocumentInfo, Lang, Preflight } from "../types";
+import { Wallet } from "./Wallet";
 import { IconAlert, IconCheck, IconFile, IconInfo, IconPlus, IconShield, IconTrash, IconX } from "./icons";
 
 interface DocDraft {
@@ -70,7 +72,17 @@ export function PreflightFindings({ preflight, lang }: { preflight: Preflight; l
   );
 }
 
-export function DocumentsView({ lang, schemeIds }: { lang: Lang; schemeIds: string[] }) {
+export function DocumentsView({
+  lang,
+  schemeIds,
+  wallet,
+  onWallet,
+}: {
+  lang: Lang;
+  schemeIds: string[];
+  wallet?: Record<string, HeldDoc>;
+  onWallet?: (next: Record<string, HeldDoc>) => void;
+}) {
   const [catalog, setCatalog] = useState<DocumentInfo[]>([]);
   const [docs, setDocs] = useState<DocDraft[]>([blank("aadhaar"), blank("bank_passbook")]);
   const [result, setResult] = useState<Preflight | null>(null);
@@ -117,6 +129,8 @@ export function DocumentsView({ lang, schemeIds }: { lang: Lang; schemeIds: stri
           <p>{t("docsHint", lang)}</p>
         </div>
       </div>
+
+      {onWallet && <Wallet catalog={catalog} docs={wallet ?? {}} lang={lang} onChange={onWallet} />}
 
       <div className="doc-grid">
         {docs.map((d, i) => (
