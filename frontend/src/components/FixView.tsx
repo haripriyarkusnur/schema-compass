@@ -3,6 +3,7 @@ import { api } from "../api";
 import { t, type StringKey } from "../i18n";
 import type { Diagnosis, DiagnosisMatch, Lang, SchemeSummary } from "../types";
 import { IconAlert, IconFile, IconHelp, IconInfo, IconPin, IconShield, IconTool } from "./icons";
+import { ReadAloud } from "./ReadAloud";
 import { VerifiedBadge } from "./VerifiedBadge";
 
 const EXAMPLES = [
@@ -25,6 +26,10 @@ function Cause({ m, lang, primary }: { m: DiagnosisMatch; lang: Lang; primary: b
           <h3>{m.title}</h3>
         </div>
         <VerifiedBadge verified={m.verified} lang={lang} />
+        <ReadAloud
+          lang={lang}
+          text={[m.title, m.explanation, t("whatToDo", lang), ...m.fix_steps.map((s) => `${s.order}: ${s.text}${s.office ? ` (${s.office})` : ""}`)].join("\n")}
+        />
       </header>
       <p className="cause-why">{m.explanation}</p>
       <h4 className="trace-title">{t("whatToDo", lang)}</h4>

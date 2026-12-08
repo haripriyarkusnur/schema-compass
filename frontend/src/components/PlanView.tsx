@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "../i18n";
 import type { Deadline, Lang, Plan, PlanStep } from "../types";
 import { Deadlines } from "./Deadlines";
+import { ReadAloud } from "./ReadAloud";
 import { IconAlert, IconCheck, IconFile, IconPin, IconRoute, IconSparkle } from "./icons";
 
 function useChecked(key: string) {
@@ -95,7 +96,17 @@ export function PlanView({
           <IconRoute size={26} />
         </div>
         <div className="hero-text">
-          <h2>{t("tabPlan", lang)}</h2>
+          <h2>
+            {t("tabPlan", lang)}
+            {plan && (
+              <ReadAloud
+                lang={lang}
+                text={plan.steps
+                  .map((s) => `${t("step", lang)} ${s.order}: ${s.name}${s.issued_by ? `. ${t("from", lang)}: ${s.issued_by}` : ""}`)
+                  .join("\n")}
+              />
+            )}
+          </h2>
           <p>{canPlan ? t("planHint", lang) : t("planEmpty", lang)}</p>
           {plan && total > 0 && (
             <div className="progress" aria-label={t("progress", lang, { n: done, m: total })}>

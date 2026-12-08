@@ -23,6 +23,17 @@ function Svg({ size = 20, children, ...rest }: P & { children: React.ReactNode }
   );
 }
 
+export const IconVolume = (p: P) => (
+  <Svg {...p}>
+    <path d="M11 5 6 9H2v6h4l5 4V5z" />
+    <path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" />
+  </Svg>
+);
+export const IconStop = (p: P) => (
+  <Svg {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2" />
+  </Svg>
+);
 export const IconCompass = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="10" />

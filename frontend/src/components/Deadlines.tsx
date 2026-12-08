@@ -1,6 +1,7 @@
 import { t, type StringKey } from "../i18n";
 import type { Deadline, Lang } from "../types";
 import { IconHourglass } from "./icons";
+import { ReadAloud } from "./ReadAloud";
 import { VerifiedBadge } from "./VerifiedBadge";
 
 const num = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(1));
@@ -19,6 +20,10 @@ export function Deadlines({ deadlines, lang }: { deadlines: Deadline[]; lang: La
     <section className="deadlines" aria-labelledby="deadlines-title">
       <h2 id="deadlines-title">
         <IconHourglass size={18} /> {t("deadlinesTitle", lang)}
+        <ReadAloud
+          lang={lang}
+          text={[t("deadlinesTitle", lang), ...deadlines.map((d) => `${d.scheme_name}: ${deadlineText(d, lang).replace(" · ", ", ")}`)].join("\n")}
+        />
       </h2>
       <ul>
         {deadlines.map((d) => {

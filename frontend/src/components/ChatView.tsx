@@ -2,6 +2,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { t } from "../i18n";
 import type { FieldQuestion, Lang, Results } from "../types";
 import { IconCheck, IconCompass, IconHelp, IconSend, IconX } from "./icons";
+import { ReadAloud } from "./ReadAloud";
 
 export interface ChatMessage {
   role: "user" | "assistant";
@@ -59,6 +60,7 @@ function QuestionCard({
     return (
       <fieldset className="question" disabled={disabled}>
         <legend>{q.question}</legend>
+        <ReadAloud text={q.question} lang={lang} className="q-read" />
         <div className="chips">
           <button className="chip chip-yes" onClick={() => onAnswer(q.field, true)}>
             <IconCheck size={16} strokeWidth={3} /> {t("yes", lang)}
@@ -74,6 +76,7 @@ function QuestionCard({
     return (
       <fieldset className="question" disabled={disabled}>
         <legend>{q.question}</legend>
+        <ReadAloud text={q.question} lang={lang} className="q-read" />
         <div className="chips">
           {q.choices.map((c) => (
             <button key={c} className="chip" onClick={() => onAnswer(q.field, c)}>
@@ -96,6 +99,7 @@ function QuestionCard({
       <label htmlFor={id} className="legend">
         {q.question}
       </label>
+      <ReadAloud text={q.question} lang={lang} className="q-read" />
       <div className="inline-input">
         <input
           id={id}
@@ -173,7 +177,10 @@ export function ChatView({
                   <IconCompass size={18} />
                 </span>
                 <div className="bubble assistant">
-                  <span className="who">{t("assistantName", lang)}</span>
+                  <span className="who">
+                    {t("assistantName", lang)}
+                    <ReadAloud text={strip(m.content)} lang={lang} />
+                  </span>
                   <FormattedReply text={strip(m.content)} />
                 </div>
               </div>
