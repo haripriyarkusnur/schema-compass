@@ -41,6 +41,9 @@ class Rule(_Strict):
     value: Any = None
     description: str
     fixable: bool = False
+    # "every_member": in a household check the rule must hold for every member (e.g.
+    # "no family member paid income tax"). Alone, it is checked on the applicant.
+    applies_to: Literal["applicant", "every_member"] = "applicant"
     source: Source
 
     @model_validator(mode="after")
@@ -72,6 +75,27 @@ class Document(_Strict):
     fields: list[str] = Field(default_factory=list)
 
 
+class Derive(_Strict):
+    """How a household check fills a field from the member list.
+
+    ``has_member``: true if any member has ``relation``.
+    ``min_member_field``: the smallest ``field`` among members with ``relation``
+    (unknown if any of them has no value). Filled only for members whose own relation
+    is in ``for_relations`` and who have no value of their own.
+    """
+
+    kind: Literal["has_member", "min_member_field"]
+    relation: str
+    field: str | None = None
+    for_relations: list[str] = Field(default_factory=lambda: ["self", "spouse"])
+
+    @model_validator(mode="after")
+    def _check(self) -> Derive:
+        if self.kind == "min_member_field" and not self.field:
+            raise ValueError("min_member_field needs `field`")
+        return self
+
+
 class FieldSpec(_Strict):
     """A profile field the rules can reference, with questions for the intake agent."""
 
@@ -83,6 +107,9 @@ class FieldSpec(_Strict):
     # True for values that grow by one each year (ages). Upper-bound rules on such
     # fields are time windows that close, so the engine reports them as deadlines.
     increases_yearly: bool = False
+    # "household": one value for the whole family (asked once in a household check).
+    scope: Literal["person", "household"] = "person"
+    derive: Derive | None = None
 
 
 class Scheme(_Strict):
@@ -95,6 +122,8 @@ class Scheme(_Strict):
     required_documents: list[str] = Field(default_factory=list)
     prerequisite_schemes: list[str] = Field(default_factory=list)
     conflicts_with: list[str] = Field(default_factory=list)
+    # "household": one application per family (a household check names who can apply).
+    per: Literal["person", "household"] = "person"
     verified: bool = False
     last_checked: date | None = None
     source: Source
@@ -180,6 +209,9 @@ class RuleResult(BaseModel):
     explanation: str
     fixable: bool
     source: Source
+    # household checks of every_member rules: whose value failed / is missing
+    members_failed: list[str] = Field(default_factory=list)
+    members_unknown: list[str] = Field(default_factory=list)
 
 
 class Decision(BaseModel):

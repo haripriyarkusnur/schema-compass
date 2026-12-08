@@ -70,6 +70,10 @@ class EligibilityRequest(BaseModel):
     held_documents: list[str] = Field(default_factory=list)
 
 
+class HouseholdRequest(BaseModel):
+    household: dict[str, Any]
+
+
 class DiagnoseRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     scheme_id: str | None = None
@@ -186,6 +190,15 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     @app.post("/plan")
     async def plan(req: PlanRequest):
         return await app.state.deps.tools.call("plan_application_path", req.model_dump())
+
+    @app.post("/household")
+    async def household(req: HouseholdRequest):
+        res = await app.state.deps.tools.call(
+            "check_household_eligibility", {"household": req.household}
+        )
+        if "error" in res:
+            raise HTTPException(422, res["error"])
+        return res
 
     @app.post("/diagnose")
     async def diagnose(req: DiagnoseRequest):

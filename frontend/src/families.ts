@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { ChatMessage } from "./components/ChatView";
 import type { Application, HeldDoc } from "./tracker";
-import type { ChatResponse, Plan } from "./types";
+import type { ChatResponse, HouseholdInput, HouseholdResult, Plan } from "./types";
 
 export interface Family {
   id: string;
@@ -16,6 +16,8 @@ export interface Family {
   updatedAt: string;
   applications?: Record<string, Application>; // scheme id -> tracked application
   documents?: Record<string, HeldDoc>; // document id -> held (wallet)
+  household?: HouseholdInput;
+  householdResult?: HouseholdResult | null;
 }
 
 const KEY = "sc-families";

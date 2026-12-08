@@ -12,6 +12,8 @@ source:
 required_documents: [birth_certificate, aadhaar]
 prerequisite_schemes: []
 conflicts_with: []
+# Opened by a guardian for a daughter: checked once for the family in a household check.
+per: household
 rules:
   - id: has_daughter
     field: has_daughter

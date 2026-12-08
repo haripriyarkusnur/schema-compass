@@ -18,6 +18,7 @@ from mcp.server.fastmcp import FastMCP
 
 from . import engine
 from .diagnose import diagnose
+from .household import Household, check_household
 from .kb import KnowledgeBase, UnknownIdError, load_kb
 from .loader import Catalog, load_catalog
 from .preflight import DocumentInput, preflight
@@ -91,6 +92,8 @@ def _field_questions(kb: KnowledgeBase, field_ids: list[str]) -> list[dict[str, 
                 "description": spec.description,
                 "choices": spec.choices,
                 "question": spec.question,
+                "scope": spec.scope,
+                "derived": spec.derive is not None,
             }
             if spec
             else {"id": fid, "type": None, "description": fid, "choices": None, "question": {}}
@@ -194,6 +197,24 @@ def list_deadlines(profile: dict[str, Any]) -> dict[str, Any]:
     profile is ruled out of, and unknown values, produce no deadline.
     """
     return _ok(deadlines=_dump(engine.deadlines(get_kb(), profile)))
+
+
+@mcp.tool()
+def check_household_eligibility(household: dict[str, Any]) -> dict[str, Any]:
+    """Check every member of a household at once.
+
+    household: {"members": [{"id", "name", "relation" (self/spouse/son/daughter/father/
+    mother/other), "profile": {...}}], "shared": {household-level answers},
+    "held_documents": {member_id: [doc ids]}}.
+    Returns each member's schemes, deadlines and plan; family-level schemes (one
+    application per family) with who can apply; and the questions still open, each
+    attributed to a member or to the household. Unknown answers are asked, never guessed.
+    """
+    try:
+        hh = Household.model_validate(household)
+    except ValueError as e:
+        return _err(f"invalid household: {e}")
+    return _ok(result=_dump(check_household(get_kb(), hh)))
 
 
 @mcp.tool()
@@ -313,6 +334,7 @@ TOOL_NAMES = [
     "explain_decision",
     "list_near_misses",
     "list_deadlines",
+    "check_household_eligibility",
     "get_prerequisites",
     "plan_application_path",
     "preflight_check",

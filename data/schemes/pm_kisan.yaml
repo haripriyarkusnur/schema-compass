@@ -13,6 +13,8 @@ source:
 required_documents: [aadhaar, land_record, bank_passbook]
 prerequisite_schemes: []
 conflicts_with: []
+# One application per farmer family (unverified: confirm the official family definition).
+per: household
 rules:
   - id: citizen
     field: is_indian_citizen
@@ -29,6 +31,7 @@ rules:
   - id: not_income_tax_payer
     field: is_income_tax_payer
     op: is_false
+    applies_to: every_member  # "no family member" (as the description says)
     description: "No family member paid income tax in the last assessment year (exclusion)"
     fixable: false
     source: {url: "https://pmkisan.gov.in/", clause: TODO}

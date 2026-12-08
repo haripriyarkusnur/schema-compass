@@ -110,6 +110,7 @@ class Neo4jKB:
                 value=json.loads(r["value_json"]),
                 description=r["description"],
                 fixable=r["fixable"],
+                applies_to=r.get("applies_to") or "applicant",
                 source=Source(url=r["source_url"], clause=r["source_clause"]),
             )
             for r in rec["rules"]
@@ -125,6 +126,7 @@ class Neo4jKB:
             prerequisite_schemes=list(rec["prereqs"]),
             conflicts_with=list(rec["conflicts"]),
             verified=s["verified"],
+            per=s.get("per") or "person",
             last_checked=date.fromisoformat(s["last_checked"]) if s.get("last_checked") else None,
             source=Source(url=s["source_url"], clause=s["source_clause"]),
         )

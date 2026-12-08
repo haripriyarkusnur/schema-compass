@@ -159,3 +159,63 @@ export interface SchemeSummary {
   name: string;
   verified: boolean;
 }
+
+export type Relation = "self" | "spouse" | "son" | "daughter" | "father" | "mother" | "other";
+
+export interface HMember {
+  id: string;
+  name: string;
+  relation: Relation;
+  profile: Record<string, unknown>;
+}
+
+export interface HouseholdInput {
+  members: HMember[];
+  shared: Record<string, unknown>;
+}
+
+export interface HQuestion {
+  field: string;
+  type: FieldQuestion["type"] | null;
+  choices: string[] | null;
+  question: Record<string, string>;
+  member_id: string | null;
+}
+
+export interface MemberResult {
+  member_id: string;
+  name: string;
+  relation: Relation;
+  profile: Record<string, unknown>;
+  eligible: Decision[];
+  needs_info: Decision[];
+  ineligible: Decision[];
+  deadlines: Deadline[];
+  plan: Plan | null;
+}
+
+export interface HouseholdScheme {
+  scheme_id: string;
+  scheme_name: string;
+  benefit: string;
+  verified: boolean;
+  status: Status;
+  applicant: string | null;
+  eligible_members: string[];
+}
+
+export interface HouseholdResult {
+  members: MemberResult[];
+  household_schemes: HouseholdScheme[];
+  questions: HQuestion[];
+  total_eligible: number;
+}
+
+export interface FieldInfo {
+  id: string;
+  type: FieldQuestion["type"] | null;
+  choices: string[] | null;
+  question: Record<string, string>;
+  scope?: "person" | "household";
+  derived?: boolean;
+}

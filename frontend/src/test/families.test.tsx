@@ -105,6 +105,7 @@ describe("FamiliesView", () => {
         onRename={() => {}}
         onRemove={() => {}}
         onSavePlan={() => {}}
+        onSelect={() => {}}
       />,
     );
     const cards = screen.getAllByRole("listitem");

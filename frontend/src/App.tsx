@@ -4,6 +4,7 @@ import { ChatView } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
 import { FamiliesView } from "./components/FamiliesView";
 import { FixView } from "./components/FixView";
+import { HouseholdCta, HouseholdView } from "./components/HouseholdView";
 import {
   IconChat,
   IconCompass,
@@ -23,7 +24,7 @@ import { LANGUAGES, t } from "./i18n";
 import type { Lang } from "./types";
 
 type Tab = "chat" | "results" | "plan" | "documents" | "fix";
-type View = Tab | "families";
+type View = Tab | "families" | "household";
 const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments" | "tabFix"; Icon: typeof IconChat }[] = [
   { id: "chat", key: "tabChat", Icon: IconChat },
   { id: "results", key: "tabResults", Icon: IconList },
@@ -31,7 +32,7 @@ const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments
   { id: "documents", key: "tabDocuments", Icon: IconFile },
   { id: "fix", key: "tabFix", Icon: IconTool },
 ];
-const VIEWS: View[] = [...TABS.map((x) => x.id), "families"];
+const VIEWS: View[] = [...TABS.map((x) => x.id), "families", "household"];
 
 function useStored<T>(key: string, initial: () => T) {
   const [value, setValue] = useState<T>(() => {
@@ -215,7 +216,7 @@ export default function App() {
                 <span>{t(key, lang)}</span>
               )}
               {badge(id) > 0 && (
-                <span className={`tab-badge ${id === "plan" && due.length ? "alert" : ""}`}>{badge(id)}</span>
+                <span className={`tab-badge ${id === "plan" && due.length ? "badge-alert" : ""}`}>{badge(id)}</span>
               )}
             </button>
           ))}
@@ -241,6 +242,7 @@ export default function App() {
             notice={t("notice", lang)}
           />
         )}
+        {view === "results" && last?.results && <HouseholdCta lang={lang} />}
         {view === "results" && (
           <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} />
         )}
@@ -275,6 +277,15 @@ export default function App() {
           />
         )}
         {view === "fix" && <FixView lang={lang} />}
+        {view === "household" && (
+          <HouseholdView
+            key={active.id}
+            family={active}
+            lang={lang}
+            onHousehold={(h) => update(active.id, () => ({ household: h }))}
+            onResult={(r) => update(active.id, () => ({ householdResult: r }))}
+          />
+        )}
         {view === "families" && (
           <FamiliesView
             families={fam.families}
@@ -291,6 +302,7 @@ export default function App() {
             onRename={(id, label) => update(id, () => ({ label }))}
             onRemove={fam.remove}
             onSavePlan={(id, p) => update(id, () => ({ plan: p }))}
+            onSelect={fam.setActiveId}
           />
         )}
       </main>

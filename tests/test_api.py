@@ -141,3 +141,12 @@ def test_diagnose_endpoint():
         assert c.post("/diagnose", json={"message": "x", "scheme_id": "nope"}).status_code == 422
         assert c.post("/diagnose", json={"message": ""}).status_code == 422
         assert len(c.get("/failures").json()["causes"]) == 2
+
+
+def test_household_endpoint():
+    with client() as c:
+        hh = {"members": [{"id": "a", "name": "A", "relation": "self", "profile": {"age": 30}}]}
+        body = c.post("/household", json={"household": hh}).json()
+        assert body["notice"] and body["result"]["members"][0]["member_id"] == "a"
+        assert any(q["field"] == "has_bank" for q in body["result"]["questions"])
+        assert c.post("/household", json={"household": {"members": []}}).status_code == 422

@@ -110,6 +110,10 @@ def load_catalog(data_dir: str | Path | None = None) -> Catalog:
                 raise DataError(f"{fields_path}: duplicate field id {spec.id!r}")
             cat.fields[spec.id] = spec
 
+    for spec in cat.fields.values():
+        if spec.derive and spec.derive.field and spec.derive.field not in cat.fields:
+            raise DataError(f"field {spec.id!r}: derives from unknown field {spec.derive.field!r}")
+
     # ---- schemes
     scheme_dir = root / "schemes"
     files = sorted(p for p in scheme_dir.glob("*.y*ml") if not p.name.startswith("_"))

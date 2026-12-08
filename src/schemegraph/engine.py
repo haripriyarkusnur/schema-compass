@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 import networkx as nx
@@ -148,6 +148,51 @@ def eval_rule(rule: Rule, profile: Profile) -> RuleResult:
     )
 
 
+Members = Sequence[tuple[str, Profile]]  # (member name, member profile)
+
+
+def eval_rule_every_member(rule: Rule, members: Members) -> RuleResult:
+    """An ``every_member`` rule over a household: any member failing fails it; otherwise
+    any member unknown makes it unknown (and names them); otherwise it passes."""
+    per = [(name, eval_rule(rule, p)) for name, p in members]
+    failed = [n for n, r in per if r.outcome is Outcome.FAIL]
+    unknown = [n for n, r in per if r.outcome is Outcome.UNKNOWN]
+    base = dict(
+        rule_id=rule.id,
+        field=rule.field,
+        op=rule.op,
+        expected=rule.value,
+        actual={n: p.get(rule.field) for n, p in members},
+        fixable=rule.fixable,
+        source=rule.source,
+        members_failed=failed,
+        members_unknown=unknown,
+    )
+    if failed:
+        return RuleResult(
+            **base,
+            outcome=Outcome.FAIL,
+            explanation=(
+                f"Does not meet: {rule.description} (not met for: {', '.join(failed)}; "
+                f"required for every household member: {describe_requirement(rule)})."
+            ),
+        )
+    if unknown:
+        return RuleResult(
+            **base,
+            outcome=Outcome.UNKNOWN,
+            explanation=(
+                f"Unknown: we need '{rule.field}' for {', '.join(unknown)} to check: "
+                f"{rule.description}"
+            ),
+        )
+    return RuleResult(
+        **base,
+        outcome=Outcome.PASS,
+        explanation=f"Meets: {rule.description} (checked for every household member).",
+    )
+
+
 # --------------------------------------------------------------------------- documents
 
 
@@ -189,10 +234,21 @@ def evaluate(
     scheme: Scheme | str,
     profile: Profile,
     held_documents: Iterable[str] = (),
+    household: Members | None = None,
 ) -> Decision:
+    """Decide one scheme for one applicant.
+
+    With ``household`` (every member's profile), ``every_member`` rules are checked
+    across all members; without it they are checked on the applicant alone.
+    """
     if isinstance(scheme, str):
         scheme = kb.get_scheme(scheme)
-    trace = [eval_rule(r, profile) for r in scheme.rules]
+    trace = [
+        eval_rule_every_member(r, household)
+        if household is not None and r.applies_to == "every_member"
+        else eval_rule(r, profile)
+        for r in scheme.rules
+    ]
     failed = [t for t in trace if t.outcome is Outcome.FAIL]
     unknown = [t for t in trace if t.outcome is Outcome.UNKNOWN]
     if failed:

@@ -43,7 +43,7 @@ export function FormattedReply({ text }: { text: string }) {
   );
 }
 
-function QuestionCard({
+export function QuestionCard({
   q,
   lang,
   onAnswer,

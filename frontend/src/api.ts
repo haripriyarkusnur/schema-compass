@@ -1,4 +1,15 @@
-import type { ChatResponse, Diagnosis, DocumentInfo, Lang, Plan, Preflight, SchemeSummary } from "./types";
+import type {
+  ChatResponse,
+  Diagnosis,
+  DocumentInfo,
+  FieldInfo,
+  HouseholdInput,
+  HouseholdResult,
+  Lang,
+  Plan,
+  Preflight,
+  SchemeSummary,
+} from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api";
 
@@ -39,6 +50,12 @@ export const api = {
     request<{ preflight: Preflight; extracted: unknown[]; notice: string }>("/documents/preflight", {
       method: "POST",
       body: JSON.stringify({ documents, scheme_ids }),
+    }),
+  fields: () => request<{ fields: FieldInfo[] }>("/fields"),
+  household: (household: HouseholdInput & { held_documents?: Record<string, string[]> }) =>
+    request<{ result: HouseholdResult; notice: string }>("/household", {
+      method: "POST",
+      body: JSON.stringify({ household }),
     }),
   schemes: () => request<{ schemes: SchemeSummary[] }>("/schemes"),
   diagnose: (message: string, language: Lang, scheme_id?: string) =>

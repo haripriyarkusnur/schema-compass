@@ -61,6 +61,7 @@ def build_graph(cat: Catalog) -> nx.MultiDiGraph:
             state=s.state,
             benefit=s.benefit,
             verified=s.verified,
+            per=s.per,
             last_checked=s.last_checked.isoformat() if s.last_checked else None,
             source_url=s.source.url,
             source_clause=s.source.clause,
@@ -81,6 +82,7 @@ def build_graph(cat: Catalog) -> nx.MultiDiGraph:
                 value_json=json.dumps(r.value),
                 description=r.description,
                 fixable=r.fixable,
+                applies_to=r.applies_to,
                 source_url=r.source.url,
                 source_clause=r.source.clause,
             )

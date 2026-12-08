@@ -330,7 +330,7 @@ button.ghost { background: transparent; border-style: dashed; border-color: #cfc
 .reminder.rk-doc_expired, .reminder.rk-escalate { background: var(--err-bg); color: var(--err); }
 .reminder.rk-check_status { background: var(--brand-50); color: var(--brand-800); }
 .reminder-link { display: inline-flex; align-items: center; gap: 0.25rem; font-weight: 700; font-size: 0.84rem; color: inherit; }
-.tab-badge.alert { background: var(--err); color: #fff; }
+.tab-badge.badge-alert { background: var(--err); color: #fff; }
 
 .step .track-btn, .step .track, .step .track-form { margin: 0 0 0.75rem calc(36px + 1.9rem); }
 .track-btn { min-height: 36px; padding: 0.2rem 0.9rem; font-size: 0.85rem; font-weight: 700; border-style: dashed; color: var(--brand-700); background: var(--surface); }
@@ -365,6 +365,67 @@ button.ghost { background: transparent; border-style: dashed; border-color: #cfc
 .family-reminders { display: inline-flex; align-items: center; gap: 0.25rem; font-size: 0.8rem; font-weight: 700; color: var(--err); padding: 0.2rem 0.6rem; border-radius: 999px; background: var(--err-bg); }
 @media (max-width: 640px) {
   .step .track-btn, .step .track, .step .track-form { margin-left: 0.9rem; margin-right: 0.9rem; }
+}
+
+/* ---------- household ---------- */
+.household-cta {
+  display: flex; align-items: center; gap: 0.85rem; margin-bottom: 1rem; padding: 0.85rem 1rem; border-radius: var(--r-lg);
+  background: linear-gradient(135deg, var(--brand-700), var(--brand-900)); color: #fff; text-decoration: none; box-shadow: var(--shadow);
+}
+.household-cta .hero-icon { width: 46px; height: 46px; background: rgba(255, 255, 255, 0.14); color: var(--accent); }
+.household-cta strong { display: block; font-size: 1.02rem; }
+.household-cta small { display: block; opacity: 0.85; }
+.household-cta:hover { filter: brightness(1.08); }
+.members-editor { padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.members-editor h2 { margin: 0 0 0.7rem; font-size: 1.05rem; }
+.members-editor ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.6rem; }
+.member-row { display: grid; grid-template-columns: 42px 1.4fr 1.2fr 0.6fr 1fr 44px; gap: 0.5rem; align-items: end; padding: 0.6rem; border-radius: var(--r); background: var(--surface-2); border: 1px solid var(--line-2); }
+.member-row .family-avatar { align-self: center; }
+.member-row label { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.76rem; font-weight: 700; color: var(--muted); min-width: 0; }
+.member-row input, .member-row select { min-height: 40px; padding: 0.3rem 0.55rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface); font-size: 0.95rem; color: var(--ink); width: 100%; }
+.member-row input:focus, .member-row select:focus { outline: none; border-color: var(--brand-600); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12); }
+.member-row select:disabled { opacity: 1; background: var(--line-2); }
+.icon-btn-spacer { width: 44px; }
+.members-editor .actions { margin: 0.8rem 0 0; }
+.family-total { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.1rem; margin-bottom: 1rem; border-radius: var(--r-lg); background: var(--ok-bg); border: 1px solid var(--ok-line); color: var(--ok); }
+.family-total strong { font-size: 2rem; line-height: 1; }
+.family-total span { flex: 1; font-weight: 700; }
+.household-questions { margin: 0 0 1rem; }
+.q-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.q-about { margin: 0.3rem 0 0; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--brand-700); }
+.hh-section { margin-bottom: 1.2rem; }
+.hh-section h2 { display: flex; align-items: center; gap: 0.45rem; margin: 0 0 0.6rem; font-size: 1rem; }
+.hh-scheme { display: flex; align-items: flex-start; gap: 0.8rem; padding: 0.9rem 1rem; }
+.hh-scheme-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.2rem; }
+.hh-scheme-body small { color: var(--muted); }
+.hh-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; margin-top: 0.3rem; font-size: 0.85rem; color: var(--ink-2); }
+.pill.st-pill-eligible { background: var(--ok-bg); color: var(--ok); }
+.pill.st-pill-needs_info { background: var(--warn-bg); color: var(--warn); }
+.pill.st-pill-ineligible { background: var(--err-bg); color: var(--err); }
+.member-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.8rem; }
+.member-result { padding: 1rem; display: flex; flex-direction: column; gap: 0.65rem; }
+.member-head { display: flex; align-items: center; gap: 0.7rem; }
+.member-head h3 { margin: 0; font-size: 1.05rem; }
+.member-head small { color: var(--muted); }
+.member-chips { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.member-chips .rs-item { font-size: 0.8rem; }
+.member-deadlines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; font-size: 0.84rem; }
+.member-deadlines li { padding: 0.4rem 0.6rem; border-radius: var(--r-sm); background: var(--brand-50); color: var(--brand-800); }
+.member-deadlines li.urg-urgent { background: var(--err-bg); color: var(--err); }
+.member-deadlines li.urg-soon { background: var(--warn-bg); color: var(--warn); }
+.member-deadlines svg { vertical-align: -2px; }
+.member-plan summary { cursor: pointer; font-weight: 700; font-size: 0.88rem; color: var(--brand-700); }
+.member-plan ol { margin: 0.4rem 0 0; padding-left: 1.3rem; font-size: 0.88rem; display: flex; flex-direction: column; gap: 0.2rem; }
+.member-plan small { color: var(--muted); }
+.family-hh { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.84rem; font-weight: 700; color: var(--brand-700); text-decoration: none; margin-right: auto; padding: 0 0.3rem; }
+.family-actions .ghost { margin-left: 0; }
+@media (max-width: 640px) {
+  .member-row { grid-template-columns: 1fr 1fr; }
+  .member-row .family-avatar { display: none; }
+  .member-row label:first-of-type { grid-column: 1 / -1; }
+  .member-row .icon-btn { justify-self: end; grid-column: 2; }
+  .member-results { grid-template-columns: 1fr; }
+  .family-actions { flex-wrap: wrap; }
 }
 
 /* ---------- deadlines ---------- */

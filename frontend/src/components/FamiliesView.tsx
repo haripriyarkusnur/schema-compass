@@ -113,6 +113,7 @@ function FamilyCard({
   onRename,
   onRemove,
   onPrint,
+  onOpenHousehold,
 }: {
   f: Family;
   active: boolean;
@@ -121,6 +122,7 @@ function FamilyCard({
   onRename: (label: string) => void;
   onRemove: () => void;
   onPrint: () => void;
+  onOpenHousehold: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [label, setLabel] = useState(f.label);
@@ -186,6 +188,9 @@ function FamilyCard({
         <button className="icon-btn" onClick={onRemove} aria-label={`${t("remove", lang)}: ${f.label}`} title={t("remove", lang)}>
           <IconTrash size={16} />
         </button>
+        <a className="family-hh" href="#household" onClick={onOpenHousehold}>
+          <IconUsers size={16} /> {t("householdTitle", lang)}
+        </a>
         <button className="ghost" onClick={onPrint} disabled={!s.started}>
           <IconPrinter size={16} /> {t("printChecklist", lang)}
         </button>
@@ -206,6 +211,7 @@ export function FamiliesView({
   onRename,
   onRemove,
   onSavePlan,
+  onSelect,
 }: {
   families: Family[];
   activeId: string;
@@ -215,6 +221,7 @@ export function FamiliesView({
   onRename: (id: string, label: string) => void;
   onRemove: (id: string) => void;
   onSavePlan: (id: string, plan: Plan) => void;
+  onSelect: (id: string) => void;
 }) {
   const [name, setName] = useState("");
   const [printing, setPrinting] = useState<Family | null>(null);
@@ -291,6 +298,7 @@ export function FamiliesView({
               if (window.confirm(t("confirmRemove", lang, { name: f.label }))) onRemove(f.id);
             }}
             onPrint={() => void print(f)}
+            onOpenHousehold={() => onSelect(f.id)}
           />
         ))}
       </ul>

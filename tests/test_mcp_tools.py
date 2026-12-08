@@ -28,6 +28,10 @@ def test_every_tool_includes_notice():
         srv.explain_decision("bank_scheme", profile),
         srv.list_near_misses(profile),
         srv.list_deadlines(profile),
+        srv.check_household_eligibility(
+            {"members": [{"id": "a", "name": "A", "profile": profile}]}
+        ),
+        srv.check_household_eligibility({"members": []}),
         srv.diagnose_problem("Aadhaar not seeded"),
         srv.diagnose_problem("   "),
         srv.list_failure_causes(),
@@ -89,3 +93,21 @@ def test_diagnose_problem_tool():
     assert "unknown scheme" in srv.diagnose_problem("x", scheme_id="nope")["error"]
     ids = {c["id"] for c in srv.list_failure_causes()["causes"]}
     assert ids == {"link_missing", "farmer_land"}
+
+
+def test_check_household_tool():
+    r = srv.check_household_eligibility(
+        {
+            "members": [
+                {
+                    "id": "a",
+                    "name": "A",
+                    "relation": "self",
+                    "profile": {"age": 30, "has_bank": True},
+                }
+            ]
+        }
+    )
+    [m] = r["result"]["members"]
+    assert {d["scheme_id"] for d in m["eligible"]} == {"base_scheme", "bank_scheme"}
+    assert "invalid household" in srv.check_household_eligibility({"members": []})["error"]

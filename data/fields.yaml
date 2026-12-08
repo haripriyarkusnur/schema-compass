@@ -1,4 +1,7 @@
 # Profile fields that scheme rules may reference.
+# scope: household  -> one answer for the whole family in a household check.
+# derive            -> filled from the member list in a household check (for the person
+#                      filling in and their spouse), e.g. daughter_age = youngest daughter.
 # The intake agent asks these questions ONLY for fields the engine reports as missing.
 # Hindi (hi) and Kannada (kn) wording should be reviewed by a native speaker.
 fields:
@@ -22,6 +25,7 @@ fields:
 
   - id: state
     type: str
+    scope: household
     description: "State or union territory of residence"
     question:
       en: "Which state do you live in?"
@@ -38,6 +42,7 @@ fields:
 
   - id: owns_cultivable_land
     type: bool
+    scope: household
     description: "Applicant's family owns cultivable land recorded in their name"
     question:
       en: "Does your family own farm land that is recorded in your name?"
@@ -94,6 +99,7 @@ fields:
 
   - id: has_daughter
     type: bool
+    derive: {kind: has_member, relation: daughter}
     description: "Applicant is the parent or legal guardian of a girl child"
     question:
       en: "Are you the parent or legal guardian of a daughter?"
@@ -102,6 +108,7 @@ fields:
 
   - id: daughter_age
     type: int
+    derive: {kind: min_member_field, relation: daughter, field: age}
     increases_yearly: true
     description: "Age in completed years of the daughter the account would be opened for"
     question:
@@ -111,6 +118,7 @@ fields:
 
   - id: ssy_accounts_in_family
     type: int
+    scope: household
     description: "Number of Sukanya Samriddhi accounts already opened in the family"
     question:
       en: "How many Sukanya Samriddhi accounts has your family already opened? (Say 0 if none.)"
