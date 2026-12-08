@@ -8,11 +8,28 @@ wrapped in a **multi-agent assistant** (English / हिन्दी / ಕನ್
 also has a **document pre-flight check** (does the name on your Aadhaar match your passbook?) and
 a measurable **evaluation benchmark**.
 
+Finding out you are eligible is not where people get stuck. The money often fails to arrive:
+documents don't match, Aadhaar isn't linked to the bank account, e-KYC is pending, or an age
+window closes. So scheme-compass also covers what happens after eligibility:
+
+* **Deadline alerts.** Windows that close with time ("APY: join before you turn 41, within 3
+  years"; "SSY: open the account before your daughter turns 10"). These come straight from
+  the rules, soonest first.
+* **"Didn't get your money?" diagnosis.** Paste the status message from the portal, bank SMS or
+  receipt (`Aadhaar not seeded`, `eKYC Status: No`, `account dormant` ...). It is matched to a
+  known cause with an ordered fix and the office to visit. A message it doesn't recognise is
+  reported as not recognised, never guessed.
+* **Helper mode.** Many applications are filled in by Common Service Centre operators, ASHA workers
+  or a relative. Helpers keep several families separate on one device, see whose deadline is
+  closest, and print a one-page checklist per family in English, Hindi or Kannada.
+
 > [!WARNING]
 > **The seed data is UNVERIFIED.** The three seeded central schemes (PM-KISAN, Sukanya Samriddhi
 > Yojana, Atal Pension Yojana) have every rule marked `clause: TODO` and `verified: false`. They
 > encode commonly cited criteria and **must be checked against the official guidelines** before
-> anyone relies on them. The app says so on every screen and in every API response.
+> anyone relies on them. The failure causes in `data/failures.yaml` are seeded the same way:
+> `verified: false`, `clause: TODO`, and generic wording rather than official status text. The app
+> says so on every screen and in every API response.
 
 ## Design principles
 
@@ -74,10 +91,12 @@ MCP's in-memory transport in tests); none of them import the engine.
 ## Repository layout
 
 ```
-src/schemegraph/     models, loader, kb (memory + Neo4j), engine, preflight, graph + Cypher export,
+src/schemegraph/     models, loader, kb (memory + Neo4j), engine (+ deadlines), preflight, diagnose,
+                     graph + Cypher export,
                      mcp_server, llm wrapper, rag/
 src/agents/          intake, eligibility, planner, documents, explainer, LangGraph supervisor, FastAPI
-data/                documents.yaml, fields.yaml, schemes/*.yaml (+ _template.yaml), sources.yaml, eval/
+data/                documents.yaml, fields.yaml, schemes/*.yaml (+ _template.yaml), failures.yaml,
+                     sources.yaml, eval/
 eval/                run_eval.py, make_preflight_cases.py, thresholds.yaml, results.md
 scripts/             validate_data.py, load_neo4j.py, ingest.py, policy_watch.py
 frontend/            React + Vite + TypeScript app
@@ -157,9 +176,12 @@ python -m schemegraph.mcp_server          # stdio; SCHEME_DATA_DIR / GRAPH_BACKE
 | `find_eligible_schemes(profile, held_documents?)` | eligible / needs_info / ineligible + missing fields with questions |
 | `explain_decision(scheme_id, profile)` | rule-by-rule trace with sources |
 | `list_near_misses(profile)` | schemes failing exactly one rule, with `fixable` |
+| `list_deadlines(profile)` | eligibility windows that close with time (upper-bound rules on `increases_yearly` fields), soonest first |
 | `get_prerequisites(scheme_id)` | transitive prerequisite schemes and documents (dependency order) |
 | `plan_application_path(scheme_ids, held_documents?, enrolled_schemes?)` | ordered steps: documents → prerequisites → apply |
 | `preflight_check(documents, scheme_ids?)` | cross-document consistency + missing required documents |
+| `diagnose_problem(message, scheme_id?, language?)` | status message → known cause, ordered fix steps with offices, matched phrases as evidence; or `recognized: false` |
+| `list_failure_causes(language?)` | the failure catalog (id, title, stage, schemes, `verified`) |
 | `explain_with_sources(question, scheme_id)` | cited answer from indexed official sources, or a refusal |
 
 Every response includes a `notice`: data may be incomplete, check the `verified` flag, and confirm
@@ -230,7 +252,8 @@ docker compose --profile app up --build     # api :8000, web :8080, neo4j :7474/
 
 `python eval/run_eval.py` scores the engine on 36 hand-labelled profiles (108 decisions),
 optionally compares it with a plain vector-RAG + LLM baseline that has no graph, and measures the
-pre-flight checker on 60 synthetic document pairs with injected mismatches. CI fails if the numbers
+pre-flight checker on 60 synthetic document pairs with injected mismatches, and the failure
+diagnosis on 36 synthetic status messages (29 with a known cause, 7 that must raise nothing). CI fails if the numbers
 drop below `eval/thresholds.yaml`. Details, misses and caveats: [eval/results.md](eval/results.md).
 
 <!-- EVAL:START -->
@@ -261,7 +284,9 @@ the same unverified seed rules the engine executes. So 100% means the engine app
 rules faithfully (boundaries, unknown handling, a failed rule outranking unknown fields); it says
 nothing about real-world correctness. The pre-flight set is synthetic. Its hard cases (initials,
 transliteration variants, an added middle name) show where the string-similarity heuristic is
-stricter than a clerk would be.
+stricter than a clerk would be. The diagnosis messages are also synthetic, written by the same
+person who wrote the phrase list, so that accuracy is optimistic. Its two `hard` cases (a Hindi
+message, and "UID" used for Aadhaar) are kept on purpose to show what phrase matching misses.
 
 ## What is and isn't tested
 
@@ -281,6 +306,12 @@ stricter than a clerk would be.
 * Rules are flat conjunctions; schemes with OR-groups or family-level conditions need a richer rule
   model (e.g. `any_of` groups, household members).
 * Name matching is string-based; transliteration-aware matching would cut false errors.
+* Failure diagnosis matches English phrases. The next step is to collect real status messages
+  from portals and banks (with the people affected) and to add Hindi/Kannada phrasings.
+* Scheme names, benefits and office names come from the data in English, so a Hindi or Kannada
+  checklist still shows them in English.
+* Helper-mode data lives only in the browser's storage on that device. There is no sync or
+  account, which is deliberate for privacy, but clearing the browser removes it.
 
 ## License
 
