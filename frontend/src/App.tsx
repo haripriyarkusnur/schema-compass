@@ -1,16 +1,28 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
-import { ChatView, type ChatMessage } from "./components/ChatView";
+import { ChatView } from "./components/ChatView";
 import { DocumentsView } from "./components/DocumentsView";
+import { FamiliesView } from "./components/FamiliesView";
 import { FixView } from "./components/FixView";
-import { IconChat, IconCompass, IconFile, IconList, IconRefresh, IconRoute, IconTool } from "./components/icons";
+import {
+  IconChat,
+  IconCompass,
+  IconFile,
+  IconList,
+  IconRefresh,
+  IconRoute,
+  IconTool,
+  IconUsers,
+} from "./components/icons";
 import { Notice } from "./components/Notice";
 import { PlanView } from "./components/PlanView";
 import { ResultsView } from "./components/ResultsView";
+import { checkedKey, newId, useFamilies } from "./families";
 import { LANGUAGES, t } from "./i18n";
-import type { ChatResponse, Lang, Plan } from "./types";
+import type { Lang } from "./types";
 
 type Tab = "chat" | "results" | "plan" | "documents" | "fix";
+type View = Tab | "families";
 const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments" | "tabFix"; Icon: typeof IconChat }[] = [
   { id: "chat", key: "tabChat", Icon: IconChat },
   { id: "results", key: "tabResults", Icon: IconList },
@@ -18,12 +30,7 @@ const TABS: { id: Tab; key: "tabChat" | "tabResults" | "tabPlan" | "tabDocuments
   { id: "documents", key: "tabDocuments", Icon: IconFile },
   { id: "fix", key: "tabFix", Icon: IconTool },
 ];
-
-function newSessionId() {
-  return typeof crypto !== "undefined" && "randomUUID" in crypto
-    ? crypto.randomUUID()
-    : `s-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-}
+const VIEWS: View[] = [...TABS.map((x) => x.id), "families"];
 
 function useStored<T>(key: string, initial: () => T) {
   const [value, setValue] = useState<T>(() => {
@@ -40,33 +47,33 @@ function useStored<T>(key: string, initial: () => T) {
   return [value, setValue] as const;
 }
 
-/** Tab state mirrored in the URL hash, so reload and the back button work. */
-function useHashTab(): [Tab, (t: Tab) => void] {
-  const read = (): Tab => {
-    const h = window.location.hash.replace("#", "") as Tab;
-    return TABS.some((x) => x.id === h) ? h : "chat";
+/** View state mirrored in the URL hash, so reload and the back button work. */
+function useHashView(): [View, (v: View) => void] {
+  const read = (): View => {
+    const h = window.location.hash.replace("#", "") as View;
+    return VIEWS.includes(h) ? h : "chat";
   };
-  const [tab, setTab] = useState<Tab>(read);
+  const [view, setView] = useState<View>(read);
   useEffect(() => {
-    const onHash = () => setTab(read());
+    const onHash = () => setView(read());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
-  const go = (next: Tab) => {
-    if (next !== tab) window.location.hash = next;
-    setTab(next);
+  const go = (next: View) => {
+    if (next !== view) window.location.hash = next;
+    setView(next);
     window.scrollTo?.({ top: 0 });
   };
-  return [tab, go];
+  return [view, go];
 }
 
 export default function App() {
   const [lang, setLang] = useStored<Lang>("sc-lang", () => "en");
-  const [sessionId, setSessionId] = useStored<string>("sc-session", newSessionId);
-  const [messages, setMessages] = useStored<ChatMessage[]>("sc-messages", () => []);
-  const [last, setLast] = useStored<ChatResponse | null>("sc-last", () => null);
-  const [plan, setPlan] = useState<Plan | null>(last?.plan ?? null);
-  const [tab, setTab] = useHashTab();
+  const fam = useFamilies(t("me", lang));
+  const { active, update } = fam;
+  const last = active.last;
+  const plan = active.plan;
+  const [view, setView] = useHashView();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -74,39 +81,44 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Replies are written to the family that asked, even if the helper switched meanwhile.
   const send = useCallback(
     async (message: string, answers: Record<string, unknown> = {}) => {
+      const { id, sessionId } = active;
       setBusy(true);
       setError(null);
-      if (message) setMessages((m) => [...m, { role: "user", content: message }]);
+      if (message) update(id, (f) => ({ messages: [...f.messages, { role: "user", content: message }] }));
       try {
         const res = await api.chat(sessionId, message, lang, answers);
-        setLast(res);
-        if (res.plan) setPlan(res.plan);
-        setMessages((m) => [...m, { role: "assistant", content: res.reply }]);
+        update(id, (f) => ({
+          last: res,
+          plan: res.plan ?? f.plan,
+          messages: [...f.messages, { role: "assistant", content: res.reply }],
+        }));
       } catch (e) {
         setError((e as Error).message);
       } finally {
         setBusy(false);
       }
     },
-    [sessionId, lang, setLast, setMessages],
+    [active, lang, update],
   );
 
   const answer = (field: string, value: unknown) => {
     const shown = typeof value === "boolean" ? t(value ? "yes" : "no", lang) : String(value);
-    setMessages((m) => [...m, { role: "user", content: shown }]);
+    update(active.id, (f) => ({ messages: [...f.messages, { role: "user", content: shown }] }));
     void send("", { [field]: value });
   };
 
   const eligibleIds = last?.results?.eligible.map((d) => d.scheme_id) ?? [];
 
   const makePlan = async () => {
+    const { id } = active;
     setBusy(true);
     setError(null);
     try {
       const r = await api.plan(eligibleIds, last?.held_documents ?? []);
-      setPlan(r.plan);
+      update(id, () => ({ plan: r.plan }));
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -115,22 +127,20 @@ export default function App() {
   };
 
   const startOver = () => {
-    setSessionId(newSessionId());
-    setMessages([]);
-    setLast(null);
-    setPlan(null);
-    setTab("chat");
+    localStorage.removeItem(checkedKey(active.sessionId));
+    update(active.id, () => ({ sessionId: newId(), messages: [], last: null, plan: null }));
+    setView("chat");
   };
 
-  // First visit / new session: greet in the chosen language (once, even under StrictMode).
+  // New family / new session: greet in the chosen language (once, even under StrictMode).
   const greeted = useRef<string | null>(null);
   useEffect(() => {
-    if (messages.length === 0 && greeted.current !== sessionId) {
-      greeted.current = sessionId;
+    if (active.messages.length === 0 && greeted.current !== active.sessionId) {
+      greeted.current = active.sessionId;
       void send("");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [active.sessionId]);
 
   const badge = (id: Tab) =>
     id === "results" && last?.results ? last.results.eligible.length : id === "plan" && plan ? plan.steps.length : 0;
@@ -149,6 +159,16 @@ export default function App() {
             </div>
           </div>
           <div className="controls">
+            <button
+              className={`family-pill ${view === "families" ? "on" : ""}`}
+              onClick={() => setView("families")}
+              title={t("families", lang)}
+              aria-label={`${t("families", lang)}: ${active.label}`}
+            >
+              <IconUsers size={16} />
+              <span className="family-name">{active.label}</span>
+              {fam.families.length > 1 && <span className="family-count">{fam.families.length}</span>}
+            </button>
             <div className="lang-switch" role="radiogroup" aria-label={t("language", lang)}>
               {LANGUAGES.map((l) => (
                 <button
@@ -172,9 +192,9 @@ export default function App() {
           {TABS.map(({ id, key, Icon }) => (
             <button
               key={id}
-              className={tab === id ? "active" : ""}
-              aria-current={tab === id ? "page" : undefined}
-              onClick={() => setTab(id)}
+              className={view === id ? "active" : ""}
+              aria-current={view === id ? "page" : undefined}
+              onClick={() => setView(id)}
             >
               <Icon size={20} />
               {id === "fix" ? (
@@ -191,38 +211,60 @@ export default function App() {
         </nav>
       </header>
       <Notice lang={lang} />
-      <main className={`view view-${tab}`}>
+      <main className={`view view-${view}`}>
         {error && (
           <p className="alert alert-error" role="alert">
             {error}
           </p>
         )}
-        {tab === "chat" && (
+        {view === "chat" && (
           <ChatView
-            messages={messages}
+            messages={active.messages}
             questions={last?.questions ?? []}
             lang={lang}
             busy={busy}
             onSend={(m) => void send(m)}
             onAnswer={answer}
             results={last?.results ?? null}
-            onOpenResults={() => setTab("results")}
+            onOpenResults={() => setView("results")}
             notice={t("notice", lang)}
           />
         )}
-        {tab === "results" && <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} />}
-        {tab === "plan" && (
+        {view === "results" && (
+          <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} />
+        )}
+        {view === "plan" && (
           <PlanView
+            key={active.sessionId}
             plan={plan}
             lang={lang}
             onMakePlan={makePlan}
             canPlan={eligibleIds.length > 0}
             busy={busy}
             deadlines={last?.deadlines}
+            storageKey={checkedKey(active.sessionId)}
           />
         )}
-        {tab === "documents" && <DocumentsView lang={lang} schemeIds={eligibleIds} />}
-        {tab === "fix" && <FixView lang={lang} />}
+        {view === "documents" && <DocumentsView lang={lang} schemeIds={eligibleIds} />}
+        {view === "fix" && <FixView lang={lang} />}
+        {view === "families" && (
+          <FamiliesView
+            families={fam.families}
+            activeId={fam.activeId}
+            lang={lang}
+            onOpen={(id) => {
+              fam.setActiveId(id);
+              setView("chat");
+            }}
+            onAdd={(label) => {
+              fam.add(label);
+              setView("chat");
+            }}
+            onRename={(id, label) => update(id, () => ({ label }))}
+            onRemove={fam.remove}
+            onSavePlan={(id, p) => update(id, () => ({ plan: p }))}
+          />
+        )}
       </main>
     </div>
   );

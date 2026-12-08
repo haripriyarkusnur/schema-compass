@@ -71,6 +71,7 @@ export function PlanView({
   canPlan,
   busy,
   deadlines = [],
+  storageKey = "scheme-compass-plan-checked",
 }: {
   plan: Plan | null;
   lang: Lang;
@@ -78,8 +79,9 @@ export function PlanView({
   canPlan: boolean;
   busy: boolean;
   deadlines?: Deadline[];
+  storageKey?: string;
 }) {
-  const [checked, setChecked] = useChecked("scheme-compass-plan-checked");
+  const [checked, setChecked] = useChecked(storageKey);
   const docs = plan?.steps.filter((s) => s.kind === "obtain_document") ?? [];
   const schemes = plan?.steps.filter((s) => s.kind !== "obtain_document") ?? [];
   const toggle = (id: string) => setChecked((c) => ({ ...c, [id]: !c[id] }));
