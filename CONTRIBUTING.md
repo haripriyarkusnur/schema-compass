@@ -43,6 +43,21 @@ python scripts/validate_data.py
 In the pull request, link the official documents and quote the clauses you relied on, so a reviewer
 can check them.
 
+## Adding or verifying a failure cause
+
+The "Didn't get your money?" diagnosis reads `data/failures.yaml` (the template is at the top of
+that file). The most useful contribution is a **real status message** that someone was shown,
+with any personal details (names, account and Aadhaar numbers) removed:
+
+1. Add its wording to `match` of the right cause, or add a new cause. A phrase matches when its
+   words appear in order, with at most two other words in between.
+2. Add the message to `data/eval/diagnose_cases.yaml` with the expected cause. Also add a similar
+   message that must **not** match (for example `eKYC Status: Yes`), because false alarms send
+   people to the wrong office.
+3. To set `verified: true`, cite the official FAQ or circular in `source.clause` and set
+   `last_checked`. `scripts/validate_data.py` enforces this.
+4. Run `pytest` and `python eval/run_eval.py`.
+
 ## When a source changes
 
 `scripts/policy_watch.py` flags schemes whose source pages changed. Re-check the flagged rules,
