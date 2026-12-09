@@ -344,8 +344,23 @@ TOOL_NAMES = [
 ]
 
 
+def _preload_rag() -> None:
+    """Import Chroma (and numpy) before the stdio server starts its threads.
+
+    On Windows, numpy's first import (DLL load) can deadlock when it happens inside a
+    tool call while the server's I/O threads are running, which hangs explain_with_sources.
+    """
+    try:
+        import chromadb  # noqa: F401
+
+        from .rag import explain  # noqa: F401
+    except ImportError:  # RAG extra not installed: the tool reports it
+        pass
+
+
 def main() -> None:
     logging.basicConfig(level=logging.WARNING)
+    _preload_rag()
     mcp.run()  # stdio transport
 
 

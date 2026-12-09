@@ -107,3 +107,20 @@ def test_aspnet_form_wrapped_div_layout_is_extracted():
     html = b"<html><head><title>T</title></head><body><form id='f'><div><span>Eligibility: age 18 to 40 years</span></div></form></body></html>"
     chunks = extract_chunks(SPEC, html, "text/html")
     assert chunks and "age 18 to 40" in chunks[0].text
+
+
+def test_question_words_are_expanded_to_how_documents_say_it():
+    from schemegraph.rag.explain import expand  # noqa: PLC0415
+
+    q = expand("Who is excluded?")
+    assert q.startswith("Who is excluded?") and "exclusion" in q
+    assert expand("What is the capital of France?") == "What is the capital of France?"
+
+
+def test_short_page_furniture_is_never_a_source():
+    from schemegraph.rag.explain import relevant  # noqa: PLC0415
+    from schemegraph.rag.store import Chunk  # noqa: PLC0415
+
+    nav = Chunk("Check your eligibility", "s", "u", "x", 0.1)
+    body = Chunk("Eligibility: any resident girl child below ten years of age.", "s", "u", "x", 0.5)
+    assert relevant("eligibility", [nav, body]) == [body]

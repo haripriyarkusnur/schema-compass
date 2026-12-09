@@ -4,6 +4,7 @@ import type { Deadline, Decision, Lang, NearMiss, Outcome, Results, Status } fro
 import { Deadlines } from "./Deadlines";
 import { IconAlert, IconCheck, IconChevron, IconHelp, IconLink, IconList, IconShield, IconSparkle, IconX } from "./icons";
 import { ProofCard } from "./ProofCard";
+import { AskSources, ExplainSimply } from "./SchemeAI";
 import { VerifiedBadge } from "./VerifiedBadge";
 
 const OUTCOME_TEXT: Record<Outcome, string> = { pass: "met", fail: "not met", unknown: "unknown" };
@@ -58,7 +59,23 @@ function Trace({ decision, lang }: { decision: Decision; lang: Lang }) {
   );
 }
 
-function SchemeCard({ decision, lang, onProof }: { decision: Decision; lang: Lang; onProof?: () => void }) {
+export interface AIContext {
+  enabled: boolean; // a model is configured (explanations); asking works without one
+  profile: Record<string, unknown>;
+  held: string[];
+}
+
+function SchemeCard({
+  decision,
+  lang,
+  onProof,
+  ai,
+}: {
+  decision: Decision;
+  lang: Lang;
+  onProof?: () => void;
+  ai?: AIContext;
+}) {
   return (
     <li className={`card scheme status-${decision.status}`}>
       <details>
@@ -85,6 +102,8 @@ function SchemeCard({ decision, lang, onProof }: { decision: Decision; lang: Lan
               <IconShield size={16} /> {t("showOfficer", lang)}
             </button>
           )}
+          {ai?.enabled && <ExplainSimply decision={decision} profile={ai.profile} held={ai.held} lang={lang} />}
+          {ai && <AskSources schemeId={decision.scheme_id} lang={lang} />}
         </div>
       </details>
     </li>
@@ -97,12 +116,14 @@ export function ResultsView({
   deadlines = [],
   lang,
   holder,
+  ai,
 }: {
   results: Results | null;
   nearMisses?: NearMiss[];
   deadlines?: Deadline[];
   lang: Lang;
   holder?: string;
+  ai?: AIContext;
 }) {
   const [proof, setProof] = useState<Decision | null>(null);
   if (!results)
@@ -114,8 +135,24 @@ export function ResultsView({
         <p className="empty">{t("noResults", lang)}</p>
       </div>
     );
+  const n = results.eligible.length;
+  const m = results.needs_info.length;
   return (
     <div className="results">
+      <section className={`results-hero ${n ? "" : "none"}`} aria-live="polite">
+        <span className="rh-number" aria-hidden="true">
+          {n}
+        </span>
+        <div className="rh-text">
+          <h2>{n ? t("resultsHero", lang, { n }) : t("resultsHeroNone", lang)}</h2>
+          {m > 0 && <p>{t("resultsHeroSub", lang, { m })}</p>}
+        </div>
+        {n > 0 && (
+          <a className="rh-cta" href="#plan">
+            {t("resultsHeroCta", lang)} →
+          </a>
+        )}
+      </section>
       <nav className="stats" aria-label="summary">
         {GROUPS.map((g) => (
           <a key={g} href={`#group-${g}`} className={`stat stat-${g}`}>
@@ -150,7 +187,7 @@ export function ResultsView({
           {results[g].length > 0 ? (
             <ul className="cards">
               {results[g].map((d) => (
-                <SchemeCard key={d.scheme_id} decision={d} lang={lang} onProof={holder ? () => setProof(d) : undefined} />
+                <SchemeCard key={d.scheme_id} decision={d} lang={lang} onProof={holder ? () => setProof(d) : undefined} ai={ai} />
               ))}
             </ul>
           ) : (

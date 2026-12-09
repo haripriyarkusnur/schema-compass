@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
+import { AIConfirm } from "./components/AIConfirm";
 import { ChatView } from "./components/ChatView";
+import { Welcome } from "./components/Welcome";
 import { DocumentsView } from "./components/DocumentsView";
 import { FamiliesView } from "./components/FamiliesView";
 import { FixView } from "./components/FixView";
@@ -10,8 +12,10 @@ import {
   IconCompass,
   IconFile,
   IconList,
+  IconMoon,
   IconRefresh,
   IconRoute,
+  IconSun,
   IconTool,
   IconUsers,
 } from "./components/icons";
@@ -21,7 +25,7 @@ import { ResultsView } from "./components/ResultsView";
 import { checkedKey, newId, useFamilies } from "./families";
 import { reminders as remindersFor, usableDocuments } from "./tracker";
 import { LANGUAGES, t } from "./i18n";
-import type { Lang } from "./types";
+import type { Lang, Proposal } from "./types";
 
 type Tab = "chat" | "results" | "plan" | "documents" | "fix";
 type View = Tab | "families" | "household";
@@ -71,6 +75,9 @@ function useHashView(): [View, (v: View) => void] {
 
 export default function App() {
   const [lang, setLang] = useStored<Lang>("sc-lang", () => "en");
+  const [theme, setTheme] = useStored<"light" | "dark">("sc-theme", () =>
+    window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  );
   const fam = useFamilies(t("me", lang));
   const { active, update } = fam;
   const last = active.last;
@@ -78,18 +85,31 @@ export default function App() {
   const [view, setView] = useHashView();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [aiOn, setAiOn] = useState(false);
+  const [proposal, setProposal] = useState<{ familyId: string; items: Proposal[] } | null>(null);
 
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  // AI features that need a model are shown only when the backend has one configured.
+  useEffect(() => {
+    api
+      .health()
+      .then((h) => setAiOn(!!h.llm_configured))
+      .catch(() => setAiOn(false));
+  }, []);
 
   // Replies are written to the family that asked, even if the helper switched meanwhile.
   const send = useCallback(
-    async (message: string, answers: Record<string, unknown> = {}) => {
+    async (message: string, answers: Record<string, unknown> = {}, echo = true) => {
       const { id, sessionId } = active;
       setBusy(true);
       setError(null);
-      if (message) update(id, (f) => ({ messages: [...f.messages, { role: "user", content: message }] }));
+      if (message && echo) update(id, (f) => ({ messages: [...f.messages, { role: "user", content: message }] }));
       try {
         const res = await api.chat(sessionId, message, lang, answers);
         update(id, (f) => ({
@@ -105,6 +125,27 @@ export default function App() {
     },
     [active, lang, update],
   );
+
+  // Typed text: with a model, show what was understood and let the person confirm it first.
+  const submit = async (message: string) => {
+    if (!aiOn) return void send(message);
+    const { id } = active;
+    update(id, (f) => ({ messages: [...f.messages, { role: "user", content: message }] }));
+    setBusy(true);
+    setError(null);
+    try {
+      const u = await api.understand(message, lang, (last?.questions ?? []).map((q) => q.field));
+      if (u.intent === "eligibility" && u.proposals.length) {
+        setProposal({ familyId: id, items: u.proposals });
+        setBusy(false);
+        return;
+      }
+    } catch {
+      /* fall back to the normal conversation */
+    }
+    setBusy(false);
+    void send(message, {}, false);
+  };
 
   const answer = (field: string, value: unknown) => {
     const shown = typeof value === "boolean" ? t(value ? "yes" : "no", lang) : String(value);
@@ -193,6 +234,14 @@ export default function App() {
                 </button>
               ))}
             </div>
+            <button
+              className="icon-btn on-dark"
+              onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+              title={t(theme === "dark" ? "themeLight" : "themeDark", lang)}
+              aria-label={t(theme === "dark" ? "themeLight" : "themeDark", lang)}
+            >
+              {theme === "dark" ? <IconSun size={18} /> : <IconMoon size={18} />}
+            </button>
             <button className="icon-btn on-dark" onClick={startOver} title={t("startOver", lang)} aria-label={t("startOver", lang)}>
               <IconRefresh size={18} />
             </button>
@@ -235,16 +284,50 @@ export default function App() {
             questions={last?.questions ?? []}
             lang={lang}
             busy={busy}
-            onSend={(m) => void send(m)}
+            onSend={(m) => void submit(m)}
             onAnswer={answer}
             results={last?.results ?? null}
             onOpenResults={() => setView("results")}
             notice={t("notice", lang)}
+            welcome={
+              <Welcome
+                lang={lang}
+                onHousehold={() => setView("household")}
+                onQuickStart={(label, answers) => {
+                  update(active.id, (f) => ({ messages: [...f.messages, { role: "user", content: label }] }));
+                  void send("", answers);
+                }}
+              />
+            }
+            extra={
+              proposal && proposal.familyId === active.id ? (
+                <AIConfirm
+                  key={proposal.items.map((p) => p.field).join()}
+                  proposals={proposal.items}
+                  lang={lang}
+                  onConfirm={(answers) => {
+                    setProposal(null);
+                    void send("", answers);
+                  }}
+                  onReject={() => {
+                    setProposal(null);
+                    void send("");
+                  }}
+                />
+              ) : undefined
+            }
           />
         )}
         {view === "results" && last?.results && <HouseholdCta lang={lang} />}
         {view === "results" && (
-          <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} holder={active.label} />
+          <ResultsView
+            results={last?.results ?? null}
+            nearMisses={last?.near_misses}
+            deadlines={last?.deadlines}
+            lang={lang}
+            holder={active.label}
+            ai={{ enabled: aiOn, profile: last?.profile ?? {}, held: heldDocs }}
+          />
         )}
         {view === "plan" && (
           <PlanView
@@ -273,6 +356,7 @@ export default function App() {
             lang={lang}
             schemeIds={eligibleIds}
             wallet={active.documents}
+            aiOn={aiOn}
             onWallet={(next) => update(active.id, () => ({ documents: next }))}
           />
         )}

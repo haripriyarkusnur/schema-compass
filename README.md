@@ -39,10 +39,33 @@ window closes. So scheme-compass also covers what happens after eligibility:
   page) that lists every rule met, with the answer given and the source for each rule. If the
   rules are not verified, it carries a plain **UNVERIFIED** stamp. It is evidence to discuss
   with the office, never a decision.
+* **AI that reads and explains, never decides.** Ask a question about any scheme and get an
+  answer from official documents with citations (RAG). The rule result can be explained in
+  simple Hindi, Kannada or English. Typed messages like "I'm 36 and farm my own land" become
+  answers you confirm, and a photo of an Aadhaar card or passbook fills in the document check.
+  Details below.
 * **Helper impact report.** On the Families page: families helped, people checked, benefits
   found, applications made, approved and paid, steps done, and families needing a follow-up.
   It holds counts only, never names or answers, so it can be copied or printed for a
   supervisor.
+
+### AI, used only to read and explain
+
+Eligibility always comes from the rule engine. The model (Claude, via `ANTHROPIC_API_KEY`) only
+reads and explains, and every output is checked before it is shown:
+
+| Feature | Where | Guard |
+|---|---|---|
+| **Ask about a scheme** (RAG) | each scheme card | Answers only from indexed official documents (PM-KISAN operational guidelines, PIB factsheets, MyGov pages), with numbered citations. It refuses when the passages don't answer or when the answer cites none of them. **Without a key** it shows the relevant passages themselves. |
+| **Explain in simple words** | eligible / not-eligible scheme cards | The model must restate the engine's verdict; if it differs, its text is discarded. A rule it skips keeps the engine's wording. |
+| **Understand free text** | chat | "I'm 36, we farm our own land" becomes proposed answers, each shown with the user's own words. Nothing is saved until the person confirms; values whose quoted words are not in the message are dropped. |
+| **Scan a document photo** | Documents | The model transcribes the photo first; a field is kept only if it appears in that transcript. Long ID numbers are masked, and the photo is never stored. The filled form is for the person to check. |
+
+Build the source index once (needs internet; about 80 MB embedding model on first run):
+
+```bash
+python scripts/ingest.py        # -> .chroma/ (git-ignored)
+```
 
 > [!WARNING]
 > **The seed data is UNVERIFIED.** The three seeded central schemes (PM-KISAN, Sukanya Samriddhi
@@ -169,6 +192,10 @@ persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
 | `POST /eligibility`, `POST /plan` | direct engine calls (via MCP) for the UI |
 | `POST /household` `{members:[{id, name, relation, profile}], shared?, held_documents?}` | whole-household check (422 on invalid input) |
 | `POST /diagnose`, `GET /failures` | failure diagnosis and the cause catalog |
+| `POST /ai/ask` `{scheme_id, question, language}` | question answered from official sources with citations, or refused (works without a key: passages only) |
+| `POST /ai/explain` `{scheme_id, profile, held_documents?, language}` | plain-language explanation; `ok: false` when the model contradicted the engine |
+| `POST /ai/understand` `{message, language, pending?}` | proposed answers with evidence, for confirmation (nothing saved) |
+| `POST /ai/scan` `{image_base64, media_type, doc_type?}` | document photo -> transcript and fields that appear in it (IDs masked) |
 | `GET /health` | MCP reachability, LLM configured, backend |
 
 ### Run the frontend
@@ -262,9 +289,11 @@ source URL (sources.yaml plus each scheme's and rule's `source.url`), hashes the
 and flags schemes whose sources changed so a human can re-verify them. It changes nothing
 automatically.
 
-`data/sources.yaml` currently lists scheme home pages. Replace them with the specific guideline
-pages/PDFs when you verify the rules; home pages rarely contain the eligibility text, so the
-explainer will (correctly) refuse many questions until you do.
+`data/sources.yaml` lists official explanatory documents: the PM-KISAN operational
+guidelines, PIB factsheets for SSY and APY, and MyGov scheme pages. They are not the legal
+notifications. Add the gazette notifications and scheme rules when you verify the rules.
+Retrieval expands common question words ("excluded" → "exclusion", "apply" → "enrolment")
+and ignores passages shorter than 60 characters (page navigation).
 
 ## Docker
 
@@ -338,6 +367,12 @@ message, and "UID" used for Aadhaar) are kept on purpose to show what phrase mat
 * The proof card shows the engine's rule explanations, which are in English, and the sources
   as recorded in the data. While rules are `clause: TODO` it can only point to the scheme's
   site, not to a clause.
+* The source index is English. Typed Hindi/Kannada questions are translated before
+  searching when a model is configured; without one, only the suggested questions (which
+  search in English) work well in those languages.
+* AI explanations and answers need an Anthropic API key and send the question, the
+  engine's decision for that scheme, or the document photo to the model provider. Without
+  a key these features are hidden, except "Ask about a scheme", which shows passages.
 * Read aloud depends on the voices installed on the device. Many phones have no Kannada voice;
   the button is then hidden rather than reading in the wrong language.
 * Name matching is string-based; transliteration-aware matching would cut false errors.

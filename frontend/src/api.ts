@@ -7,8 +7,12 @@ import type {
   HouseholdResult,
   Lang,
   Plan,
+  PlainResult,
   Preflight,
+  ScanResult,
   SchemeSummary,
+  SourceAnswer,
+  Understanding,
 } from "./types";
 
 const BASE = (import.meta.env.VITE_API_BASE as string | undefined) ?? "/api";
@@ -63,5 +67,26 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message, language, scheme_id: scheme_id || null }),
     }),
-  health: () => request<{ status: string; llm_configured: boolean }>("/health"),
+  health: () => request<{ status: string; llm_configured: boolean; llm_model: string | null }>("/health"),
+  // AI features
+  understand: (message: string, language: Lang, pending: string[] = []) =>
+    request<Understanding>("/ai/understand", {
+      method: "POST",
+      body: JSON.stringify({ message, language, pending }),
+    }),
+  explainPlain: (scheme_id: string, profile: Record<string, unknown>, held_documents: string[], language: Lang) =>
+    request<PlainResult>("/ai/explain", {
+      method: "POST",
+      body: JSON.stringify({ scheme_id, profile, held_documents, language }),
+    }),
+  ask: (scheme_id: string, question: string, language: Lang) =>
+    request<{ answer: SourceAnswer; query: string }>("/ai/ask", {
+      method: "POST",
+      body: JSON.stringify({ scheme_id, question, language }),
+    }),
+  scan: (image_base64: string, media_type: string, doc_type?: string) =>
+    request<ScanResult>("/ai/scan", {
+      method: "POST",
+      body: JSON.stringify({ image_base64, media_type, doc_type: doc_type || null }),
+    }),
 };

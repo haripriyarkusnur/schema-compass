@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { t } from "../i18n";
 import type { FieldQuestion, Lang, Results } from "../types";
 import { IconCheck, IconCompass, IconHelp, IconSend, IconX } from "./icons";
@@ -145,6 +145,8 @@ export function ChatView({
   results = null,
   onOpenResults,
   notice,
+  extra,
+  welcome,
 }: {
   messages: ChatMessage[];
   questions: FieldQuestion[];
@@ -155,6 +157,8 @@ export function ChatView({
   results?: Results | null;
   onOpenResults?: () => void;
   notice?: string;
+  extra?: ReactNode; // e.g. the AI "here is what I understood" card
+  welcome?: ReactNode; // shown until the person has said anything
 }) {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
@@ -162,13 +166,14 @@ export function ChatView({
     // Block body on purpose: newer browsers return a Promise from scrollIntoView,
     // and an effect must not return anything but a cleanup function.
     endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
-  }, [messages.length, questions.length, busy]);
+  }, [messages.length, questions.length, busy, !!extra]);
 
   const strip = (s: string) => (notice && s.trim().endsWith(notice) ? s.trim().slice(0, -notice.length).trim() : s);
 
   return (
     <div className="chat">
       <div className="log" role="log" aria-live="polite" aria-relevant="additions">
+        {!messages.some((m) => m.role === "user") && welcome}
         {messages.map((m, i) => (
           <Fragment key={i}>
             {m.role === "assistant" ? (
@@ -206,7 +211,8 @@ export function ChatView({
         {!busy && results && (results.eligible.length > 0 || results.ineligible.length > 0) && onOpenResults && (
           <ResultsStrip results={results} lang={lang} onOpen={onOpenResults} />
         )}
-        {!busy && questions.length > 0 && (
+        {!busy && extra}
+        {!busy && !extra && questions.length > 0 && (
           <div className="questions">
             <p className="questions-title">
               <IconHelp size={16} /> {t("askTitle", lang)}

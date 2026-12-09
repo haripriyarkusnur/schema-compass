@@ -4,7 +4,7 @@ import { t, type StringKey } from "../i18n";
 import type { HeldDoc } from "../tracker";
 import type { DocumentInfo, Lang, Preflight } from "../types";
 import { Wallet } from "./Wallet";
-import { IconAlert, IconCheck, IconFile, IconInfo, IconPlus, IconShield, IconTrash, IconX } from "./icons";
+import { IconAlert, IconCamera, IconCheck, IconFile, IconInfo, IconPlus, IconShield, IconSparkle, IconTrash, IconX } from "./icons";
 
 interface DocDraft {
   key: number;
@@ -15,6 +15,28 @@ interface DocDraft {
   dob: string;
   gender: string;
   address: string;
+  scan?: { busy: boolean; error?: string; dropped?: string[]; transcript?: string };
+}
+
+/** Shrink a photo to at most `max` px on its longest side, as JPEG base64 (no data: prefix). */
+export async function photoToJpegBase64(file: File, max = 1600): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = () => reject(new Error("not an image"));
+      i.src = url;
+    });
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL("image/jpeg", 0.85).split(",")[1];
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 const FIELDS = ["name", "dob", "gender", "address"] as const;
@@ -77,11 +99,13 @@ export function DocumentsView({
   schemeIds,
   wallet,
   onWallet,
+  aiOn = false,
 }: {
   lang: Lang;
   schemeIds: string[];
   wallet?: Record<string, HeldDoc>;
   onWallet?: (next: Record<string, HeldDoc>) => void;
+  aiOn?: boolean;
 }) {
   const [catalog, setCatalog] = useState<DocumentInfo[]>([]);
   const [docs, setDocs] = useState<DocDraft[]>([blank("aadhaar"), blank("bank_passbook")]);
@@ -98,6 +122,26 @@ export function DocumentsView({
 
   const update = (key: number, patch: Partial<DocDraft>) =>
     setDocs((ds) => ds.map((d) => (d.key === key ? { ...d, ...patch } : d)));
+
+  // Read a document photo with AI and fill the form for the person to check.
+  const scan = async (d: DocDraft, file: File) => {
+    update(d.key, { scan: { busy: true } });
+    try {
+      const b64 = await photoToJpegBase64(file);
+      const r = await api.scan(b64, "image/jpeg", d.doc_type || undefined);
+      update(d.key, {
+        doc_type: r.doc_type !== "unknown" ? r.doc_type : d.doc_type,
+        subject: r.subject === "child" ? "child" : "applicant",
+        name: r.fields.name ?? "",
+        dob: r.fields.dob ?? "",
+        gender: r.fields.gender ?? "",
+        address: r.fields.address ?? "",
+        scan: { busy: false, dropped: r.dropped, transcript: r.transcript },
+      });
+    } catch (e) {
+      update(d.key, { scan: { busy: false, error: (e as Error).message } });
+    }
+  };
 
   const submit = async () => {
     setBusy(true);
@@ -165,6 +209,50 @@ export function DocumentsView({
                 </button>
               )}
             </div>
+            {aiOn && (
+              <div className="scan">
+                <label className={`ai-btn scan-btn ${d.scan?.busy ? "busy" : ""}`}>
+                  <IconCamera size={16} /> {d.scan?.busy ? t("scanning", lang) : t("scanPhoto", lang)}
+                  <span className="ai-tag">{t("aiBadge", lang)}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="visually-hidden"
+                    disabled={d.scan?.busy}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = "";
+                      if (f) void scan(d, f);
+                    }}
+                  />
+                </label>
+                {!d.scan && <p className="ai-hint">{t("scanPrivacy", lang)}</p>}
+                {d.scan?.error && (
+                  <p className="alert alert-error" role="alert">
+                    <IconAlert size={16} /> {d.scan.error}
+                  </p>
+                )}
+                {d.scan?.transcript !== undefined && !d.scan.busy && (
+                  <div className="scan-done" role="status">
+                    <p>
+                      <IconSparkle size={14} /> {t("scanDone", lang)}
+                    </p>
+                    {!!d.scan.dropped?.length && (
+                      <p className="muted">
+                        {t("scanDropped", lang, {
+                          fields: d.scan.dropped.map((f) => t(FIELD_LABEL[f as (typeof FIELDS)[number]] ?? "fieldName", lang)).join(", "),
+                        })}
+                      </p>
+                    )}
+                    <details>
+                      <summary>{t("scanTranscript", lang)}</summary>
+                      <pre>{d.scan.transcript}</pre>
+                    </details>
+                  </div>
+                )}
+              </div>
+            )}
             <div className="segmented" role="radiogroup" aria-label={t("whose", lang)}>
               {(["applicant", "child"] as const).map((s) => (
                 <button

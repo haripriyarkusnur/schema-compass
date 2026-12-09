@@ -42,14 +42,49 @@ class Answer(BaseModel):
 
 
 def max_distance() -> float:
-    return float(os.environ.get("RAG_MAX_DISTANCE", "0.65"))
+    return float(os.environ.get("RAG_MAX_DISTANCE", "0.75"))
+
+
+MIN_CHUNK_CHARS = 60  # shorter passages are page furniture ("Check your eligibility")
+
+# How people ask vs. how official documents say it. Used only to find passages: the
+# answer still has to come from (and cite) the passages found.
+EXPANSIONS = {
+    "excluded": "exclusion exclusions not eligible",
+    "exclude": "exclusion exclusions not eligible",
+    "cannot": "exclusion not eligible",
+    "ineligible": "exclusion not eligible",
+    "apply": "application register registration enrol enrolment open",
+    "enrol": "enrolment application register registration open",
+    "enroll": "enrolment application register registration open",
+    "join": "enrolment joining subscriber",
+    "register": "registration application enrol",
+    "documents": "document aadhaar certificate kyc proof",
+    "papers": "document documents aadhaar certificate",
+    "money": "amount benefit instalment",
+    "much": "amount",
+    "benefit": "benefits amount",
+}
+
+
+def expand(question: str) -> str:
+    extra = [EXPANSIONS[w] for w in sorted(content_words(question)) if w in EXPANSIONS]
+    return " ".join([question, *extra])
 
 
 def relevant(question: str, chunks: list[Chunk], threshold: float | None = None) -> list[Chunk]:
-    """Keep chunks close in embedding space AND sharing at least one content word."""
+    """Keep chunks close in embedding space AND sharing at least one content word,
+    best first (closeness, then words shared)."""
     threshold = max_distance() if threshold is None else threshold
     q = content_words(question)
-    return [c for c in chunks if c.distance <= threshold and q & content_words(c.text)]
+    keep = [
+        (c, len(q & content_words(c.text)))
+        for c in chunks
+        if c.distance <= threshold and len(c.text) >= MIN_CHUNK_CHARS
+    ]
+    keep = [(c, n) for c, n in keep if n]
+    keep.sort(key=lambda cn: cn[0].distance - 0.03 * cn[1])
+    return [c for c, _ in keep]
 
 
 def _refuse(scheme_id: str, reason: str) -> Answer:
@@ -74,7 +109,8 @@ def explain_with_sources(
     language: str = "en",
 ) -> Answer:
     store = store or SourceStore()
-    hits = relevant(question, store.query(question, scheme_id, k=k))
+    query = expand(question)
+    hits = relevant(query, store.query(query, scheme_id, k=k * 2))[:k]
     if not hits:
         return _refuse(scheme_id, "no relevant source passages retrieved")
     citations = [

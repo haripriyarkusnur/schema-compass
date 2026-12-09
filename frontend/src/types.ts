@@ -158,6 +158,9 @@ export interface SchemeSummary {
   id: string;
   name: string;
   verified: boolean;
+  level?: "central" | "state";
+  state?: string | null;
+  benefit?: string;
 }
 
 export type Relation = "self" | "spouse" | "son" | "daughter" | "father" | "mother" | "other";
@@ -218,4 +221,63 @@ export interface FieldInfo {
   question: Record<string, string>;
   scope?: "person" | "household";
   derived?: boolean;
+}
+
+// ---- AI features (the LLM reads and explains; the rule engine decides)
+
+export interface Proposal {
+  field: string;
+  value: unknown;
+  evidence: string | null;
+  question: string;
+  type: string;
+}
+
+export interface Understanding {
+  intent: "eligibility" | "plan" | "documents" | "explain" | "other";
+  language: Lang;
+  proposals: Proposal[];
+  rejected: string[];
+  held_documents: string[];
+}
+
+export interface PlainPoint {
+  rule_id: string;
+  outcome: Outcome;
+  text: string;
+  ai: boolean;
+}
+
+export interface PlainResult {
+  scheme_id: string;
+  status: Status;
+  model: string;
+  ok: boolean;
+  reason?: string;
+  summary?: string;
+  points?: PlainPoint[];
+  next_step?: string | null;
+}
+
+export interface Citation {
+  index: number;
+  url: string;
+  section: string;
+  snippet: string;
+}
+
+export interface SourceAnswer {
+  answered: boolean;
+  answer: string;
+  citations: Citation[];
+  mode: "llm" | "extractive" | "refused";
+  refusal_reason: string | null;
+}
+
+export interface ScanResult {
+  doc_type: string;
+  subject: "applicant" | "child" | "other";
+  fields: Partial<Record<"name" | "dob" | "gender" | "address", string>>;
+  dropped: string[];
+  transcript: string;
 }
