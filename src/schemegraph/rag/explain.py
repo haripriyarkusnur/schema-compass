@@ -19,6 +19,12 @@ Never state whether this particular user is eligible: eligibility is decided by 
 separate rule engine. If the excerpts do not answer the question, reply with
 exactly {NOT_FOUND}. Keep answers short (under 120 words)."""
 
+LANGUAGE_NAMES = {
+    "en": "English",
+    "hi": "Hindi (Devanagari script)",
+    "kn": "Kannada (Kannada script)",
+}
+
 
 class Citation(BaseModel):
     index: int
@@ -65,6 +71,7 @@ def explain_with_sources(
     llm: LLM | None = None,
     k: int = 4,
     use_llm: bool = True,
+    language: str = "en",
 ) -> Answer:
     store = store or SourceStore()
     hits = relevant(question, store.query(question, scheme_id, k=k))
@@ -89,8 +96,13 @@ def explain_with_sources(
         f"[{c.index}] ({c.url} - {c.section})\n{h.text}"
         for c, h in zip(citations, hits, strict=True)
     )
+    lang_rule = (
+        f"\nWrite the answer in {LANGUAGE_NAMES[language]}; keep the [n] citation markers."
+        if language in LANGUAGE_NAMES and language != "en"
+        else ""
+    )
     text = llm.complete(
-        SYSTEM,
+        SYSTEM + lang_rule,
         [{"role": "user", "content": f"Sources:\n{context}\n\nQuestion: {question}"}],
         max_tokens=600,
     )

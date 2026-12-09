@@ -309,7 +309,7 @@ def list_failure_causes(language: str = "en") -> dict[str, Any]:
 
 
 @mcp.tool()
-def explain_with_sources(question: str, scheme_id: str) -> dict[str, Any]:
+def explain_with_sources(question: str, scheme_id: str, language: str = "en") -> dict[str, Any]:
     """Answer a 'why' question about a scheme from indexed official sources, with citations.
 
     Refuses when nothing relevant is retrieved. Never decides eligibility.
@@ -319,7 +319,7 @@ def explain_with_sources(question: str, scheme_id: str) -> dict[str, Any]:
     except ImportError as e:  # chromadb not installed
         return _err(f"RAG is not available: {e}")
     try:
-        return _ok(answer=_dump(rag_explain(question, scheme_id)))
+        return _ok(answer=_dump(rag_explain(question, scheme_id, language=language)))
     except Exception as e:  # noqa: BLE001 - surface index/LLM problems to the caller
         log.exception("explain_with_sources failed")
         return _err(f"RAG failed: {e}")

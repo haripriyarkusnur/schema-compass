@@ -105,6 +105,8 @@ def pdf_sections(data: bytes) -> list[tuple[str, str]]:
     out = []
     for i, page in enumerate(reader.pages, start=1):
         text = re.sub(r"\s+", " ", page.extract_text() or "").strip()
+        # pypdf maps some PDFs' curly apostrophes to U+FFFD; an apostrophe reads better
+        text = text.replace("\ufffd", "'")
         if text:
             out.append((f"page {i}", text))
     return out

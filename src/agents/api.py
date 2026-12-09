@@ -20,6 +20,7 @@ from pydantic import BaseModel, Field
 
 from schemegraph.llm import get_llm, model_name
 
+from . import ai
 from . import documents as document_agent
 from .deps import Deps
 from .graph import build_graph, turn_input
@@ -78,6 +79,31 @@ class DiagnoseRequest(BaseModel):
     message: str = Field(min_length=1, max_length=2000)
     scheme_id: str | None = None
     language: Lang = "en"
+
+
+class UnderstandRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    language: Lang = "en"
+    pending: list[str] = Field(default_factory=list, max_length=10)
+
+
+class PlainRequest(BaseModel):
+    scheme_id: str = Field(min_length=1, max_length=64)
+    profile: dict[str, Any] = Field(default_factory=dict)
+    held_documents: list[str] = Field(default_factory=list)
+    language: Lang = "en"
+
+
+class AskRequest(BaseModel):
+    scheme_id: str = Field(min_length=1, max_length=64)
+    question: str = Field(min_length=2, max_length=500)
+    language: Lang = "en"
+
+
+class ScanRequest(BaseModel):
+    image_base64: str = Field(min_length=100, max_length=7_000_000)  # ~5 MB image
+    media_type: str = "image/jpeg"
+    doc_type: str | None = None
 
 
 class PlanRequest(BaseModel):
@@ -210,6 +236,40 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     @app.get("/failures")
     async def failures(language: Lang = "en"):
         return await app.state.deps.tools.call("list_failure_causes", {"language": language})
+
+    # ---- AI features: the LLM reads and explains; the rule engine decides.
+
+    async def _ai(coro):
+        try:
+            return await coro
+        except ai.AIUnavailable as e:
+            raise HTTPException(503, str(e)) from e
+        except ValueError as e:
+            raise HTTPException(422, str(e)) from e
+        except ToolError as e:
+            raise HTTPException(502, f"MCP tool error: {e}") from e
+
+    @app.post("/ai/understand")
+    async def ai_understand(req: UnderstandRequest):
+        return await _ai(ai.preview_answers(app.state.deps, req.message, req.language, req.pending))
+
+    @app.post("/ai/explain")
+    async def ai_explain(req: PlainRequest):
+        return await _ai(
+            ai.plain_explanation(
+                app.state.deps, req.scheme_id, req.profile, req.language, req.held_documents
+            )
+        )
+
+    @app.post("/ai/ask")
+    async def ai_ask(req: AskRequest):
+        return await _ai(ai.ask(app.state.deps, req.scheme_id, req.question, req.language))
+
+    @app.post("/ai/scan")
+    async def ai_scan(req: ScanRequest):
+        return await _ai(
+            ai.scan_document(app.state.deps, req.image_base64, req.media_type, req.doc_type)
+        )
 
     @app.post("/documents/preflight")
     async def documents_preflight(req: PreflightRequest):

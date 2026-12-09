@@ -88,6 +88,7 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     lang = state.get("language") or "en"
     pending: list[str] = state.get("asked_fields") or []
     notes: list[str] = []
+    evidence: dict[str, str] = {}  # field -> the user's own words that state it
 
     updates: dict[str, Any] = dict(turn.get("answers") or {})
     held = list(state.get("held_documents") or [])
@@ -137,6 +138,7 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
             for fv in ex.profile_updates:
                 if fv.evidence and _norm(fv.evidence) in norm_msg:
                     updates.setdefault(fv.field, fv.value)
+                    evidence.setdefault(fv.field, fv.evidence)
                 else:
                     notes.append(f"dropped {fv.field}: evidence not found in message")
             doc_ids = {d["id"] for d in docs}
@@ -170,7 +172,12 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
             if s["id"] in lowered or s["name"].casefold() in lowered
         ]
     turn.update(
-        intent=intent, scheme_ids=scheme_ids, question=question, rejected=rejected, notes=notes
+        intent=intent,
+        scheme_ids=scheme_ids,
+        question=question,
+        rejected=rejected,
+        notes=notes,
+        evidence=evidence,
     )
     return {
         "profile": profile,

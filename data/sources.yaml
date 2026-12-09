@@ -1,15 +1,27 @@
 # Official pages/PDFs to ingest for RAG explanations and to watch for changes.
 # RAG is used ONLY to explain, never to decide eligibility.
-# These URLs are scheme home pages and have NOT been verified to contain the
-# rule text; replace them with the specific guideline pages/PDFs when you verify
-# the rules (and keep them in sync with each rule's source.url).
+#
+# These are official Government of India publications (ministry guidelines, PIB
+# factsheets, MyGov scheme pages) that describe each scheme in plain words. They
+# are NOT the legal notifications, and the rule data has NOT been verified against
+# them: the rules stay `verified: false` until a person checks them against the
+# gazette notification / scheme rules.
 sources:
+  # Operational guidelines published by the Ministry of Agriculture & Farmers Welfare
   - scheme_id: pm_kisan
-    url: "https://pmkisan.gov.in/"
-    type: html
+    url: "https://pmkisan.gov.in/Documents/RevisedPM-KISANOperationalGuidelines(English).pdf"
+    type: pdf
+  # PIB factsheet (Ministry of Finance), January 2025
   - scheme_id: sukanya_samriddhi
-    url: "https://www.nsiindia.gov.in/"
+    url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc2025121487401.pdf"
+    type: pdf
+  - scheme_id: sukanya_samriddhi
+    url: "https://transformingindia.mygov.in/scheme/sukanya-samriddhi-yojana/"
     type: html
+  # PIB factsheet, May 2025
   - scheme_id: atal_pension
-    url: "https://www.pfrda.org.in/"
+    url: "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/may/doc202558551701.pdf"
+    type: pdf
+  - scheme_id: atal_pension
+    url: "https://transformingindia.mygov.in/scheme/atal-pension-yojana/"
     type: html
