@@ -270,6 +270,33 @@ const STRINGS = {
     hi: "केवल वही शुल्क दें जो कोई आधिकारिक कार्यालय माँगे, और रसीद लें। अपना OTP या PIN किसी को न बताएँ।",
     kn: "ಅಧಿಕೃತ ಕಚೇರಿ ಕೇಳುವ ಶುಲ್ಕ ಮಾತ್ರ ಪಾವತಿಸಿ, ರಸೀದಿ ಪಡೆಯಿರಿ. ನಿಮ್ಮ OTP ಅಥವಾ PIN ಅನ್ನು ಯಾರಿಗೂ ಹೇಳಬೇಡಿ.",
   },
+  showOfficer: { en: "Show the officer", hi: "अधिकारी को दिखाएँ", kn: "ಅಧಿಕಾರಿಗೆ ತೋರಿಸಿ" },
+  proofTitle: { en: "Eligibility proof: {scheme}", hi: "पात्रता प्रमाण: {scheme}", kn: "ಅರ್ಹತೆಯ ಪುರಾವೆ: {scheme}" },
+  proofKicker: { en: "Why this person may qualify", hi: "यह व्यक्ति पात्र क्यों हो सकता है", kn: "ಈ ವ್ಯಕ್ತಿ ಏಕೆ ಅರ್ಹರಾಗಬಹುದು" },
+  proofFor: { en: "For {name}", hi: "{name} के लिए", kn: "{name} ಅವರಿಗಾಗಿ" },
+  checkedOn: { en: "checked on {date}", hi: "{date} को जाँचा गया", kn: "{date} ರಂದು ಪರಿಶೀಲಿಸಲಾಗಿದೆ" },
+  proofMet: { en: "met", hi: "पूरा", kn: "ಪೂರೈಸಿದೆ" },
+  proofVerified: {
+    en: "These rules were checked against the official source listed below.",
+    hi: "ये नियम नीचे दिए आधिकारिक स्रोत से मिलाए गए हैं।",
+    kn: "ಈ ನಿಯಮಗಳನ್ನು ಕೆಳಗಿನ ಅಧಿಕೃತ ಮೂಲದೊಂದಿಗೆ ಹೋಲಿಸಲಾಗಿದೆ.",
+  },
+  proofUnverifiedHead: { en: "UNVERIFIED.", hi: "असत्यापित।", kn: "ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ." },
+  proofUnverified: {
+    en: "These rules have not yet been checked against the official notification. Please confirm them with the office.",
+    hi: "ये नियम अभी आधिकारिक अधिसूचना से नहीं मिलाए गए हैं। कृपया कार्यालय से पुष्टि करें।",
+    kn: "ಈ ನಿಯಮಗಳನ್ನು ಇನ್ನೂ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯೊಂದಿಗೆ ಹೋಲಿಸಿಲ್ಲ. ದಯವಿಟ್ಟು ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿ.",
+  },
+  proofWhy: { en: "Rules {name} meets", hi: "{name} कौन-से नियम पूरे करते हैं", kn: "{name} ಪೂರೈಸುವ ನಿಯಮಗಳು" },
+  proofDocs: { en: "Documents still to get", hi: "अभी लेने वाले दस्तावेज़", kn: "ಇನ್ನೂ ಪಡೆಯಬೇಕಾದ ದಾಖಲೆಗಳು" },
+  proofFooter: {
+    en: "This is not an official decision: only the office decides eligibility. It lists the answers given and the rule each one meets, so they can be checked.",
+    hi: "यह आधिकारिक निर्णय नहीं है: पात्रता केवल कार्यालय तय करता है। इसमें दिए गए उत्तर और हर उत्तर से पूरा होने वाला नियम लिखा है, ताकि जाँच हो सके।",
+    kn: "ಇದು ಅಧಿಕೃತ ನಿರ್ಧಾರವಲ್ಲ: ಅರ್ಹತೆಯನ್ನು ಕಚೇರಿ ಮಾತ್ರ ನಿರ್ಧರಿಸುತ್ತದೆ. ಪರಿಶೀಲಿಸಲು ನೀಡಿದ ಉತ್ತರಗಳು ಮತ್ತು ಪ್ರತಿಯೊಂದು ಪೂರೈಸುವ ನಿಯಮವನ್ನು ಇಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.",
+  },
+  proofSchemeSource: { en: "Scheme source", hi: "योजना का स्रोत", kn: "ಯೋಜನೆಯ ಮೂಲ" },
+  print: { en: "Print", hi: "प्रिंट करें", kn: "ಮುದ್ರಿಸಿ" },
+  close: { en: "Close", hi: "बंद करें", kn: "ಮುಚ್ಚಿ" },
   startOver: { en: "Start over", hi: "फिर से शुरू करें", kn: "ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ" },
 } as const;
 

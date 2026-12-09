@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { t } from "../i18n";
 import type { Deadline, Decision, Lang, NearMiss, Outcome, Results, Status } from "../types";
 import { Deadlines } from "./Deadlines";
-import { IconAlert, IconCheck, IconChevron, IconHelp, IconLink, IconList, IconSparkle, IconX } from "./icons";
+import { IconAlert, IconCheck, IconChevron, IconHelp, IconLink, IconList, IconShield, IconSparkle, IconX } from "./icons";
+import { ProofCard } from "./ProofCard";
 import { VerifiedBadge } from "./VerifiedBadge";
 
 const OUTCOME_TEXT: Record<Outcome, string> = { pass: "met", fail: "not met", unknown: "unknown" };
@@ -56,7 +58,7 @@ function Trace({ decision, lang }: { decision: Decision; lang: Lang }) {
   );
 }
 
-function SchemeCard({ decision, lang }: { decision: Decision; lang: Lang }) {
+function SchemeCard({ decision, lang, onProof }: { decision: Decision; lang: Lang; onProof?: () => void }) {
   return (
     <li className={`card scheme status-${decision.status}`}>
       <details>
@@ -78,6 +80,11 @@ function SchemeCard({ decision, lang }: { decision: Decision; lang: Lang }) {
           )}
           <h4 className="trace-title">{t("rulesChecked", lang)}</h4>
           <Trace decision={decision} lang={lang} />
+          {onProof && decision.status === "eligible" && (
+            <button className="ghost proof-btn" onClick={onProof}>
+              <IconShield size={16} /> {t("showOfficer", lang)}
+            </button>
+          )}
         </div>
       </details>
     </li>
@@ -89,12 +96,15 @@ export function ResultsView({
   nearMisses = [],
   deadlines = [],
   lang,
+  holder,
 }: {
   results: Results | null;
   nearMisses?: NearMiss[];
   deadlines?: Deadline[];
   lang: Lang;
+  holder?: string;
 }) {
+  const [proof, setProof] = useState<Decision | null>(null);
   if (!results)
     return (
       <div className="empty-state">
@@ -140,7 +150,7 @@ export function ResultsView({
           {results[g].length > 0 ? (
             <ul className="cards">
               {results[g].map((d) => (
-                <SchemeCard key={d.scheme_id} decision={d} lang={lang} />
+                <SchemeCard key={d.scheme_id} decision={d} lang={lang} onProof={holder ? () => setProof(d) : undefined} />
               ))}
             </ul>
           ) : (
@@ -151,6 +161,7 @@ export function ResultsView({
       <p className="footnote">
         <IconAlert size={14} /> {t("notice", lang)}
       </p>
+      {proof && holder && <ProofCard decision={proof} holder={holder} lang={lang} onClose={() => setProof(null)} />}
     </div>
   );
 }

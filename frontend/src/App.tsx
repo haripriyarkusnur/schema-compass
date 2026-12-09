@@ -244,7 +244,7 @@ export default function App() {
         )}
         {view === "results" && last?.results && <HouseholdCta lang={lang} />}
         {view === "results" && (
-          <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} />
+          <ResultsView results={last?.results ?? null} nearMisses={last?.near_misses} deadlines={last?.deadlines} lang={lang} holder={active.label} />
         )}
         {view === "plan" && (
           <PlanView

@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api } from "../api";
 import { readChecked, type Family } from "../families";
 import { reminders, usableDocuments } from "../tracker";
 import { t } from "../i18n";
 import type { Lang, Plan } from "../types";
 import { deadlineText } from "./Deadlines";
+import { PrintPortal } from "./Printable";
 import { IconBell, IconCheck, IconEdit, IconHourglass, IconPlus, IconPrinter, IconTrash, IconUsers } from "./icons";
 
 function summary(f: Family) {
@@ -224,19 +225,7 @@ export function FamiliesView({
   onSelect: (id: string) => void;
 }) {
   const [name, setName] = useState("");
-  const [printing, setPrinting] = useState<Family | null>(null);
-
-  // Print once the sheet is rendered; clear it afterwards.
-  useEffect(() => {
-    if (!printing) return;
-    const done = () => setPrinting(null);
-    window.addEventListener("afterprint", done);
-    const id = window.setTimeout(() => window.print?.(), 50);
-    return () => {
-      window.clearTimeout(id);
-      window.removeEventListener("afterprint", done);
-    };
-  }, [printing]);
+  const [printing, setPrinting] = useState<{ family: Family; at: number } | null>(null);
 
   const print = async (f: Family) => {
     // A family with eligible schemes but no plan yet gets one, so the checklist has steps.
@@ -252,7 +241,7 @@ export function FamiliesView({
         /* print without steps */
       }
     }
-    setPrinting(family);
+    setPrinting({ family, at: Date.now() }); // a new key each time, so printing again works
   };
 
   return (
@@ -302,7 +291,11 @@ export function FamiliesView({
           />
         ))}
       </ul>
-      {printing && <PrintSheet family={printing} lang={lang} />}
+      {printing && (
+        <PrintPortal key={printing.at} auto onDone={() => setPrinting(null)}>
+          <PrintSheet family={printing.family} lang={lang} />
+        </PrintPortal>
+      )}
     </div>
   );
 }
