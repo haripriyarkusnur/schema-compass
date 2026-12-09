@@ -6,6 +6,8 @@ Layout of a data directory::
     fields.yaml          # profile fields the rules may reference
     schemes/*.yaml       # one scheme per file; files starting with "_" are ignored
     failures.yaml        # optional: known rejection / payment-failure causes and fixes
+    scams.yaml           # optional: fraud warning signs, official domains, advice
+    channels.yaml        # optional: official places to report fraud / send a grievance
 """
 
 from __future__ import annotations
@@ -18,7 +20,15 @@ import networkx as nx
 import yaml
 from pydantic import ValidationError
 
-from .models import Document, FailureCause, FieldSpec, Office, Scheme
+from .models import (
+    Document,
+    FailureCause,
+    FieldSpec,
+    Office,
+    ReportChannel,
+    ScamConfig,
+    Scheme,
+)
 
 DEFAULT_DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 
@@ -34,6 +44,8 @@ class Catalog:
     fields: dict[str, FieldSpec] = field(default_factory=dict)
     schemes: dict[str, Scheme] = field(default_factory=dict)
     failures: dict[str, FailureCause] = field(default_factory=dict)
+    scams: ScamConfig | None = None
+    channels: dict[str, ReportChannel] = field(default_factory=dict)
     data_dir: Path | None = None
 
 
@@ -163,4 +175,19 @@ def load_catalog(data_dir: str | Path | None = None) -> Catalog:
                 if st.document and st.document not in cat.documents:
                     raise DataError(f"failure {cause.id!r}: unknown document {st.document!r}")
             cat.failures[cause.id] = cause
+
+    # ---- fraud warning signs and official reporting / grievance channels (optional)
+    scam_path = root / "scams.yaml"
+    if scam_path.exists():
+        cat.scams = _build(ScamConfig, _read_yaml(scam_path) or {}, str(scam_path))
+        ids = [f.id for f in cat.scams.flags]
+        if len(set(ids)) != len(ids):
+            raise DataError(f"{scam_path}: duplicate flag ids")
+    chan_path = root / "channels.yaml"
+    if chan_path.exists():
+        for i, c in enumerate((_read_yaml(chan_path) or {}).get("channels") or []):
+            ch = _build(ReportChannel, c, f"{chan_path}: channels[{i}]")
+            if ch.id in cat.channels:
+                raise DataError(f"{chan_path}: duplicate channel id {ch.id!r}")
+            cat.channels[ch.id] = ch
     return cat

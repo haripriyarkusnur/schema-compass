@@ -184,6 +184,95 @@ class FailureCause(_Strict):
         return self
 
 
+# --------------------------------------------------------------------------- scams
+
+
+class ScamFlag(_Strict):
+    """A warning sign of fraud. ``phrases`` (per language) match like failure phrases;
+    a phrase preceded by a negation ("do not share OTP") does not count."""
+
+    id: str
+    severity: Literal["high", "medium", "low"]
+    title: LocalText
+    why: LocalText
+    phrases: dict[str, list[str]] = Field(min_length=1)  # language -> phrases
+    verified: bool = False
+    source: Source | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> ScamFlag:
+        _need_en(self.title, f"scam flag {self.id} title")
+        _need_en(self.why, f"scam flag {self.id} why")
+        if not any(p.strip() for ps in self.phrases.values() for p in ps):
+            raise ValueError(f"scam flag {self.id}: needs at least one phrase")
+        return self
+
+
+class ReportChannel(_Strict):
+    """Where to report fraud or send a grievance (official channels only)."""
+
+    id: str
+    name: LocalText
+    url: str | None = None
+    phone: str | None = None
+    use_for: list[str] = Field(min_length=1)  # scam | letter kinds
+    how: LocalText
+    verified: bool = False
+    last_checked: date | None = None
+
+    @model_validator(mode="after")
+    def _check(self) -> ReportChannel:
+        _need_en(self.name, f"channel {self.id} name")
+        _need_en(self.how, f"channel {self.id} how")
+        if not (self.url or self.phone):
+            raise ValueError(f"channel {self.id}: needs a url or a phone number")
+        return self
+
+
+class LinkFlag(_Strict):
+    """Text for a kind of link found in a message (short / lookalike / unofficial)."""
+
+    id: Literal["short", "lookalike", "unofficial"]
+    severity: Literal["high", "medium", "low"]
+    title: LocalText
+    why: LocalText
+
+
+class ScamConfig(_Strict):
+    flags: list[ScamFlag] = Field(min_length=1)
+    link_flags: list[LinkFlag] = Field(default_factory=list)
+    official_suffixes: list[str] = Field(min_length=1)  # e.g. gov.in, nic.in
+    short_link_hosts: list[str] = Field(default_factory=list)
+    lookalike_words: list[str] = Field(default_factory=list)  # in an unofficial host -> high
+    negations: list[str] = Field(default_factory=list)
+    advice: list[LocalText] = Field(default_factory=list)
+
+
+class ScamFlagHit(BaseModel):
+    id: str
+    severity: str
+    title: str
+    why: str
+    evidence: list[str]
+
+
+class LinkCheck(BaseModel):
+    url: str
+    host: str
+    official: bool
+    kind: Literal["official", "short", "lookalike", "unofficial"]
+
+
+class ScamCheck(BaseModel):
+    """Warning signs found in a message. ``none_found`` never means "safe"."""
+
+    risk: Literal["high", "medium", "low", "none_found"]
+    flags: list[ScamFlagHit]
+    links: list[LinkCheck]
+    advice: list[str]
+    report: list[dict[str, Any]]
+
+
 # --------------------------------------------------------------------------- results
 
 

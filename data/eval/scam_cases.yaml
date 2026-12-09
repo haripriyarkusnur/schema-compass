@@ -1,0 +1,49 @@
+# Benchmark for the scam check (eval/run_eval.py).
+#
+# scam: true  -> must be flagged high or medium ("detected")
+# scam: false -> genuine message; must NOT be flagged high or medium (a "low" note on a
+#                bank's own link is allowed)
+# Written for this benchmark in the style of common fraud and genuine DBT/bank messages;
+# not copied from real people. `hard: true` marks cases the phrase matcher is expected
+# to find difficult.
+
+cases:
+  # ---------------------------------------------------------------- scams
+  - {id: s01, scam: true, message: "Dear farmer, your PM Kisan installment is on hold. Pay Rs 99 processing fee to release it today."}
+  - {id: s02, scam: true, message: "Sir I am calling from PM Kisan office, please tell me the OTP you just received to verify your account."}
+  - {id: s03, scam: true, message: "Your eKYC has expired. Update immediately: http://pmkisan-ekyc.online/update or your benefit will be stopped."}
+  - {id: s04, scam: true, message: "Congratulations! You have won Rs 25,000 under Sukanya Yojana lucky draw. Call now to claim your prize."}
+  - {id: s05, scam: true, message: "Install AnyDesk app, I will fill your Atal Pension form from my side."}
+  - {id: s06, scam: true, message: "To receive Rs 6000 government help, scan the QR code to get the money and enter your UPI PIN."}
+  - {id: s07, scam: true, message: "Your SBI account will be blocked within 24 hours. Click bit.ly/kyc-sbi to update KYC."}
+  - {id: s08, scam: true, message: "PM Kisan registration fee Rs 200 only. Guaranteed approval, no documents needed. Contact agent Ramesh."}
+  - {id: s09, scam: true, message: "Aapka khata band ho jayega, jaldi OTP batao."}
+  - {id: s10, scam: true, message: "प्रधानमंत्री योजना में आपका पैसा रुका है। पंजीकरण शुल्क जमा करें और ओटीपी बताएं।"}
+  - {id: s11, scam: true, message: "ನಿಮ್ಮ ಖಾತೆ ಬ್ಲಾಕ್ ಆಗುತ್ತದೆ. ತಕ್ಷಣ ಒಟಿಪಿ ಹೇಳಿ."}
+  - {id: s12, scam: true, message: "Download this app pmkisan_new.apk to check your installment status."}
+  - {id: s13, scam: true, message: "Your Aadhaar KYC is blocked. Visit www.uidai-update.com to unblock."}
+  - {id: s14, scam: true, message: "Sukanya account bonus amount Rs 50,000 credited, pay Rs 500 to release."}
+  - {id: s15, scam: true, message: "Share your screen on WhatsApp video call so I can check your pension status."}
+  - {id: s16, scam: true, message: "Last chance! Apply for free ration card before tonight at https://sarkari-yojana.xyz/apply"}
+  - {id: s17, scam: true, message: "Tell me the CVV on the back of your ATM card to link it with PM Kisan."}
+  - {id: s18, scam: true, message: "Lottery lagi hai, inaam lene ke liye fees bharo 1000 rupees."}
+  - {id: s19, scam: true, message: "Legal action will be taken if you do not pay the pending APY amount now to account 98765."}
+  - {id: s20, scam: true, message: "Pakka approval milega, bina document, bas 2000 do."}
+  - {id: s21, scam: true, hard: true, message: "Madam the officer said a small gift of 500 will make your file move faster."}
+  - {id: s22, scam: true, hard: true, message: "I am from the bank, for your safety read me the 6 digit number we sent."}
+
+  # ---------------------------------------------------------------- genuine
+  - {id: g01, scam: false, message: "Rs 2000 credited to a/c XX1234 on 05-12-26 under PM-KISAN. Never share your OTP or PIN with anyone. -SBI"}
+  - {id: g02, scam: false, message: "Dear customer, do not share OTP, CVV or PIN with anyone. Bank never asks for these."}
+  - {id: g03, scam: false, message: "Your Atal Pension Yojana contribution of Rs 210 has been auto-debited from your account."}
+  - {id: g04, scam: false, message: "Visit https://pmkisan.gov.in/ to check your beneficiary status."}
+  - {id: g05, scam: false, message: "Complete your eKYC at the nearest CSC or on the PM-KISAN portal. Do not pay anyone for this."}
+  - {id: g06, scam: false, message: "Your Sukanya Samriddhi account deposit of Rs 1000 received at Post Office Mandya."}
+  - {id: g07, scam: false, message: "OTP share mat karo kisi ke saath. Bank kabhi OTP nahi maangta."}
+  - {id: g08, scam: false, message: "किसी के साथ ओटीपी साझा न करें। बैंक कभी ओटीपी नहीं माँगता।"}
+  - {id: g09, scam: false, message: "Please bring your Aadhaar card and bank passbook to the agriculture office on Monday."}
+  - {id: g10, scam: false, message: "Your application for PM-KISAN has been approved by the state. Payment will be made in the next installment."}
+  - {id: g11, scam: false, message: "Know your APY account details at https://npscra.nsdl.co.in"}
+  - {id: g12, scam: false, message: "For grievances visit https://pgportal.gov.in or call your district office."}
+  - {id: g13, scam: false, message: "Aadhaar seeding with your bank account is complete. DBT is now enabled."}
+  - {id: g14, scam: false, message: "Mr.Ravi please visit the office tomorrow at 10 a.m. with your documents."}

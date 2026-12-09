@@ -7,6 +7,7 @@
     ANTHROPIC_API_KEY or an ingested Chroma index).
 (c) Preflight: precision / recall of findings on data/eval/preflight_cases.yaml.
 (d) Diagnosis: top-1 accuracy and false alarms on data/eval/diagnose_cases.yaml.
+(e) Scam check: detection and false alarms on data/eval/scam_cases.yaml.
 
 Writes eval/results.md and embeds the table in README.md between EVAL markers.
 Exits non-zero if the graph engine (or preflight) falls below eval/thresholds.yaml.
@@ -34,6 +35,7 @@ from schemegraph.diagnose import diagnose  # noqa: E402
 from schemegraph.kb import InMemoryKB  # noqa: E402
 from schemegraph.loader import load_catalog  # noqa: E402
 from schemegraph.preflight import preflight  # noqa: E402
+from schemegraph.scam import check_message  # noqa: E402
 
 STATUSES = ("eligible", "needs_info", "ineligible")
 RESULTS_MD = ROOT / "eval" / "results.md"
@@ -49,6 +51,42 @@ def load_profiles(path: Path | None = None) -> list[dict]:
 def load_diagnose_cases(path: Path | None = None) -> list[dict]:
     path = path or ROOT / "data" / "eval" / "diagnose_cases.yaml"
     return yaml.safe_load(path.read_text(encoding="utf-8"))["cases"]
+
+
+def load_scam_cases(path: Path | None = None) -> list[dict]:
+    path = path or ROOT / "data" / "eval" / "scam_cases.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))["cases"]
+
+
+def eval_scam(catalog, cases: list[dict]) -> dict:
+    """A scam must be flagged high or medium; a genuine message must not be."""
+    scams = [c for c in cases if c["scam"]]
+    genuine = [c for c in cases if not c["scam"]]
+    detected = easy_detected = false_alarms = 0
+    misses = []
+    for c in cases:
+        risk = check_message(catalog, c["message"]).risk
+        flagged = risk in ("high", "medium")
+        if c["scam"] and flagged:
+            detected += 1
+            easy_detected += not c.get("hard")
+        elif not c["scam"] and flagged:
+            false_alarms += 1
+            misses.append((c["id"], c["message"], "genuine", risk, False))
+        elif c["scam"]:
+            misses.append((c["id"], c["message"], "scam", risk, bool(c.get("hard"))))
+    easy = [c for c in scams if not c.get("hard")]
+    return {
+        "cases": len(cases),
+        "scams": len(scams),
+        "genuine": len(genuine),
+        "detected": detected,
+        "detection": detected / len(scams) if scams else 0.0,
+        "detection_excl_hard": easy_detected / len(easy) if easy else 0.0,
+        "false_alarms": false_alarms,
+        "false_alarm_rate": false_alarms / len(genuine) if genuine else 0.0,
+        "misses": misses,
+    }
 
 
 def eval_diagnose(catalog, cases: list[dict]) -> dict:
@@ -260,6 +298,7 @@ def render(
     pf: dict,
     n_profiles: int,
     dg: dict | None = None,
+    sc: dict | None = None,
 ) -> str:
     schemes = list(engine_score["per_scheme"])
     lines = [
@@ -303,6 +342,16 @@ def render(
             "|---|---|---|---|---|",
             f"| {pct(dg['accuracy'])} ({dg['correct']}/{dg['positives']}) | {pct(dg['accuracy_excl_hard'])} | "
             f"{dg['unrecognized']} | {dg['wrong']} | {dg['false_alarms']}/{dg['negatives']} |",
+        ]
+    if sc:
+        lines += [
+            "",
+            f"**Scam check** ({sc['scams']} synthetic fraud messages, {sc['genuine']} genuine bank/scheme messages)",
+            "",
+            "| Detected (high/medium) | Excluding hard cases | False alarms on genuine |",
+            "|---|---|---|",
+            f"| {pct(sc['detection'])} ({sc['detected']}/{sc['scams']}) | {pct(sc['detection_excl_hard'])} | "
+            f"{sc['false_alarms']}/{sc['genuine']} |",
         ]
     return "\n".join(lines)
 
@@ -401,7 +450,8 @@ def main() -> int:
 
     pf = eval_preflight(load_preflight_cases())
     dg = eval_diagnose(load_catalog(ROOT / "data"), load_diagnose_cases())
-    table = render(engine_score, baseline_score, baseline_note, pf, len(profiles), dg)
+    sc = eval_scam(load_catalog(ROOT / "data"), load_scam_cases())
+    table = render(engine_score, baseline_score, baseline_note, pf, len(profiles), dg, sc)
     details = render_details(engine_score, baseline_score, baseline_note, pf, dg)
     print(table)
     print(details)
@@ -435,6 +485,12 @@ def main() -> int:
     if dg["false_alarm_rate"] > th.get("diagnose_false_alarm_max", 1):
         failures.append(
             f"diagnosis false-alarm rate {dg['false_alarm_rate']:.3f} > {th['diagnose_false_alarm_max']}"
+        )
+    if sc["detection"] < th.get("scam_detection_min", 0):
+        failures.append(f"scam detection {sc['detection']:.3f} < {th['scam_detection_min']}")
+    if sc["false_alarm_rate"] > th.get("scam_false_alarm_max", 1):
+        failures.append(
+            f"scam false-alarm rate {sc['false_alarm_rate']:.3f} > {th['scam_false_alarm_max']}"
         )
     if failures:
         print("\nREGRESSION: " + "; ".join(failures), file=sys.stderr)

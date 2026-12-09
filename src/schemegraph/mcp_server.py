@@ -292,6 +292,64 @@ def diagnose_problem(
 
 
 @mcp.tool()
+def check_message_for_scam(message: str, language: str = "en") -> dict[str, Any]:
+    """Look for fraud warning signs in a message, call script or link (OTP/PIN requests,
+    fees, remote-access apps, look-alike links ...). Deterministic; every sign comes with
+    the words or link that triggered it. `risk: none_found` does NOT mean safe."""
+    if not message.strip():
+        return _err("message is empty")
+    from .scam import check_message
+
+    try:
+        return _ok(check=_dump(check_message(get_catalog(), message[:4000], language)))
+    except ValueError as e:
+        return _err(str(e))
+
+
+@mcp.tool()
+def list_report_channels(use_for: str | None = None, language: str = "en") -> dict[str, Any]:
+    """Official places to report fraud or send a grievance (CPGRAMS, 1930 ...).
+    `use_for`: "scam" or a complaint kind such as "payment_not_received"."""
+    out = [
+        {
+            "id": c.id,
+            "name": c.name.get(language) or c.name["en"],
+            "how": c.how.get(language) or c.how["en"],
+            "url": c.url,
+            "phone": c.phone,
+            "use_for": c.use_for,
+            "verified": c.verified,
+        }
+        for c in get_catalog().channels.values()
+        if use_for is None or use_for in c.use_for
+    ]
+    return _ok(channels=out)
+
+
+@mcp.tool()
+def get_offline_bundle() -> dict[str, Any]:
+    """Everything the app needs to check eligibility and messages without a connection:
+    schemes with their rules, fields with questions, documents, scam signs and report
+    channels, plus a version hash. The app re-downloads it when the version changes."""
+    import hashlib
+    import json
+
+    cat = get_catalog()
+    bundle = {
+        "schemes": _dump(list(cat.schemes.values())),
+        "fields": _dump(list(cat.fields.values())),
+        "documents": [
+            {"id": d.id, "name": d.name, "requires_documents": d.requires_documents}
+            for d in cat.documents.values()
+        ],
+        "scams": _dump(cat.scams) if cat.scams else None,
+        "channels": _dump(list(cat.channels.values())),
+    }
+    raw = json.dumps(bundle, sort_keys=True, ensure_ascii=False).encode()
+    return _ok(version=hashlib.sha256(raw).hexdigest()[:16], bundle=bundle)
+
+
+@mcp.tool()
 def list_failure_causes(language: str = "en") -> dict[str, Any]:
     """Known rejection / payment-failure causes (id, title, stage, schemes, verified)."""
     return _ok(
@@ -341,6 +399,9 @@ TOOL_NAMES = [
     "diagnose_problem",
     "list_failure_causes",
     "explain_with_sources",
+    "check_message_for_scam",
+    "list_report_channels",
+    "get_offline_bundle",
 ]
 
 

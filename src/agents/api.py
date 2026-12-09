@@ -81,6 +81,11 @@ class DiagnoseRequest(BaseModel):
     language: Lang = "en"
 
 
+class ScamRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=4000)
+    language: Lang = "en"
+
+
 class UnderstandRequest(BaseModel):
     message: str = Field(min_length=1, max_length=4000)
     language: Lang = "en"
@@ -232,6 +237,23 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
         if "error" in res:
             raise HTTPException(422, res["error"])
         return res
+
+    @app.post("/scam-check")
+    async def scam_check(req: ScamRequest):
+        res = await app.state.deps.tools.call("check_message_for_scam", req.model_dump())
+        if "error" in res:
+            raise HTTPException(422, res["error"])
+        return res
+
+    @app.get("/channels")
+    async def channels(use_for: str | None = None, language: Lang = "en"):
+        return await app.state.deps.tools.call(
+            "list_report_channels", {"use_for": use_for, "language": language}
+        )
+
+    @app.get("/offline/bundle")
+    async def offline_bundle():
+        return await app.state.deps.tools.call("get_offline_bundle", {})
 
     @app.get("/failures")
     async def failures(language: Lang = "en"):
