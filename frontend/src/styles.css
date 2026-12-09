@@ -635,9 +635,11 @@ details[open] .scheme-benefit { -webkit-line-clamp: unset; }
 .family-deadline svg { vertical-align: -2px; }
 .family-deadline.urg-urgent { background: var(--err-bg); color: var(--err); }
 .family-deadline.urg-soon { background: var(--warn-bg); color: var(--warn); }
-.family-actions { display: flex; gap: 0.5rem; margin-top: auto; }
+.family-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: auto; }
+.family-actions > * { white-space: nowrap; }
 .family-actions .ghost { margin-left: auto; }
 .family-actions .icon-btn { width: 42px; }
+.family-actions .primary { margin-left: auto; }
 
 /* ---------- printing (PrintPortal) and the proof card ---------- */
 .print-root:not(.on-screen) { display: none; }
@@ -751,4 +753,24 @@ body:has(.proof-overlay) { overflow: hidden; }
   .proof-overlay { padding: 0.6rem; }
   .proof-card { padding: 1.1rem 1rem 0.9rem; }
   .proof-card h1 { font-size: 1.35rem; }
+}
+
+/* ---------- helper impact report ---------- */
+.impact { margin-bottom: 1rem; padding: 1rem 1.1rem; }
+.impact-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.3rem 1rem; }
+.impact-head h2 { margin: 0; font-size: 1.1rem; }
+.impact-privacy { margin: 0; display: inline-flex; gap: 0.35rem; align-items: center; font-size: 0.82rem; color: var(--muted); }
+.impact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.6rem; margin: 0.9rem 0; }
+.impact-stat { background: var(--surface-2); border: 1px solid var(--line-2); border-radius: var(--r-sm); padding: 0.6rem 0.75rem; display: flex; flex-direction: column; }
+.impact-stat dd { order: -1; margin: 0; font-size: 1.5rem; font-weight: 800; color: var(--brand-700); line-height: 1.15; }
+.impact-stat dt { font-size: 0.82rem; color: var(--ink-2); }
+.impact-stat.tone-ok dd { color: var(--ok); }
+.impact-stat.tone-warn { background: var(--warn-bg); border-color: var(--warn-line); }
+.impact-stat.tone-warn dd { color: var(--warn); }
+.impact-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: flex-end; }
+.impact-table { border-collapse: collapse; width: 100%; max-width: 480px; }
+.impact-table th, .impact-table td { text-align: left; padding: 5pt 8pt; border-bottom: 1px solid #999; }
+.impact-table td { text-align: right; font-weight: 700; }
+@media (max-width: 640px) {
+  .impact-grid { grid-template-columns: repeat(2, 1fr); }
 }

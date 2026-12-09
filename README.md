@@ -22,6 +22,27 @@ window closes. So scheme-compass also covers what happens after eligibility:
 * **Helper mode.** Many applications are filled in by Common Service Centre operators, ASHA workers
   or a relative. Helpers keep several families separate on one device, see whose deadline is
   closest, and print a one-page checklist per family in English, Hindi or Kannada.
+* **Whole-household check.** List everyone who lives together. Each person is checked for their
+  own schemes. Family schemes (PM-KISAN, SSY: one application per family) are decided once,
+  with the first eligible member named as the applicant. Rules such as "nobody in the family
+  pays income tax" are checked for every member. Facts like "has a daughter" come from the
+  member list, so nobody is asked them twice.
+* **Read aloud.** Replies, questions, deadlines, the plan and fixes can be read aloud in the
+  chosen language with the device's own voice. The button is hidden if the device has no voice
+  for that language.
+* **Application tracker and document wallet.** Record "I've applied" with the reference number
+  and track the status (applied, approved, paid, rejected). Mark the documents the family
+  already has, with expiry dates. Reminders say when to check the status again, when an
+  application has waited long enough to ask at the office, and when a document is about to
+  expire. Wallet documents count as held when the plan is made.
+* **"Show the officer" proof card.** For each eligible scheme, a full-screen card (or a printed
+  page) that lists every rule met, with the answer given and the source for each rule. If the
+  rules are not verified, it carries a plain **UNVERIFIED** stamp. It is evidence to discuss
+  with the office, never a decision.
+* **Helper impact report.** On the Families page: families helped, people checked, benefits
+  found, applications made, approved and paid, steps done, and families needing a follow-up.
+  It holds counts only, never names or answers, so it can be copied or printed for a
+  supervisor.
 
 > [!WARNING]
 > **The seed data is UNVERIFIED.** The three seeded central schemes (PM-KISAN, Sukanya Samriddhi
@@ -146,6 +167,8 @@ persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
 | `POST /documents/preflight` `{documents:[{text \| fields, doc_type?, subject?}], scheme_ids?}` | extract (LLM) and cross-check documents |
 | `GET /schemes`, `GET /documents`, `GET /fields` | catalog |
 | `POST /eligibility`, `POST /plan` | direct engine calls (via MCP) for the UI |
+| `POST /household` `{members:[{id, name, relation, profile}], shared?, held_documents?}` | whole-household check (422 on invalid input) |
+| `POST /diagnose`, `GET /failures` | failure diagnosis and the cause catalog |
 | `GET /health` | MCP reachability, LLM configured, backend |
 
 ### Run the frontend
@@ -176,6 +199,7 @@ python -m schemegraph.mcp_server          # stdio; SCHEME_DATA_DIR / GRAPH_BACKE
 | `find_eligible_schemes(profile, held_documents?)` | eligible / needs_info / ineligible + missing fields with questions |
 | `explain_decision(scheme_id, profile)` | rule-by-rule trace with sources |
 | `list_near_misses(profile)` | schemes failing exactly one rule, with `fixable` |
+| `check_household_eligibility(household)` | every member checked; `per: household` schemes once with a named applicant; `every_member` rules across the household; questions attributed to the member who must answer |
 | `list_deadlines(profile)` | eligibility windows that close with time (upper-bound rules on `increases_yearly` fields), soonest first |
 | `get_prerequisites(scheme_id)` | transitive prerequisite schemes and documents (dependency order) |
 | `plan_application_path(scheme_ids, held_documents?, enrolled_schemes?)` | ordered steps: documents → prerequisites → apply |
@@ -303,14 +327,26 @@ message, and "UID" used for Aadhaar) are kept on purpose to show what phrase mat
 * Seed rules are unverified, and there are only three schemes. See [CONTRIBUTING.md](CONTRIBUTING.md) to add more.
 * Rule explanations are generated in English; questions and UI chrome are localized
   (Hindi/Kannada wording needs native review).
-* Rules are flat conjunctions; schemes with OR-groups or family-level conditions need a richer rule
-  model (e.g. `any_of` groups, household members).
+* Rules are flat conjunctions; schemes with OR-groups need a richer rule model (e.g. `any_of`
+  groups).
+* Household relations are relative to the person filling in the form. Derived facts ("has a
+  daughter", the youngest daughter's age) are worked out for them and their spouse only.
+  For `every_member` rules, every member is asked, including children (e.g. "did they pay
+  income tax?"). That is safe but repetitive; a per-field age cut-off would shorten it.
+* The tracker's reminder cadence (check every 30 days, ask at the office after 90) is a UX
+  choice, not an official processing time.
+* The proof card shows the engine's rule explanations, which are in English, and the sources
+  as recorded in the data. While rules are `clause: TODO` it can only point to the scheme's
+  site, not to a clause.
+* Read aloud depends on the voices installed on the device. Many phones have no Kannada voice;
+  the button is then hidden rather than reading in the wrong language.
 * Name matching is string-based; transliteration-aware matching would cut false errors.
 * Failure diagnosis matches English phrases. The next step is to collect real status messages
   from portals and banks (with the people affected) and to add Hindi/Kannada phrasings.
 * Scheme names, benefits and office names come from the data in English, so a Hindi or Kannada
   checklist still shows them in English.
-* Helper-mode data lives only in the browser's storage on that device. There is no sync or
+* Helper-mode data (families, tracker, wallet, household, impact counts) lives only in the
+  browser's storage on that device. There is no sync or
   account, which is deliberate for privacy, but clearing the browser removes it.
 
 ## License

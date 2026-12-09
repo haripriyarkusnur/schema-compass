@@ -5,6 +5,7 @@ import { reminders, usableDocuments } from "../tracker";
 import { t } from "../i18n";
 import type { Lang, Plan } from "../types";
 import { deadlineText } from "./Deadlines";
+import { ImpactReport } from "./ImpactReport";
 import { PrintPortal } from "./Printable";
 import { IconBell, IconCheck, IconEdit, IconHourglass, IconPlus, IconPrinter, IconTrash, IconUsers } from "./icons";
 
@@ -273,6 +274,8 @@ export function FamiliesView({
           <IconPlus size={18} /> {t("addFamily", lang)}
         </button>
       </form>
+
+      <ImpactReport families={families} lang={lang} />
 
       <ul className="family-list">
         {families.map((f) => (
