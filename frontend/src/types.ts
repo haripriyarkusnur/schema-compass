@@ -53,6 +53,7 @@ export interface NearMiss {
   scheme_name: string;
   failed_rule: RuleResult;
   fixable: boolean;
+  unknown_fields?: string[];
 }
 
 export interface Deadline {

@@ -1041,6 +1041,155 @@
    }
   ]
  },
+ "coerce": [
+  {
+   "field": "age",
+   "ok": true,
+   "raw": "35",
+   "value": 35
+  },
+  {
+   "field": "age",
+   "ok": true,
+   "raw": 35,
+   "value": 35
+  },
+  {
+   "field": "age",
+   "ok": true,
+   "raw": "३५ साल",
+   "value": 35
+  },
+  {
+   "field": "age",
+   "ok": true,
+   "raw": "೪೦",
+   "value": 40
+  },
+  {
+   "field": "age",
+   "ok": false,
+   "raw": "35.5"
+  },
+  {
+   "field": "age",
+   "ok": false,
+   "raw": "-3"
+  },
+  {
+   "field": "age",
+   "ok": false,
+   "raw": "30 or 40"
+  },
+  {
+   "field": "age",
+   "ok": false,
+   "raw": true
+  },
+  {
+   "field": "age",
+   "ok": true,
+   "raw": "1,200",
+   "value": 1200
+  },
+  {
+   "field": "age",
+   "ok": false,
+   "raw": ""
+  },
+  {
+   "field": "monthly_pension",
+   "ok": true,
+   "raw": "2500.75",
+   "value": 2500.75
+  },
+  {
+   "field": "monthly_pension",
+   "ok": true,
+   "raw": "Rs 3,000",
+   "value": 3000.0
+  },
+  {
+   "field": "monthly_pension",
+   "ok": true,
+   "raw": 0,
+   "value": 0.0
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": "yes",
+   "value": true
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": "Haan",
+   "value": true
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": "हाँ",
+   "value": true
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": "ಇಲ್ಲ",
+   "value": false
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": "No.",
+   "value": false
+  },
+  {
+   "field": "has_daughter",
+   "ok": true,
+   "raw": false,
+   "value": false
+  },
+  {
+   "field": "has_daughter",
+   "ok": false,
+   "raw": "maybe"
+  },
+  {
+   "field": "gender",
+   "ok": true,
+   "raw": "Female",
+   "value": "female"
+  },
+  {
+   "field": "gender",
+   "ok": true,
+   "raw": " male ",
+   "value": "male"
+  },
+  {
+   "field": "gender",
+   "ok": false,
+   "raw": "x"
+  },
+  {
+   "field": "state",
+   "ok": true,
+   "raw": " Karnataka ",
+   "value": "Karnataka"
+  },
+  {
+   "field": "state",
+   "ok": false,
+   "raw": "   "
+  },
+  {
+   "field": "nonexistent",
+   "ok": false,
+   "raw": "1"
+  }
+ ],
  "engine": [
   {
    "deadlines": [
@@ -1398,6 +1547,33 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Account is opened by the parent or legal guardian of a girl child (your has_daughter: no; required: yes).",
+      "field": "has_daughter",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "has_daughter",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": [
+      "daughter_age",
+      "ssy_accounts_in_family"
+     ]
+    }
+   ],
    "profile": {
     "age": 35,
     "has_daughter": false,
@@ -1762,6 +1938,30 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 45,
+      "expected": 40,
+      "explanation": "Does not meet: Applicant is at most 40 years old at the time of joining (your age: 45; required: at most 40).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lte",
+      "outcome": "fail",
+      "rule_id": "max_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 45,
     "daughter_age": 5,
@@ -2115,6 +2315,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {},
    "ranked_missing": [
     "is_indian_citizen",
@@ -2481,6 +2682,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "age": 30
    },
@@ -2844,6 +3046,30 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 17,
+      "expected": 18,
+      "explanation": "Does not meet: Applicant is at least 18 years old (your age: 17; required: at least 18).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "gte",
+      "outcome": "fail",
+      "rule_id": "min_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 17,
     "has_savings_bank_account": true,
@@ -3204,6 +3430,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "age": 18,
     "has_savings_bank_account": true,
@@ -3567,6 +3794,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "age": 40,
     "has_savings_bank_account": true,
@@ -3926,6 +4154,30 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 41,
+      "expected": 40,
+      "explanation": "Does not meet: Applicant is at most 40 years old at the time of joining (your age: 41; required: at most 40).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lte",
+      "outcome": "fail",
+      "rule_id": "max_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    }
    ],
    "profile": {
     "age": 41,
@@ -4290,6 +4542,30 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Applicant has a savings bank or post office savings account (your has_savings_bank_account: no; required: yes).",
+      "field": "has_savings_bank_account",
+      "fixable": true,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "savings_account",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": true,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 30,
     "has_savings_bank_account": false,
@@ -4661,6 +4937,52 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: Applicant is not (and has not been) an income-tax payer (exclusion) (your is_income_tax_payer: yes; required: no).",
+      "field": "is_income_tax_payer",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_income_tax_payer",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: No family member paid income tax in the last assessment year (exclusion) (your is_income_tax_payer: yes; required: no).",
+      "field": "is_income_tax_payer",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_income_tax_payer",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 30,
     "has_savings_bank_account": true,
@@ -5021,6 +5343,30 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: Not a serving or retired government employee, other than MTS / Class IV / Group D (exclusion) (your is_government_employee: yes; required: no).",
+      "field": "is_government_employee",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_government_employee",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "holds_constitutional_post": false,
     "is_government_employee": true,
@@ -5378,6 +5724,30 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 10000,
+      "expected": 10000,
+      "explanation": "Does not meet: Not a pensioner receiving Rs 10,000 or more per month (exclusion) (your monthly_pension: 10000; required: less than 10000).",
+      "field": "monthly_pension",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lt",
+      "outcome": "fail",
+      "rule_id": "pension_below_limit",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "holds_constitutional_post": false,
     "is_government_employee": false,
@@ -5721,6 +6091,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "holds_constitutional_post": false,
     "is_government_employee": false,
@@ -6077,6 +6448,30 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: Not a practising registered professional such as a doctor, engineer, lawyer, CA or architect (exclusion) (your is_registered_professional: yes; required: no).",
+      "field": "is_registered_professional",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_professional",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    }
    ],
    "profile": {
     "holds_constitutional_post": false,
@@ -6438,6 +6833,30 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: Does not hold / has not held a constitutional post, and is not a current/former MP, MLA, minister or mayor (exclusion) (your holds_constitutional_post: yes; required: no).",
+      "field": "holds_constitutional_post",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_constitutional_post",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "holds_constitutional_post": true,
     "is_government_employee": false,
@@ -6801,6 +7220,36 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Family owns cultivable land recorded in their name (your owns_cultivable_land: no; required: yes).",
+      "field": "owns_cultivable_land",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "owns_land",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": [
+      "is_income_tax_payer",
+      "is_government_employee",
+      "holds_constitutional_post",
+      "is_registered_professional",
+      "monthly_pension"
+     ]
+    }
    ],
    "profile": {
     "is_indian_citizen": true,
@@ -7185,6 +7634,74 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Applicant is an Indian citizen (your is_indian_citizen: no; required: yes).",
+      "field": "is_indian_citizen",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "citizen",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Applicant is an Indian citizen (your is_indian_citizen: no; required: yes).",
+      "field": "is_indian_citizen",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "citizen",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Girl child and guardian are resident Indians (your is_indian_citizen: no; required: yes).",
+      "field": "is_indian_citizen",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "resident_indian",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 30,
     "daughter_age": 4,
@@ -7545,6 +8062,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "daughter_age": 9,
     "has_daughter": true,
@@ -7909,6 +8427,30 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 10,
+      "expected": 10,
+      "explanation": "Does not meet: The girl child is below 10 years of age when the account is opened (your daughter_age: 10; required: less than 10).",
+      "field": "daughter_age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lt",
+      "outcome": "fail",
+      "rule_id": "daughter_under_10",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "daughter_age": 10,
     "has_daughter": true,
@@ -8270,6 +8812,30 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 2,
+      "expected": 2,
+      "explanation": "Does not meet: At most two accounts per family (twins/triplets exception not modelled) (your ssy_accounts_in_family: 2; required: less than 2).",
+      "field": "ssy_accounts_in_family",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lt",
+      "outcome": "fail",
+      "rule_id": "max_two_accounts",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "daughter_age": 3,
     "has_daughter": true,
@@ -8619,6 +9185,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "has_daughter": true,
     "is_indian_citizen": true,
@@ -8986,6 +9553,34 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Account is opened by the parent or legal guardian of a girl child (your has_daughter: no; required: yes).",
+      "field": "has_daughter",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "has_daughter",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": [
+      "daughter_age",
+      "ssy_accounts_in_family",
+      "is_indian_citizen"
+     ]
+    }
+   ],
    "profile": {
     "has_daughter": false
    },
@@ -9329,6 +9924,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "holds_constitutional_post": false,
     "is_government_employee": false,
@@ -9716,6 +10312,35 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Family owns cultivable land recorded in their name (your owns_cultivable_land: no; required: yes).",
+      "field": "owns_cultivable_land",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "owns_land",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": [
+      "is_government_employee",
+      "holds_constitutional_post",
+      "is_registered_professional",
+      "monthly_pension"
+     ]
+    }
    ],
    "profile": {
     "age": 28,
@@ -10118,6 +10743,55 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 62,
+      "expected": 40,
+      "explanation": "Does not meet: Applicant is at most 40 years old at the time of joining (your age: 62; required: at most 40).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lte",
+      "outcome": "fail",
+      "rule_id": "max_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Account is opened by the parent or legal guardian of a girl child (your has_daughter: no; required: yes).",
+      "field": "has_daughter",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "has_daughter",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": [
+      "daughter_age",
+      "ssy_accounts_in_family"
+     ]
+    }
+   ],
    "profile": {
     "age": 62,
     "has_daughter": false,
@@ -10468,6 +11142,30 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Applicant has a savings bank or post office savings account (your has_savings_bank_account: no; required: yes).",
+      "field": "has_savings_bank_account",
+      "fixable": true,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "savings_account",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": true,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    }
    ],
    "profile": {
     "age": 22,
@@ -10830,6 +11528,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "age": 30,
     "has_savings_bank_account": true,
@@ -11196,6 +11895,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "age": 39,
     "daughter_age": 9,
@@ -11575,6 +12275,58 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: Applicant is not (and has not been) an income-tax payer (exclusion) (your is_income_tax_payer: yes; required: no).",
+      "field": "is_income_tax_payer",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_income_tax_payer",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": true,
+      "expected": null,
+      "explanation": "Does not meet: No family member paid income tax in the last assessment year (exclusion) (your is_income_tax_payer: yes; required: no).",
+      "field": "is_income_tax_payer",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_false",
+      "outcome": "fail",
+      "rule_id": "not_income_tax_payer",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": [
+      "owns_cultivable_land",
+      "is_government_employee",
+      "holds_constitutional_post",
+      "is_registered_professional",
+      "monthly_pension"
+     ]
+    }
+   ],
    "profile": {
     "age": 25,
     "has_savings_bank_account": true,
@@ -11959,6 +12711,79 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 50,
+      "expected": 40,
+      "explanation": "Does not meet: Applicant is at most 40 years old at the time of joining (your age: 50; required: at most 40).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lte",
+      "outcome": "fail",
+      "rule_id": "max_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": []
+    },
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Family owns cultivable land recorded in their name (your owns_cultivable_land: no; required: yes).",
+      "field": "owns_cultivable_land",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "owns_land",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": [
+      "is_government_employee",
+      "holds_constitutional_post",
+      "is_registered_professional",
+      "monthly_pension"
+     ]
+    },
+    {
+     "failed_rule": {
+      "actual": 12,
+      "expected": 10,
+      "explanation": "Does not meet: The girl child is below 10 years of age when the account is opened (your daughter_age: 12; required: less than 10).",
+      "field": "daughter_age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lt",
+      "outcome": "fail",
+      "rule_id": "daughter_under_10",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": []
+    }
+   ],
    "profile": {
     "age": 50,
     "daughter_age": 12,
@@ -12318,6 +13143,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "daughter_age": 0,
     "has_daughter": true,
@@ -12660,6 +13486,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "is_government_employee": false,
     "is_income_tax_payer": false,
@@ -13022,6 +13849,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "age": 30,
     "has_savings_bank_account": true,
@@ -13384,6 +14212,32 @@
    "held": [
     "aadhaar",
     "bank_passbook"
+   ],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 11,
+      "expected": 10,
+      "explanation": "Does not meet: The girl child is below 10 years of age when the account is opened (your daughter_age: 11; required: less than 10).",
+      "field": "daughter_age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lt",
+      "outcome": "fail",
+      "rule_id": "daughter_under_10",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": [
+      "ssy_accounts_in_family"
+     ]
+    }
    ],
    "profile": {
     "daughter_age": 11,
@@ -13801,6 +14655,63 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Applicant is an Indian citizen (your is_indian_citizen: no; required: yes).",
+      "field": "is_indian_citizen",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "citizen",
+      "source": {
+       "clause": "TODO",
+       "url": "https://pmkisan.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "pm_kisan",
+     "scheme_name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+     "unknown_fields": [
+      "owns_cultivable_land",
+      "is_income_tax_payer",
+      "is_government_employee",
+      "holds_constitutional_post",
+      "is_registered_professional",
+      "monthly_pension"
+     ]
+    },
+    {
+     "failed_rule": {
+      "actual": false,
+      "expected": null,
+      "explanation": "Does not meet: Girl child and guardian are resident Indians (your is_indian_citizen: no; required: yes).",
+      "field": "is_indian_citizen",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "is_true",
+      "outcome": "fail",
+      "rule_id": "resident_indian",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.nsiindia.gov.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "sukanya_samriddhi",
+     "scheme_name": "Sukanya Samriddhi Yojana (SSY)",
+     "unknown_fields": [
+      "has_daughter",
+      "daughter_age",
+      "ssy_accounts_in_family"
+     ]
+    }
+   ],
    "profile": {
     "age": 16,
     "is_indian_citizen": false
@@ -14132,6 +15043,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "holds_constitutional_post": false,
     "is_government_employee": false,
@@ -14486,6 +15398,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {},
    "ranked_missing": [
     "is_indian_citizen",
@@ -14852,6 +15765,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "age": 40
    },
@@ -15221,6 +16135,33 @@
     }
    ],
    "held": [],
+   "near_misses": [
+    {
+     "failed_rule": {
+      "actual": 41,
+      "expected": 40,
+      "explanation": "Does not meet: Applicant is at most 40 years old at the time of joining (your age: 41; required: at most 40).",
+      "field": "age",
+      "fixable": false,
+      "members_failed": [],
+      "members_unknown": [],
+      "op": "lte",
+      "outcome": "fail",
+      "rule_id": "max_age",
+      "source": {
+       "clause": "TODO",
+       "url": "https://www.pfrda.org.in/"
+      }
+     },
+     "fixable": false,
+     "scheme_id": "atal_pension",
+     "scheme_name": "Atal Pension Yojana (APY)",
+     "unknown_fields": [
+      "is_income_tax_payer",
+      "is_indian_citizen"
+     ]
+    }
+   ],
    "profile": {
     "age": 41,
     "has_savings_bank_account": true
@@ -15586,6 +16527,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "age": "35",
     "is_income_tax_payer": false
@@ -15970,6 +16912,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "age": 18,
     "daughter_age": 9,
@@ -16351,6 +17294,7 @@
     "aadhaar",
     "bank_passbook"
    ],
+   "near_misses": [],
    "profile": {
     "daughter_age": 10,
     "has_daughter": true,
@@ -16705,6 +17649,7 @@
     }
    ],
    "held": [],
+   "near_misses": [],
    "profile": {
     "owns_cultivable_land": "yes"
    },

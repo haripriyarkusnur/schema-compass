@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 import yaml  # noqa: E402
 
+from agents.fields import CoercionError, coerce  # noqa: E402
 from agents.intake import rank_missing_fields  # noqa: E402
 from schemegraph import engine  # noqa: E402
 from schemegraph import mcp_server as srv  # noqa: E402
@@ -49,6 +50,35 @@ EXTRA_MESSAGES = [
     "visit www.pmkisan.gov.in and https://bit.ly/abc, also kisan-help.com/apply.",
     "OTP share mat karo",
 ]
+# (field id, raw answer) pairs for the answer-coercion parity check.
+COERCE_CASES = [
+    ("age", "35"),
+    ("age", 35),
+    ("age", "३५ साल"),
+    ("age", "೪೦"),
+    ("age", "35.5"),
+    ("age", "-3"),
+    ("age", "30 or 40"),
+    ("age", True),
+    ("age", "1,200"),
+    ("age", ""),
+    ("monthly_pension", "2500.75"),
+    ("monthly_pension", "Rs 3,000"),
+    ("monthly_pension", 0),
+    ("has_daughter", "yes"),
+    ("has_daughter", "Haan"),
+    ("has_daughter", "हाँ"),
+    ("has_daughter", "ಇಲ್ಲ"),
+    ("has_daughter", "No."),
+    ("has_daughter", False),
+    ("has_daughter", "maybe"),
+    ("gender", "Female"),
+    ("gender", " male "),
+    ("gender", "x"),
+    ("state", " Karnataka "),
+    ("state", "   "),
+    ("nonexistent", "1"),
+]
 
 
 def build() -> dict:
@@ -74,6 +104,7 @@ def build() -> dict:
                 "held": held,
                 "decisions": [d.model_dump(mode="json") for d in ds],
                 "deadlines": [d.model_dump(mode="json") for d in engine.deadlines(kb, profile, ds)],
+                "near_misses": [n.model_dump(mode="json") for n in engine.near_misses(kb, profile)],
                 "ranked_missing": rank_missing_fields(
                     {k: [d.model_dump(mode="json") for d in v] for k, v in groups.items()}
                 ),
@@ -96,7 +127,18 @@ def build() -> dict:
                 "links": [lk.model_dump() for lk in r.links] if r else [],
             }
         )
+    specs = {f["id"]: f for f in bundle["bundle"]["fields"]}
+    coerce_cases = []
+    for fid, raw in COERCE_CASES:
+        try:
+            if fid not in specs:
+                raise CoercionError("unknown field")
+            out = {"ok": True, "value": coerce(specs[fid], raw)}
+        except CoercionError:
+            out = {"ok": False}
+        coerce_cases.append({"field": fid, "raw": raw, **out})
     return {
+        "coerce": coerce_cases,
         "version": bundle["version"],
         "bundle": bundle["bundle"],
         "engine": engine_cases,
