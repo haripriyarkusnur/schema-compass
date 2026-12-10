@@ -48,6 +48,25 @@ window closes. So scheme-compass also covers what happens after eligibility:
   found, applications made, approved and paid, steps done, and families needing a follow-up.
   It holds counts only, never names or answers, so it can be copied or printed for a
   supervisor.
+* **Works offline.** The scheme rules, questions, scam signs and report channels are saved on
+  the device. With no connection, answers are checked on the phone by a TypeScript copy of the
+  rule engine; 112 parity tests require it to give exactly the Python engine's answers. A
+  banner says so, and the answers are sent to the server when the connection returns. A
+  service worker keeps the app itself available. Making a new plan, AI features and the
+  failure diagnosis still need a connection; a saved plan stays visible.
+* **"Is this a scam?"** Paste an SMS or WhatsApp message, or write what a caller said. The
+  check runs on the device, so the message is not sent anywhere. It looks for the signs listed
+  in `data/scams.yaml`: requests for an OTP or PIN, fees to "release" a benefit, remote-access
+  apps, threats, prizes, KYC traps, middlemen, and short or look-alike links. Each sign is
+  shown with the words that triggered it; "never share your OTP" is advice, not a request.
+  It ends with how to report (1930, cybercrime.gov.in, Chakshu). Finding nothing is reported
+  as "no known warning signs", **never as safe**.
+* **Complaint letters.** For a payment not received, an application pending too long or
+  rejected, a bribe demanded, or fraud: a polite letter in English, Hindi or Kannada, built
+  from fixed templates on the device (so it works offline). Nothing is invented. Facts come
+  from what the person types or their tracked application, and anything missing prints as a
+  blank line to fill in by hand. Print, copy or share it, with where to send it (CPGRAMS,
+  1930). Reminders and the tracker link straight to a prefilled letter.
 
 ### AI, used only to read and explain
 
@@ -135,15 +154,16 @@ MCP's in-memory transport in tests); none of them import the engine.
 ## Repository layout
 
 ```
-src/schemegraph/     models, loader, kb (memory + Neo4j), engine (+ deadlines), preflight, diagnose,
+src/schemegraph/     models, loader, kb (memory + Neo4j), engine (+ deadlines), preflight, diagnose, scam,
                      graph + Cypher export,
                      mcp_server, llm wrapper, rag/
 src/agents/          intake, eligibility, planner, documents, explainer, LangGraph supervisor, FastAPI
 data/                documents.yaml, fields.yaml, schemes/*.yaml (+ _template.yaml), failures.yaml,
-                     sources.yaml, eval/
+                     scams.yaml, channels.yaml, sources.yaml, eval/
 eval/                run_eval.py, make_preflight_cases.py, thresholds.yaml, results.md
-scripts/             validate_data.py, load_neo4j.py, ingest.py, policy_watch.py
-frontend/            React + Vite + TypeScript app
+scripts/             validate_data.py, load_neo4j.py, ingest.py, policy_watch.py,
+                     export_offline.py (parity fixtures for the browser engine)
+frontend/            React + Vite + TypeScript app; src/offline/ = engine + scam check ports
 tests/               pytest suite on synthetic fixtures (tests/fixtures/kb)
 ```
 
@@ -196,6 +216,9 @@ persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
 | `POST /ai/explain` `{scheme_id, profile, held_documents?, language}` | plain-language explanation; `ok: false` when the model contradicted the engine |
 | `POST /ai/understand` `{message, language, pending?}` | proposed answers with evidence, for confirmation (nothing saved) |
 | `POST /ai/scan` `{image_base64, media_type, doc_type?}` | document photo -> transcript and fields that appear in it (IDs masked) |
+| `POST /scam-check` `{message, language}` | warning signs with evidence, link checks, advice, report channels (the app normally checks on the device) |
+| `GET /channels?use_for=` | official report / grievance channels |
+| `GET /offline/bundle` | rules, fields, documents, scam signs and channels with a version hash, for offline use |
 | `GET /health` | MCP reachability, LLM configured, backend |
 
 ### Run the frontend
@@ -234,6 +257,9 @@ python -m schemegraph.mcp_server          # stdio; SCHEME_DATA_DIR / GRAPH_BACKE
 | `diagnose_problem(message, scheme_id?, language?)` | status message → known cause, ordered fix steps with offices, matched phrases as evidence; or `recognized: false` |
 | `list_failure_causes(language?)` | the failure catalog (id, title, stage, schemes, `verified`) |
 | `explain_with_sources(question, scheme_id)` | cited answer from indexed official sources, or a refusal |
+| `check_message_for_scam(message, language?)` | deterministic fraud warning signs, each with the words or link that triggered it; `none_found` never means safe |
+| `list_report_channels(use_for?, language?)` | official places to report fraud or send a grievance |
+| `get_offline_bundle()` | everything needed to decide and check messages without a connection, plus a version hash |
 
 Every response includes a `notice`: data may be incomplete, check the `verified` flag, and confirm
 with the issuing office.
@@ -306,11 +332,11 @@ docker compose --profile app up --build     # api :8000, web :8080, neo4j :7474/
 `python eval/run_eval.py` scores the engine on 36 hand-labelled profiles (108 decisions),
 optionally compares it with a plain vector-RAG + LLM baseline that has no graph, and measures the
 pre-flight checker on 60 synthetic document pairs with injected mismatches, and the failure
-diagnosis on 36 synthetic status messages (29 with a known cause, 7 that must raise nothing). CI fails if the numbers
+diagnosis on 36 synthetic status messages (29 with a known cause, 7 that must raise nothing), and the scam check on 22 fraud and 14 genuine messages. CI fails if the numbers
 drop below `eval/thresholds.yaml`. Details, misses and caveats: [eval/results.md](eval/results.md).
 
 <!-- EVAL:START -->
-_Generated by `python eval/run_eval.py` on 2026-12-08._
+_Generated by `python eval/run_eval.py` on 2026-12-10._
 
 **Eligibility** (36 profiles x 3 schemes = 108 decisions; labels hand-derived from the **unverified** seed rules, see caveats)
 
@@ -330,6 +356,12 @@ _Generated by `python eval/run_eval.py` on 2026-12-08._
 | Top-1 accuracy | Excluding hard cases | Not recognised | Wrong cause | False alarms |
 |---|---|---|---|---|
 | 93.1% (27/29) | 100.0% | 2 | 0 | 0/7 |
+
+**Scam check** (22 synthetic fraud messages, 14 genuine bank/scheme messages)
+
+| Detected (high/medium) | Excluding hard cases | False alarms on genuine |
+|---|---|---|
+| 90.9% (20/22) | 100.0% | 0/14 |
 <!-- EVAL:END -->
 
 **Read the caveats before quoting these numbers.** The eligibility labels were written by hand from
@@ -380,6 +412,16 @@ message, and "UID" used for Aadhaar) are kept on purpose to show what phrase mat
   from portals and banks (with the people affected) and to add Hindi/Kannada phrasings.
 * Scheme names, benefits and office names come from the data in English, so a Hindi or Kannada
   checklist still shows them in English.
+* The offline engine is a second implementation of the rules. Parity tests on every
+  evaluation profile keep it identical, and a test fails if the fixtures are stale
+  (`python scripts/export_offline.py` regenerates them after a rule or engine change).
+  Offline, typed sentences are not understood (only a short reply to a single question),
+  and every-member household rules are not available.
+* The scam check matches listed phrases, so a new wording will be missed. A clean result is
+  shown as "no known signs", never "safe". The scam messages in the benchmark are synthetic,
+  written by the same person as the phrase list. Report channels are `verified: false`.
+* Complaint letters are a plain format, not a legal form, and the Hindi/Kannada wording needs
+  native review. The default addressee is generic; the person should name the actual office.
 * Helper-mode data (families, tracker, wallet, household, impact counts) lives only in the
   browser's storage on that device. There is no sync or
   account, which is deliberate for privacy, but clearing the browser removes it.
