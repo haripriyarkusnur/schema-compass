@@ -984,6 +984,109 @@ button, .quick-card, .card { transition: background-color 0.15s, border-color 0.
   .rh-cta { width: 100%; text-align: center; }
 }
 
+/* ---------- offline ---------- */
+.offline-banner {
+  display: flex; gap: 0.55rem; align-items: center; justify-content: center;
+  padding: 0.55rem 1rem; background: var(--warn-bg); color: var(--warn);
+  border-bottom: 1px solid var(--warn-line); font-size: 0.88rem; font-weight: 600; text-align: center;
+}
+.offline-banner svg { flex: none; }
+
+/* ---------- help hub (fix / scam / letter) ---------- */
+.help-nav { display: flex; margin: 0 0 1rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.help-nav button { gap: 0.35rem; white-space: nowrap; font-weight: 700; }
+.help-nav button svg { flex: none; }
+@media (max-width: 560px) {
+  .help-nav { width: 100%; }
+  .help-nav button { flex: 1 1 0; min-width: 0; padding: 0.3rem 0.35rem; font-size: 0.76rem; line-height: 1.2; white-space: normal; text-align: center; flex-direction: column; gap: 0.15rem; min-height: 48px; }
+}
+
+a.btn {
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.5rem 1rem;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
+  font-weight: 600; text-decoration: none;
+}
+a.btn:hover { background: var(--surface-2); border-color: #d4ccbe; }
+a.btn.primary {
+  background: linear-gradient(180deg, var(--brand-600), var(--brand-700)); border-color: var(--brand-700);
+  color: #fff; box-shadow: 0 2px 8px rgba(11, 95, 87, 0.25);
+}
+.link-btn {
+  border: none; background: none; padding: 0.25rem 0; min-height: 36px; color: var(--brand-700);
+  text-decoration: underline; text-underline-offset: 3px; justify-content: flex-start;
+}
+.link-btn:hover:not(:disabled) { background: none; color: var(--brand-600); }
+.pill-ok, .pill-warn { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+.pill-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-line); }
+.pill-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-line); }
+.fix-form .actions small { display: inline-flex; align-items: center; gap: 0.3rem; margin-right: auto; font-size: 0.8rem; }
+
+/* ---------- scam checker ---------- */
+.scam-result { display: flex; flex-direction: column; gap: 0.75rem; margin-top: 1rem; }
+.scam-verdict {
+  display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.1rem; border-radius: var(--r);
+  font-weight: 800; font-size: 1.05rem; border: 1px solid;
+}
+.scam-verdict p { flex: 1; }
+.scam-verdict.risk-high { background: var(--err-bg); color: var(--err); border-color: var(--err-line); }
+.scam-verdict.risk-medium { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-line); }
+.scam-verdict.risk-low, .scam-verdict.risk-none_found { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.scam-verdict.risk-none_found .verdict-icon, .scam-verdict.risk-low .verdict-icon { background: var(--muted); }
+.scam-flag { padding: 0.9rem 1rem; border-left: 5px solid var(--line); }
+.scam-flag.sev-high { border-left-color: var(--err); }
+.scam-flag.sev-medium { border-left-color: #e0a100; }
+.scam-flag.sev-low { border-left-color: var(--muted); }
+.scam-flag h3 { margin: 0 0 0.3rem; font-size: 1rem; }
+.scam-flag > p { color: var(--ink-2); font-size: 0.93rem; }
+.scam-flag .matched { margin-top: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+.scam-flag mark { background: var(--accent-50); color: var(--ink); border: 1px solid var(--warn-line); border-radius: 6px; padding: 0 0.35rem; font-weight: 600; }
+.scam-links, .scam-advice, .scam-report, .letter-where { padding: 0.9rem 1rem; }
+.scam-links h3, .scam-advice h3, .scam-report h3, .letter-where h3, .letter-preview h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.scam-links ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.4rem; }
+.scam-links li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+.scam-links code { font-size: 0.85rem; word-break: break-all; }
+.scam-advice ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.3rem; color: var(--ink-2); }
+.channel { padding: 0.7rem 0; border-top: 1px solid var(--line-2); }
+.channel:first-of-type { border-top: none; padding-top: 0.2rem; }
+.channel p { color: var(--ink-2); font-size: 0.92rem; margin-top: 0.2rem; }
+.channel-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.55rem; }
+
+/* ---------- complaint letter ---------- */
+.letter-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.letter-form { padding: 1.1rem; display: flex; flex-direction: column; gap: 0.9rem; }
+.letter-form textarea { min-height: 42px; padding: 0.45rem 0.7rem; border-radius: var(--r-sm); border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 0.95rem; width: 100%; resize: vertical; font-weight: 500; }
+.letter-form textarea:focus { outline: none; border-color: var(--brand-600); box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.12); background: var(--surface); }
+.letter-kinds { border: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.letter-kinds legend { font-size: 0.82rem; font-weight: 700; color: var(--muted); margin-bottom: 0.4rem; padding: 0; }
+.kind-option {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 0.8rem; min-height: 40px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+  font-size: 0.88rem; font-weight: 600; color: var(--ink-2);
+}
+.kind-option input { position: absolute; opacity: 0; pointer-events: none; }
+.kind-option.on { border-color: var(--brand-600); background: var(--brand-50); color: var(--brand-800); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.1); }
+.kind-option:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.letter-preview { padding: 1.1rem; position: sticky; top: 1rem; }
+.letter-preview .actions { margin: 0.8rem 0 0; }
+.letter-paper {
+  background: #fffdf8; color: #1b1b1b; border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 1.1rem 1.2rem; font-size: 0.9rem; line-height: 1.6; max-height: 560px; overflow: auto;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+  font-family: var(--font);
+}
+.letter-paper p { white-space: pre-wrap; margin: 0 0 0.8em; }
+.letter-paper p:last-child { margin-bottom: 0; }
+.letter-subject { font-weight: 700; }
+.letter-blanks { display: flex; gap: 0.35rem; align-items: center; margin-top: 0.6rem; font-size: 0.82rem; color: var(--warn); font-weight: 600; }
+.letter-where { margin-top: 1rem; }
+.letter-where > .muted { font-size: 0.88rem; margin-bottom: 0.5rem; }
+.track-links { display: inline-flex; flex-wrap: wrap; gap: 0.4rem 1rem; }
+.letter-print .letter-paper { border: none; box-shadow: none; padding: 0; max-height: none; overflow: visible; font-size: 12pt; background: none; color: #000; }
+@media (max-width: 760px) {
+  .letter-grid { grid-template-columns: 1fr; }
+  .letter-preview { position: static; }
+}
+
 /* ===================================================================
    Dark mode (screen only; printing always uses the light paper styles)
    =================================================================== */
@@ -1047,4 +1150,7 @@ button, .quick-card, .card { transition: background-color 0.15s, border-color 0.
   :root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { color: var(--ink); }
   :root[data-theme="dark"] .proof-card { background: var(--surface); }
   :root[data-theme="dark"] .notice, :root[data-theme="dark"] .near h2 { color: var(--warn); }
+  :root[data-theme="dark"] .letter-paper { background: #f4efe4; color: #1b1b1b; border-color: #3a524e; }
+  :root[data-theme="dark"] a.btn.primary { background: linear-gradient(180deg, #149085, #0b5f57); border-color: #0b5f57; color: #fff; }
+  :root[data-theme="dark"] a.btn:hover { border-color: var(--line); }
 }

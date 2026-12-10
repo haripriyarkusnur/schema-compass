@@ -1,0 +1,11 @@
+{
+  "name": "Scheme Compass",
+  "short_name": "Compass",
+  "description": "Find Indian welfare schemes you can get, with a step-by-step plan. Works offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#0b5f57",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

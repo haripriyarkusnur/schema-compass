@@ -1,7 +1,7 @@
 import { t } from "../i18n";
 import type { Reminder } from "../tracker";
 import type { Lang } from "../types";
-import { IconAlert, IconBell, IconFile, IconTool } from "./icons";
+import { IconAlert, IconBell, IconFile, IconMail, IconTool } from "./icons";
 
 export function reminderText(r: Reminder, lang: Lang): string {
   const vars = { name: r.name, n: r.days };
@@ -31,9 +31,14 @@ export function Reminders({ items, lang }: { items: Reminder[]; lang: Lang }) {
             {r.kind.startsWith("doc") ? <IconFile size={16} /> : r.kind === "escalate" ? <IconAlert size={16} /> : <IconBell size={16} />}
             <span>{reminderText(r, lang)}</span>
             {r.kind === "escalate" && (
-              <a href="#fix" className="reminder-link">
-                <IconTool size={14} /> {t("tabFix", lang)}
-              </a>
+              <>
+                <a href="#fix" className="reminder-link">
+                  <IconTool size={14} /> {t("tabFix", lang)}
+                </a>
+                <a href={`#letter?app=${encodeURIComponent(r.id)}`} className="reminder-link">
+                  <IconMail size={14} /> {t("letterWrite", lang)}
+                </a>
+              </>
             )}
             {r.kind.startsWith("doc") && (
               <a href="#documents" className="reminder-link">

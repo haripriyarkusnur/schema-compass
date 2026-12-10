@@ -67,6 +67,12 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message, language, scheme_id: scheme_id || null }),
     }),
+  offlineBundle: () => request<import("./offline/types").BundleResponse>("/offline/bundle"),
+  scamCheck: (message: string, language: Lang) =>
+    request<{ check: import("./offline/scam").ScamCheck; notice: string }>("/scam-check", {
+      method: "POST",
+      body: JSON.stringify({ message, language }),
+    }),
   health: () => request<{ status: string; llm_configured: boolean; llm_model: string | null }>("/health"),
   // AI features
   understand: (message: string, language: Lang, pending: string[] = []) =>

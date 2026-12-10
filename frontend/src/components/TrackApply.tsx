@@ -2,7 +2,7 @@ import { useState } from "react";
 import { t, type StringKey } from "../i18n";
 import { followUp, today, type Application, type AppStatus } from "../tracker";
 import type { Lang } from "../types";
-import { IconBell, IconCheck, IconTool } from "./icons";
+import { IconBell, IconCheck, IconMail, IconTool } from "./icons";
 
 const STATUSES: AppStatus[] = ["applied", "approved", "paid", "rejected"];
 
@@ -81,9 +81,14 @@ export function TrackApply({
         )}
       </div>
       {(app.status === "rejected" || f?.escalate) && (
-        <a className="track-fix" href="#fix">
-          <IconTool size={15} /> {t("openFix", lang)}
-        </a>
+        <span className="track-links">
+          <a className="track-fix" href="#fix">
+            <IconTool size={15} /> {t("openFix", lang)}
+          </a>
+          <a className="track-fix" href={`#letter?app=${encodeURIComponent(schemeId)}`}>
+            <IconMail size={15} /> {t("letterWrite", lang)}
+          </a>
+        </span>
       )}
     </div>
   );

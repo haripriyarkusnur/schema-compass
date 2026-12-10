@@ -18,6 +18,7 @@ export interface Family {
   documents?: Record<string, HeldDoc>; // document id -> held (wallet)
   household?: HouseholdInput;
   householdResult?: HouseholdResult | null;
+  pendingSync?: Record<string, unknown>; // answers given offline, sent when back online
 }
 
 const KEY = "sc-families";
