@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { trLabel } from "../dataText";
 import { t } from "../i18n";
 import type { FieldQuestion, Lang, Results } from "../types";
 import { IconCheck, IconCompass, IconHelp, IconSend, IconX } from "./icons";
@@ -80,7 +81,7 @@ export function QuestionCard({
         <div className="chips">
           {q.choices.map((c) => (
             <button key={c} className="chip" onClick={() => onAnswer(q.field, c)}>
-              {c}
+              {trLabel(c, lang)}
             </button>
           ))}
         </div>
@@ -162,11 +163,14 @@ export function ChatView({
 }) {
   const [text, setText] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
+  // Only the greeting so far: stay at the top, so the welcome banner is what people see first.
+  const fresh = messages.length <= 1 && messages.every((m) => m.role === "assistant");
   useEffect(() => {
+    if (fresh) return;
     // Block body on purpose: newer browsers return a Promise from scrollIntoView,
     // and an effect must not return anything but a cleanup function.
     endRef.current?.scrollIntoView?.({ behavior: "smooth", block: "end" });
-  }, [messages.length, questions.length, busy, !!extra]);
+  }, [messages.length, questions.length, busy, !!extra, fresh]);
 
   const strip = (s: string) => (notice && s.trim().endsWith(notice) ? s.trim().slice(0, -notice.length).trim() : s);
 
@@ -174,7 +178,8 @@ export function ChatView({
     <div className="chat">
       <div className="log" role="log" aria-live="polite" aria-relevant="additions">
         {!messages.some((m) => m.role === "user") && welcome}
-        {messages.map((m, i) => (
+        {/* the welcome screen already greets, and the questions follow it */}
+        {!(fresh && welcome) && messages.map((m, i) => (
           <Fragment key={i}>
             {m.role === "assistant" ? (
               <div className="msg msg-assistant">

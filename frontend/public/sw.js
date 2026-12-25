@@ -26,11 +26,16 @@ self.addEventListener("fetch", (event) => {
   if (url.origin === self.location.origin && url.pathname.startsWith("/api/")) return;
 
   if (req.mode === "navigate") {
+    // Only the app itself: other pages on this address (such as the API docs) must not
+    // replace the saved app shell.
+    if (url.origin !== self.location.origin || !["/", "/index.html"].includes(url.pathname)) return;
     event.respondWith(
       fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put("/index.html", copy));
+          if (res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put("/index.html", copy));
+          }
           return res;
         })
         .catch(() => caches.match("/index.html")),

@@ -1,0 +1,58 @@
+# UNVERIFIED SEED DATA. Check every rule against the official PM-SYM scheme
+# guidelines (Ministry of Labour & Employment) before setting `verified: true`.
+id: pm_sym
+name: "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)"
+level: central
+benefit: "Pension of Rs 3,000 a month after age 60 for unorganised workers; the government matches your monthly contribution (verify amounts)."
+verified: false
+last_checked: null
+source: {url: "https://maandhan.in/", clause: TODO}
+required_documents: [aadhaar, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: [pm_kmy]
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: max_age
+    field: age
+    op: lte
+    value: 40
+    description: "Applicant is at most 40 years old when joining"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: unorganised
+    field: works_unorganised_sector
+    op: is_true
+    description: "Applicant is an unorganised worker (home-based, street vendor, labourer, domestic worker, etc.)"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: income_limit
+    field: monthly_income
+    op: lte
+    value: 15000
+    description: "Monthly income is Rs 15,000 or less"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: not_epf_esic_nps
+    field: is_epf_esic_nps_member
+    op: is_false
+    description: "Not covered by EPF, ESIC or NPS (exclusion)"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: not_income_tax_payer
+    field: is_income_tax_payer
+    op: is_false
+    description: "Not an income-tax payer (exclusion)"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: savings_account
+    field: has_savings_bank_account
+    op: is_true
+    description: "Applicant has a savings bank account (or Jan Dhan account)"
+    fixable: true
+    source: {url: "https://maandhan.in/", clause: TODO}

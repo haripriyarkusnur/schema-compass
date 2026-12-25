@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { sentence } from "../dataText";
 import { t } from "../i18n";
 import type { Deadline, Lang, Plan, PlanStep } from "../types";
 import { Deadlines } from "./Deadlines";
 import { ReadAloud } from "./ReadAloud";
 import { Reminders } from "./Reminders";
+import { ApplyHelp } from "./ApplyHelp";
 import { TrackApply } from "./TrackApply";
+import type { OfflineKB } from "../offline/engine";
 import type { Application, Reminder } from "../tracker";
 import { IconAlert, IconCheck, IconFile, IconPin, IconRoute, IconSparkle } from "./icons";
 
@@ -29,6 +32,8 @@ function Step({
   onToggle,
   app,
   onApplication,
+  kb,
+  held = [],
 }: {
   s: PlanStep;
   lang: Lang;
@@ -36,6 +41,8 @@ function Step({
   onToggle: () => void;
   app?: Application;
   onApplication?: (a: Application | null) => void;
+  kb?: OfflineKB | null;
+  held?: string[];
 }) {
   return (
     <li className={`step ${done ? "done" : ""} kind-${s.kind}`}>
@@ -68,6 +75,7 @@ function Step({
           <IconCheck size={16} strokeWidth={3} />
         </span>
       </label>
+      {s.kind === "apply" && kb && !app && <ApplyHelp schemeId={s.target_id} kb={kb} held={held} lang={lang} />}
       {s.kind === "apply" && onApplication && (
         <TrackApply schemeId={s.target_id} schemeName={s.name} app={app} lang={lang} onChange={onApplication} />
       )}
@@ -86,6 +94,8 @@ export function PlanView({
   applications = {},
   onApplication,
   reminders = [],
+  kb,
+  held,
 }: {
   plan: Plan | null;
   lang: Lang;
@@ -97,10 +107,13 @@ export function PlanView({
   applications?: Record<string, Application>;
   onApplication?: (schemeId: string, a: Application | null) => void;
   reminders?: Reminder[];
+  kb?: OfflineKB | null;
+  held?: string[];
 }) {
   const [checked, setChecked] = useChecked(storageKey);
   const docs = plan?.steps.filter((s) => s.kind === "obtain_document") ?? [];
   const schemes = plan?.steps.filter((s) => s.kind !== "obtain_document") ?? [];
+  const planDeadlines = deadlines.filter((d) => plan?.steps.some((s) => s.target_id === d.scheme_id));
   const toggle = (id: string) => setChecked((c) => ({ ...c, [id]: !c[id] }));
   const total = plan?.steps.length ?? 0;
   const done = plan?.steps.filter((s) => checked[s.target_id]).length ?? 0;
@@ -133,16 +146,16 @@ export function PlanView({
             </div>
           )}
         </div>
-        <button className="primary" onClick={onMakePlan} disabled={!canPlan || busy}>
+        <button className={plan ? "" : "primary"} onClick={onMakePlan} disabled={!canPlan || busy}>
           <IconSparkle size={18} />
           {busy ? t("loading", lang) : t("makePlan", lang)}
         </button>
       </div>
 
       <Reminders items={reminders} lang={lang} />
-      {plan && <Deadlines deadlines={deadlines.filter((d) => plan.steps.some((s) => s.target_id === d.scheme_id))} lang={lang} />}
       {plan && (
-        <>
+        <div className={`split ${planDeadlines.length ? "" : "single"}`}>
+          <div>
           {docs.length > 0 && (
             <section className="plan-section">
               <h3>
@@ -169,16 +182,24 @@ export function PlanView({
                   onToggle={() => toggle(s.target_id)}
                   app={applications[s.target_id]}
                   onApplication={onApplication && ((a) => onApplication(s.target_id, a))}
+                  kb={kb}
+                  held={held}
                 />
               ))}
             </ol>
           </section>
           {plan.conflicts.map((c) => (
             <p key={`${c.a}-${c.b}`} className="alert alert-error" role="alert">
-              <IconAlert size={18} /> {c.message}
+              <IconAlert size={18} /> {sentence(c.message, lang)}
             </p>
           ))}
-        </>
+          </div>
+          {planDeadlines.length > 0 && (
+            <aside className="side">
+              <Deadlines deadlines={planDeadlines} lang={lang} />
+            </aside>
+          )}
+        </div>
       )}
     </div>
   );

@@ -14,6 +14,8 @@ import re
 from collections import Counter
 from typing import Any
 
+from schemegraph.llm import LLMUnavailable
+
 from . import i18n
 from .deps import Deps
 from .fields import CoercionError, apply_updates, coerce
@@ -46,8 +48,13 @@ Rules:
 - Field ids, document ids and scheme ids must come from the lists given.
 - intent: eligibility (giving info / asking what they can get), plan (wants steps or a
   checklist), documents (pasted document text / wants documents checked), explain
-  (asks why / how a rule works), other.
-- language: the language the user is writing in (en, hi or kn; Hinglish counts as hi)."""
+  (asks why / how a rule works), other (irrelevant topics like weather, sports, entertainment,
+  politics, personal advice, jokes, greetings, small talk - these should NOT be processed).
+- language: the language the user is writing in (en, hi or kn; Hinglish counts as hi).
+
+IMPORTANT: If the message is clearly about topics unrelated to welfare schemes (weather,
+sports, entertainment, politics, general knowledge, personal advice, jokes, casual chat),
+set intent to "other". The system will respond that it only answers welfare scheme questions."""
 
 
 def _norm(s: str) -> str:
@@ -98,6 +105,7 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
     question = None
 
     if message.strip():
+        ex: TurnExtraction | None = None
         if deps.llm is not None:
             schemes = await deps.schemes()
             docs = await deps.documents()
@@ -130,7 +138,11 @@ async def understand(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
                     ),
                 }
             ]
-            ex: TurnExtraction = await deps.llm_json(SYSTEM, msgs, TurnExtraction)
+            try:
+                ex = await deps.llm_json(SYSTEM, msgs, TurnExtraction)
+            except LLMUnavailable:
+                ex = None  # limit reached or model down: use the no-model parser below
+        if ex is not None:
             intent, lang = ex.intent, ex.language if not turn.get("language_locked") else lang
             scheme_ids = ex.scheme_ids
             question = ex.question

@@ -12,6 +12,8 @@ Tests inject a fake implementing the same two methods, so no key is needed to ru
 from __future__ import annotations
 
 import os
+import threading
+import time
 from typing import Protocol, TypeVar
 
 from pydantic import BaseModel
@@ -32,6 +34,33 @@ class LLMUnavailable(RuntimeError):
     pass
 
 
+class DailyBudget:
+    """Caps model calls per UTC day, so a public deployment cannot run up a surprise bill.
+
+    ``LLM_DAILY_LIMIT`` = calls per day (unset or 0 = no cap). Counted per process.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._day = -1
+        self._used = 0
+
+    def spend(self) -> None:
+        limit = int(os.environ.get("LLM_DAILY_LIMIT") or 0)
+        if limit <= 0:
+            return
+        day = int(time.time() // 86400)
+        with self._lock:
+            if day != self._day:
+                self._day, self._used = day, 0
+            if self._used >= limit:
+                raise LLMUnavailable("The AI limit for today is used up. Everything else works.")
+            self._used += 1
+
+
+BUDGET = DailyBudget()
+
+
 def model_name() -> str:
     return os.environ.get("LLM_MODEL") or DEFAULT_MODEL
 
@@ -46,10 +75,12 @@ class AnthropicLLM:
         self.model = model or model_name()
         self._client = anthropic.Anthropic()
         self._chat_cls = ChatAnthropic
+        self._api_error = anthropic.AnthropicError
 
     def complete(self, system: str, messages: list[dict[str, str]], max_tokens: int = 2048) -> str:
         from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 
+        BUDGET.spend()
         chat = self._chat_cls(model=self.model, max_tokens=max_tokens)
         lc = [SystemMessage(content=system)] + [
             HumanMessage(content=m["content"])
@@ -57,7 +88,10 @@ class AnthropicLLM:
             else AIMessage(content=m["content"])
             for m in messages
         ]
-        out = chat.invoke(lc)
+        try:
+            out = chat.invoke(lc)
+        except self._api_error as e:
+            raise LLMUnavailable(f"model call failed: {type(e).__name__}") from e
         content = out.content
         if isinstance(content, list):  # content blocks (text + thinking)
             content = "".join(
@@ -68,13 +102,17 @@ class AnthropicLLM:
         return str(content).strip()
 
     def complete_json(self, system: str, messages: list[dict[str, str]], schema: type[T]) -> T:
-        resp = self._client.messages.parse(
-            model=self.model,
-            max_tokens=4096,
-            system=system,
-            messages=messages,
-            output_format=schema,
-        )
+        BUDGET.spend()
+        try:
+            resp = self._client.messages.parse(
+                model=self.model,
+                max_tokens=4096,
+                system=system,
+                messages=messages,
+                output_format=schema,
+            )
+        except self._api_error as e:
+            raise LLMUnavailable(f"model call failed: {type(e).__name__}") from e
         if resp.stop_reason == "refusal" or resp.parsed_output is None:
             raise LLMUnavailable(
                 f"model returned no structured output (stop_reason={resp.stop_reason})"

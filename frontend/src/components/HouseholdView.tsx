@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api";
 import type { Family } from "../families";
+import { errorText } from "../dataText";
 import { t, type StringKey } from "../i18n";
 import { today, usableDocuments } from "../tracker";
 import type { FieldInfo, HMember, HouseholdInput, HouseholdResult, HQuestion, Lang, Relation } from "../types";
@@ -388,7 +389,7 @@ export function HouseholdView({
 
       {error && (
         <p className="alert alert-error" role="alert">
-          <IconAlert size={18} /> {error}
+          <IconAlert size={18} /> {errorText(error, lang)}
         </p>
       )}
       {family.householdResult && (

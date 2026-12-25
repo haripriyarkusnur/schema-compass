@@ -4,7 +4,10 @@
 
 Env: SCHEME_DATA_DIR, GRAPH_BACKEND, ANTHROPIC_API_KEY, LLM_MODEL,
      MCP_TRANSPORT (stdio | inprocess, default stdio), STATE_DB (default .langgraph_state/checkpoints.sqlite),
+     ACCOUNTS_DB (default .langgraph_state/accounts.sqlite),
      CORS_ORIGINS (comma separated, default http://localhost:5173).
+Deployment (see docs/DEPLOY.md): STATIC_DIR, RATE_LIMIT_PER_MINUTE, AI_RATE_LIMIT_PER_MINUTE,
+     LLM_DAILY_LIMIT, TRUST_PROXY.
 """
 
 from __future__ import annotations
@@ -18,12 +21,15 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from schemegraph.llm import get_llm, model_name
+from schemegraph.llm import LLMUnavailable, get_llm, model_name
 
 from . import ai
 from . import documents as document_agent
+from .accounts import accounts_router
 from .deps import Deps
+from .fields import apply_updates
 from .graph import build_graph, turn_input
+from .hosting import RateLimit, StripApiPrefix, mount_frontend, sources_indexed
 from .tools_client import InProcessMCPToolClient, StdioMCPToolClient, ToolError
 
 Lang = Literal["en", "hi", "kn"]
@@ -35,6 +41,11 @@ class ChatRequest(BaseModel):
     language: Lang | None = None
     answers: dict[str, Any] = Field(
         default_factory=dict, description="Direct answers {field: value} from the UI"
+    )
+    saved_profile: dict[str, Any] = Field(
+        default_factory=dict,
+        max_length=100,
+        description="Answers the browser already has; used only if the server lost this session",
     )
 
 
@@ -157,6 +168,8 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     app.add_middleware(
         CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"]
     )
+    app.add_middleware(RateLimit)
+    app.add_middleware(StripApiPrefix)  # added last = runs first: "/api/chat" -> "/chat"
 
     @app.get("/health")
     async def health():
@@ -171,6 +184,7 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
             "mcp": mcp_ok,
             "llm_configured": d.llm is not None,
             "llm_model": model_name() if d.llm is not None else None,
+            "sources_indexed": sources_indexed(),
             "graph_backend": os.environ.get("GRAPH_BACKEND", "memory"),
         }
 
@@ -189,10 +203,19 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     @app.post("/chat", response_model=ChatResponse)
     async def chat(req: ChatRequest):
         config = {"configurable": {"thread_id": req.session_id}}
+        restore: dict[str, Any] = {}
+        if req.saved_profile:
+            # Free hosts restart and lose their disk: carry on from the browser's copy
+            # instead of asking everything again. A live session always wins.
+            known = (await app.state.graph.aget_state(config)).values.get("profile")
+            if not known:
+                restore, _ = apply_updates(await app.state.deps.fields(), {}, req.saved_profile)
         try:
             state = await app.state.graph.ainvoke(
-                turn_input(req.message, req.language, req.answers), config
+                turn_input(req.message, req.language, req.answers, restore), config
             )
+        except LLMUnavailable as e:
+            raise HTTPException(429, str(e)) from e
         except ToolError as e:
             raise HTTPException(502, f"MCP tool error: {e}") from e
         notice = (await app.state.deps.tools.call("list_schemes", {}))["notice"]
@@ -211,6 +234,12 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
             explanation=state.get("explanation"),
             notice=notice,
         )
+
+    @app.delete("/chat/{session_id}")
+    async def forget(session_id: str):
+        """Delete the server's copy of a conversation ("Delete everything" in the app)."""
+        await app.state.graph.checkpointer.adelete_thread(session_id)
+        return {"deleted": True}
 
     @app.post("/eligibility")
     async def eligibility(req: EligibilityRequest):
@@ -264,7 +293,7 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
     async def _ai(coro):
         try:
             return await coro
-        except ai.AIUnavailable as e:
+        except (ai.AIUnavailable, LLMUnavailable) as e:
             raise HTTPException(503, str(e)) from e
         except ValueError as e:
             raise HTTPException(422, str(e)) from e
@@ -307,6 +336,8 @@ def create_app(llm: Any = _UNSET, transport: str | None = None, checkpointer=Non
         except ToolError as e:
             raise HTTPException(502, f"MCP tool error: {e}") from e
 
+    app.include_router(accounts_router())
+    mount_frontend(app)
     return app
 
 

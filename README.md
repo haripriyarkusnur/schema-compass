@@ -8,6 +8,20 @@ wrapped in a **multi-agent assistant** (English / हिन्दी / ಕನ್
 also has a **document pre-flight check** (does the name on your Aadhaar match your passbook?) and
 a measurable **evaluation benchmark**.
 
+![Landing page: a compass dial whose rings are schemes and whose needle is your age](docs/img/landing.png)
+
+![Results for an example farmer: 7 schemes, with deadlines](docs/img/results.png)
+
+<p>
+  <img src="docs/img/my-page.png" width="58%" alt="My page: next step, counts, sharing and backup" />
+  <img src="docs/img/phone-kannada.png" width="24%" alt="The same page on a phone in Kannada" />
+</p>
+
+**Try it in one tap:** the landing page has three made-up families (a farmer, a street vendor, a
+grandmother) that go through the same rules as everyone else. Using the app needs a free
+account (name, email, password), which also keeps saved answers in step between devices. The
+landing page can be seen without one. To put it online, see [docs/DEPLOY.md](docs/DEPLOY.md).
+
 Finding out you are eligible is not where people get stuck. The money often fails to arrive:
 documents don't match, Aadhaar isn't linked to the bank account, e-KYC is pending, or an age
 window closes. So scheme-compass also covers what happens after eligibility:
@@ -30,6 +44,9 @@ window closes. So scheme-compass also covers what happens after eligibility:
 * **Read aloud.** Replies, questions, deadlines, the plan and fixes can be read aloud in the
   chosen language with the device's own voice. The button is hidden if the device has no voice
   for that language.
+* **One language at a time.** Tapping English, हिन्दी or ಕನ್ನಡ changes everything at once,
+  including scheme names, rules, documents and the conversation so far, without asking the
+  server again. What people typed and passages quoted from official sources stay as written.
 * **Application tracker and document wallet.** Record "I've applied" with the reference number
   and track the status (applied, approved, paid, rejected). Mark the documents the family
   already has, with expiry dates. Reminders say when to check the status again, when an
@@ -68,6 +85,26 @@ window closes. So scheme-compass also covers what happens after eligibility:
   blank line to fill in by hand. Print, copy or share it, with where to send it (CPGRAMS,
   1930). Reminders and the tracker link straight to a prefilled letter.
 
+* **My page: one next step, and the plan goes with you.** Shows the single most useful thing to do
+  now. The plan can be sent on WhatsApp (schemes and steps only, never the answers), follow-ups
+  go into any calendar as an `.ics` file, and a backup file moves everything to another phone.
+  Restoring runs the rules again, so an edited file cannot show a false "eligible". "Delete
+  everything" clears the browser and the server's copy.
+* **Explore: life map, what if, document map, compare.** The same rules, re-run on the device on changed
+  copies of the person's answers. Nothing is predicted:
+  * *Life map*: each scheme across ages 0 to 90 with every other answer kept the same, so a
+    person sees which windows are open now, which close soon ("APY closes in 7 years") and
+    which open later ("Ayushman Vay Vandana at 70").
+  * *What if*: each yes/no answer is flipped and re-checked ("open a bank account: +5 schemes,
+    Jan Dhan closes"). Answers the person can change are marked, and changes can be combined.
+  * *Document map*: the scheme → document → prerequisite-document graph, coloured by the
+    person's own results, with "get this document next" (the missing document needed by the
+    most schemes still open). It is a list on phones.
+  * *Compare*: up to three schemes side by side, with every rule checked against the answers.
+
+How this compares with myScheme, Haqdarshak and Jugalbandi, including where they are stronger:
+[docs/COMPARISON.md](docs/COMPARISON.md).
+
 ### AI, used only to read and explain
 
 Eligibility always comes from the rule engine. The model (Claude, via `ANTHROPIC_API_KEY`) only
@@ -87,8 +124,9 @@ python scripts/ingest.py        # -> .chroma/ (git-ignored)
 ```
 
 > [!WARNING]
-> **The seed data is UNVERIFIED.** The three seeded central schemes (PM-KISAN, Sukanya Samriddhi
-> Yojana, Atal Pension Yojana) have every rule marked `clause: TODO` and `verified: false`. They
+> **The seed data is UNVERIFIED.** The 13 seeded central schemes (PM-KISAN, Sukanya Samriddhi,
+> Atal Pension, PMJJBY, PMSBY, PM-SYM, PM-KMY, Jan Dhan, Ayushman Vay Vandana (70+), IGNOAPS,
+> PMMVY, PM SVANidhi, Ujjwala) have every rule marked `clause: TODO` and `verified: false`. They
 > encode commonly cited criteria and **must be checked against the official guidelines** before
 > anyone relies on them. The failure causes in `data/failures.yaml` are seeded the same way:
 > `verified: false`, `clause: TODO`, and generic wording rather than official status text. The app
@@ -163,6 +201,7 @@ data/                documents.yaml, fields.yaml, schemes/*.yaml (+ _template.ya
 eval/                run_eval.py, make_preflight_cases.py, thresholds.yaml, results.md
 scripts/             validate_data.py, load_neo4j.py, ingest.py, policy_watch.py,
                      export_offline.py (parity fixtures for the browser engine)
+                     export_text.py (Hindi/Kannada texts for the app, from data/translations.yaml)
 frontend/            React + Vite + TypeScript app; src/offline/ = engine + scam check ports
 tests/               pytest suite on synthetic fixtures (tests/fixtures/kb)
 ```
@@ -206,7 +245,8 @@ persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /chat` `{session_id, message, language?, answers?}` | one conversational turn; returns reply, profile, grouped results, questions, plan |
+| `POST /chat` `{session_id, message, language?, answers?, saved_profile?}` | one conversational turn; returns reply, profile, grouped results, questions, plan. `saved_profile` is used only when the server no longer has the session |
+| `DELETE /chat/{session_id}` | delete the server's copy of a conversation |
 | `POST /documents/preflight` `{documents:[{text \| fields, doc_type?, subject?}], scheme_ids?}` | extract (LLM) and cross-check documents |
 | `GET /schemes`, `GET /documents`, `GET /fields` | catalog |
 | `POST /eligibility`, `POST /plan` | direct engine calls (via MCP) for the UI |
@@ -218,8 +258,10 @@ persisted per `session_id` in `STATE_DB` (SQLite, LangGraph checkpointer).
 | `POST /ai/scan` `{image_base64, media_type, doc_type?}` | document photo -> transcript and fields that appear in it (IDs masked) |
 | `POST /scam-check` `{message, language}` | warning signs with evidence, link checks, advice, report channels (the app normally checks on the device) |
 | `GET /channels?use_for=` | official report / grievance channels |
+| `POST /auth/signup`, `/auth/login`, `/auth/logout`, `GET /auth/me` | account: scrypt password hash, HttpOnly session cookie |
+| `GET`/`PUT /account/data`, `DELETE /account` | the saved inputs (never results), refused with 409 if another device saved first; delete everything |
 | `GET /offline/bundle` | rules, fields, documents, scam signs and channels with a version hash, for offline use |
-| `GET /health` | MCP reachability, LLM configured, backend |
+| `GET /health` | MCP reachability, LLM configured, document index present, backend |
 
 ### Run the frontend
 
@@ -323,27 +365,35 @@ and ignores passages shorter than 60 characters (page navigation).
 
 ## Docker
 
+One container with the web app, the API and the MCP server ([docs/DEPLOY.md](docs/DEPLOY.md)):
+
+```bash
+docker build -t scheme-compass . && docker run -p 8000:8000 scheme-compass   # http://localhost:8000
+```
+
+Or with Neo4j and nginx:
+
 ```bash
 docker compose --profile app up --build     # api :8000, web :8080, neo4j :7474/:7687
 ```
 
 ## Evaluation
 
-`python eval/run_eval.py` scores the engine on 36 hand-labelled profiles (108 decisions),
+`python eval/run_eval.py` scores the engine on 51 hand-labelled profiles (139 decisions),
 optionally compares it with a plain vector-RAG + LLM baseline that has no graph, and measures the
 pre-flight checker on 60 synthetic document pairs with injected mismatches, and the failure
 diagnosis on 36 synthetic status messages (29 with a known cause, 7 that must raise nothing), and the scam check on 22 fraud and 14 genuine messages. CI fails if the numbers
 drop below `eval/thresholds.yaml`. Details, misses and caveats: [eval/results.md](eval/results.md).
 
 <!-- EVAL:START -->
-_Generated by `python eval/run_eval.py` on 2026-12-10._
+_Generated by `python eval/run_eval.py` on 2026-12-16._
 
-**Eligibility** (36 profiles x 3 schemes = 108 decisions; labels hand-derived from the **unverified** seed rules, see caveats)
+**Eligibility** (51 profiles x 13 schemes = 139 decisions; labels hand-derived from the **unverified** seed rules, see caveats)
 
-| System | Accuracy | atal_pension | pm_kisan | sukanya_samriddhi |
-|---|---|---|---|---|
-| Graph rule engine | 100.0% (108/108) | 100.0% | 100.0% | 100.0% |
-| Vector RAG + LLM (no graph) | n/a (skipped: run with --baseline (needs ANTHROPIC_API_KEY and an ingested index)) | | | |
+| System | Accuracy | ab_pmjay_senior | atal_pension | ignoaps | pm_kisan | pm_kmy | pm_svanidhi | pm_sym | pm_ujjwala | pmjdy | pmjjby | pmmvy | pmsby | sukanya_samriddhi |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Graph rule engine | 100.0% (139/139) | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| Vector RAG + LLM (no graph) | n/a (skipped: run with --baseline (needs ANTHROPIC_API_KEY and an ingested index)) | | | | | | | | | | | | | |
 
 **Document pre-flight** (60 synthetic cases with injected mismatches)
 
@@ -385,7 +435,7 @@ message, and "UID" used for Aadhaar) are kept on purpose to show what phrase mat
 
 ## Limitations and next steps
 
-* Seed rules are unverified, and there are only three schemes. See [CONTRIBUTING.md](CONTRIBUTING.md) to add more.
+* Seed rules are unverified, and there are 13 central schemes and no state schemes yet. See [CONTRIBUTING.md](CONTRIBUTING.md) to add more.
 * Rule explanations are generated in English; questions and UI chrome are localized
   (Hindi/Kannada wording needs native review).
 * Rules are flat conjunctions; schemes with OR-groups need a richer rule model (e.g. `any_of`
@@ -422,9 +472,11 @@ message, and "UID" used for Aadhaar) are kept on purpose to show what phrase mat
   written by the same person as the phrase list. Report channels are `verified: false`.
 * Complaint letters are a plain format, not a legal form, and the Hindi/Kannada wording needs
   native review. The default addressee is generic; the person should name the actual office.
-* Helper-mode data (families, tracker, wallet, household, impact counts) lives only in the
-  browser's storage on that device. There is no sync or
-  account, which is deliberate for privacy, but clearing the browser removes it.
+* The sign-in requirement is in the web app. The rule and chat endpoints of the API itself do
+  not check for an account; only `/account` does.
+* An account syncs answers, applications, documents and household; ticked plan steps are not
+  synced. Emails are not verified and passwords cannot be reset, because the app sends no
+  email. Saved answers are not encrypted in the database.
 
 ## License
 

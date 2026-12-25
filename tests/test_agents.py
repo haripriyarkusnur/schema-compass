@@ -253,3 +253,28 @@ async def test_explainer_asks_which_scheme(tools):
     graph = build_graph(Deps(tools, FakeLLM(turn(intent="explain"))), InMemorySaver())
     state = await _run(graph, "why?")
     assert "Which scheme" in state["reply"]
+
+
+async def test_reply_stays_short_with_many_schemes(monkeypatch):
+    """Real data: eligible listed in full, the rest summarised, fixable near misses grouped."""
+    from agents import eligibility
+
+    from .conftest import REAL_DATA
+
+    monkeypatch.setenv("SCHEME_DATA_DIR", str(REAL_DATA))
+    srv.reset_kb()
+    client = await InProcessMCPToolClient().start()
+    try:
+
+        class D:
+            tools = client
+
+        state = {"profile": {"age": 34, "has_savings_bank_account": False}, "language": "en"}
+        reply = "\n\n".join((await eligibility.run(state, D()))["parts"])
+    finally:
+        await client.close()
+    assert "Pradhan Mantri Jan Dhan Yojana (PMJDY)" in reply  # eligible: full name
+    assert reply.count("savings bank") == 1  # one grouped near miss, not one per scheme
+    assert "APY" in reply and "PMJJBY" in reply
+    assert reply.count("not yet verified") == 1
+    assert "Indira Gandhi" not in reply  # ineligible: counted, not listed

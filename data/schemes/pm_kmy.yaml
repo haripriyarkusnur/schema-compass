@@ -1,0 +1,52 @@
+# UNVERIFIED SEED DATA. Check every rule against the official PM-KMY scheme
+# guidelines (Ministry of Agriculture & Farmers Welfare) before setting `verified: true`.
+id: pm_kmy
+name: "Pradhan Mantri Kisan Maan-dhan Yojana (PM-KMY)"
+level: central
+benefit: "Pension of Rs 3,000 a month after age 60 for small and marginal farmers; the government matches your monthly contribution (verify amounts)."
+verified: false
+last_checked: null
+source: {url: "https://maandhan.in/", clause: TODO}
+required_documents: [aadhaar, land_record, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: [pm_sym]
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: max_age
+    field: age
+    op: lte
+    value: 40
+    description: "Applicant is at most 40 years old when joining"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: owns_land
+    field: owns_cultivable_land
+    op: is_true
+    description: "Family owns cultivable land recorded in their name"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: small_marginal
+    field: land_hectares
+    op: lte
+    value: 2
+    description: "Small or marginal farmer: up to 2 hectares of cultivable land"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: not_epf_esic_nps
+    field: is_epf_esic_nps_member
+    op: is_false
+    description: "Not covered by EPF, ESIC or NPS (exclusion)"
+    fixable: false
+    source: {url: "https://maandhan.in/", clause: TODO}
+  - id: savings_account
+    field: has_savings_bank_account
+    op: is_true
+    description: "Applicant has a savings bank account"
+    fixable: true
+    source: {url: "https://maandhan.in/", clause: TODO}

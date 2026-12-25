@@ -35,6 +35,21 @@ T: dict[str, dict[str, str]] = {
         "hi": "आप इनके लिए पात्र नहीं लगते",
         "kn": "ನೀವು ಇವುಗಳಿಗೆ ಅರ್ಹರಲ್ಲ ಎಂದು ಕಾಣುತ್ತದೆ",
     },
+    "ineligible_count": {
+        "en": "Not for you right now: {n} scheme(s). The Results tab shows the rule behind each one.",
+        "hi": "अभी आपके लिए नहीं: {n} योजना(एँ)। हर एक के पीछे का नियम परिणाम टैब में देखें।",
+        "kn": "ಈಗ ನಿಮಗಲ್ಲ: {n} ಯೋಜನೆ(ಗಳು). ಪ್ರತಿಯೊಂದರ ಹಿಂದಿನ ನಿಯಮವನ್ನು ಫಲಿತಾಂಶ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನೋಡಿ.",
+    },
+    "near_miss_group": {
+        "en": "One thing you can change: {rule}. That would open: {schemes}.",
+        "hi": "एक बात जो आप बदल सकते हैं: {rule}। इससे ये खुलेंगी: {schemes}।",
+        "kn": "ನೀವು ಬದಲಾಯಿಸಬಹುದಾದ ಒಂದು ವಿಷಯ: {rule}. ಇದರಿಂದ ಇವು ತೆರೆಯುತ್ತವೆ: {schemes}.",
+    },
+    "unverified_once": {
+        "en": "(These rules are not yet verified against official sources.)",
+        "hi": "(इन नियमों की आधिकारिक स्रोतों से अभी पुष्टि नहीं हुई है।)",
+        "kn": "(ಈ ನಿಯಮಗಳನ್ನು ಇನ್ನೂ ಅಧಿಕೃತ ಮೂಲಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿಲ್ಲ.)",
+    },
     "near_miss": {
         "en": "Almost: {scheme} - only one requirement is not met: {rule}",
         "hi": "लगभग: {scheme} - केवल एक शर्त पूरी नहीं होती: {rule}",
@@ -128,8 +143,13 @@ T: dict[str, dict[str, str]] = {
     },
     "no_llm": {
         "en": "(Free-text understanding needs an API key; you can answer the questions with the buttons, or write field=value.)",
-        "hi": "(खुले टेक्स्ट को समझने के लिए API key चाहिए; आप बटनों से उत्तर दे सकते हैं या field=value लिख सकते हैं।)",
-        "kn": "(ಮುಕ್ತ ಪಠ್ಯ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು API key ಬೇಕು; ಬಟನ್‌ಗಳಿಂದ ಉತ್ತರಿಸಬಹುದು ಅಥವಾ field=value ಬರೆಯಬಹುದು.)",
+        "hi": "(खुले टेक्स्ट को समझने के लिए एपीआई कुंजी चाहिए; आप बटनों से उत्तर दे सकते हैं या field=value लिख सकते हैं।)",
+        "kn": "(ಮುಕ್ತ ಪಠ್ಯ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಎಪಿಐ ಕೀ ಬೇಕು; ಬಟನ್‌ಗಳಿಂದ ಉತ್ತರಿಸಬಹುದು ಅಥವಾ field=value ಬರೆಯಬಹುದು.)",
+    },
+    "irrelevant_question": {
+        "en": "I only answer questions about Indian welfare schemes. Please ask about eligibility, documents, deadlines, or application help.",
+        "hi": "मैं केवल भारतीय कल्याण योजनाओं के बारे में प्रश्नों का उत्तर देता हूँ। कृपया पात्रता, दस्तावेज़, समय-सीमा या आवेदन सहायता के बारे में पूछें।",
+        "kn": "ನಾನು ಭಾರತೀಯ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಮಾತ್ರ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಅರ್ಹತೆ, ದಾಖಲೆಗಳು, ಗಡುವುಗಳು ಅಥವಾ ಅರ್ಜಿ ಸಹಾಯದ ಬಗ್ಗೆ ಕೇಳಿ.",
     },
 }
 

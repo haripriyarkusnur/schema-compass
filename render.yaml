@@ -1,0 +1,20 @@
+# Render blueprint: https://dashboard.render.com/blueprints -> New Blueprint Instance.
+# Steps and other hosts: docs/DEPLOY.md
+services:
+  - type: web
+    name: scheme-compass
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - key: AI_RATE_LIMIT_PER_MINUTE
+        value: "8"
+      - key: LLM_DAILY_LIMIT
+        value: "200"
+      # Optional. Leave empty to run without AI; type it in the dashboard, never in this file.
+      - key: ANTHROPIC_API_KEY
+        sync: false

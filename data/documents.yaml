@@ -13,6 +13,12 @@ offices:
   - id: csc
     name: "Common Service Centre (CSC) near you"
     url: "https://www.csc.gov.in/"
+  - id: food_supply_office
+    name: "Food & Civil Supplies office / ration card centre (taluk or ward)"
+  - id: anganwadi
+    name: "Anganwadi centre / ASHA worker / government health centre"
+  - id: urban_local_body
+    name: "Municipality / town vending committee"
   - id: agri_office
     name: "Block / district agriculture office"
 
@@ -40,3 +46,21 @@ documents:
     issued_by: birth_registrar
     requires_documents: []
     fields: [name, dob, gender, father_name, mother_name]
+
+  - id: ration_card
+    name: "Ration card (BPL / Antyodaya / priority household)"
+    issued_by: food_supply_office
+    requires_documents: [aadhaar]
+    fields: [name, address, card_category]
+
+  - id: mcp_card
+    name: "Mother and Child Protection (MCP) card"
+    issued_by: anganwadi
+    requires_documents: []
+    fields: [name, lmp_date]
+
+  - id: vending_certificate
+    name: "Certificate of vending / ID card or letter of recommendation for street vendors"
+    issued_by: urban_local_body
+    requires_documents: [aadhaar]
+    fields: [name, address]

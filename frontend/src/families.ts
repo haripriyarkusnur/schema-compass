@@ -18,6 +18,7 @@ export interface Family {
   documents?: Record<string, HeldDoc>; // document id -> held (wallet)
   household?: HouseholdInput;
   householdResult?: HouseholdResult | null;
+  example?: string; // id of the example this family was made from (examples.ts)
   pendingSync?: Record<string, unknown>; // answers given offline, sent when back online
 }
 
@@ -99,6 +100,13 @@ export function useFamilies(defaultLabel: string) {
     return f;
   }, []);
 
+  /** Families restored from a backup: added next to the existing ones, first one opened. */
+  const addMany = useCallback((fs: Family[]) => {
+    if (!fs.length) return;
+    setFamilies((cur) => [...cur, ...fs]);
+    setActiveId(fs[0].id);
+  }, []);
+
   const remove = useCallback(
     (id: string) => {
       const target = families.find((f) => f.id === id);
@@ -112,5 +120,5 @@ export function useFamilies(defaultLabel: string) {
   );
 
   const active = families.find((f) => f.id === activeId) ?? families[0];
-  return { families, active, activeId: active.id, setActiveId, update, add, remove };
+  return { families, active, activeId: active.id, setActiveId, setFamilies, update, add, addMany, remove };
 }

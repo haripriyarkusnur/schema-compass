@@ -1,0 +1,45 @@
+# UNVERIFIED SEED DATA. Check against the PMMVY guidelines (Mission Shakti, Ministry
+# of Women & Child Development) before setting `verified: true`.
+id: pmmvy
+name: "Pradhan Mantri Matru Vandana Yojana (PMMVY)"
+level: central
+benefit: "Cash support paid to the mother's bank account for the first child, and for a second child if it is a girl (verify amounts and instalments)."
+verified: false
+last_checked: null
+source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}
+required_documents: [aadhaar, bank_passbook, mcp_card]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: woman
+    field: gender
+    op: eq
+    value: female
+    description: "Applicant is a woman"
+    fixable: false
+    source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}
+  - id: pregnant_or_lactating
+    field: is_pregnant_or_lactating
+    op: is_true
+    description: "Applicant is pregnant or a breastfeeding mother"
+    fixable: false
+    source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}
+  - id: child_order
+    field: is_first_child_or_second_girl
+    op: is_true
+    description: "This is the first child, or the second child and a girl"
+    fixable: false
+    source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}
+  - id: min_age
+    field: age
+    op: gte
+    value: 19
+    description: "Applicant is at least 19 years old"
+    fixable: false
+    source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}
+  - id: not_government_employee
+    field: is_government_employee
+    op: is_false
+    description: "Not a regular employee of the central or state government (exclusion)"
+    fixable: false
+    source: {url: "https://pmmvy.wcd.gov.in/", clause: TODO}

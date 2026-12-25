@@ -1,5 +1,7 @@
-import { useState } from "react";
-import { t } from "../i18n";
+import { useState, type ReactNode } from "react";
+import { plainRule } from "../names";
+import { questionFor } from "../dataText";
+import { t, type StringKey } from "../i18n";
 import type { Deadline, Decision, Lang, NearMiss, Outcome, Results, Status } from "../types";
 import { Deadlines } from "./Deadlines";
 import { IconAlert, IconCheck, IconChevron, IconHelp, IconLink, IconList, IconShield, IconSparkle, IconX } from "./icons";
@@ -7,17 +9,17 @@ import { ProofCard } from "./ProofCard";
 import { AskSources, ExplainSimply } from "./SchemeAI";
 import { VerifiedBadge } from "./VerifiedBadge";
 
-const OUTCOME_TEXT: Record<Outcome, string> = { pass: "met", fail: "not met", unknown: "unknown" };
+const OUTCOME_TEXT: Record<Outcome, StringKey> = { pass: "ruleMet", fail: "ruleNotMet", unknown: "ruleUnknown" };
 const GROUPS: Status[] = ["eligible", "needs_info", "ineligible"];
 
 function isTodo(clause: string) {
   return !clause.trim() || clause.trim().toUpperCase() === "TODO";
 }
 
-function OutcomeIcon({ outcome }: { outcome: Outcome }) {
+function OutcomeIcon({ outcome, lang }: { outcome: Outcome; lang: Lang }) {
   const Icon = outcome === "pass" ? IconCheck : outcome === "fail" ? IconX : IconHelp;
   return (
-    <span className={`dot dot-${outcome}`} role="img" aria-label={OUTCOME_TEXT[outcome]}>
+    <span className={`dot dot-${outcome}`} role="img" aria-label={t(OUTCOME_TEXT[outcome], lang)}>
       <Icon size={14} strokeWidth={3} />
     </span>
   );
@@ -37,9 +39,9 @@ function Trace({ decision, lang }: { decision: Decision; lang: Lang }) {
     <ol className="trace" aria-label={t("rulesChecked", lang)}>
       {decision.trace.map((r) => (
         <li key={r.rule_id} className={`trace-${r.outcome}`}>
-          <OutcomeIcon outcome={r.outcome} />
+          <OutcomeIcon outcome={r.outcome} lang={lang} />
           <div className="trace-body">
-            <span className="explanation">{r.explanation}</span>
+            <span className="explanation">{plainRule(r.explanation, lang)}</span>
             <span className="source">
               <IconLink size={13} />
               {t("source", lang)}:{" "}
@@ -60,6 +62,7 @@ function Trace({ decision, lang }: { decision: Decision; lang: Lang }) {
 }
 
 export interface AIContext {
+  sources?: boolean; // official documents are indexed, so questions can be answered
   enabled: boolean; // a model is configured (explanations); asking works without one
   profile: Record<string, unknown>;
   held: string[];
@@ -92,7 +95,7 @@ function SchemeCard({
           {decision.missing_fields.length > 0 && (
             <p className="missing">
               <IconHelp size={16} />
-              {t("missingInfo", lang)}: {decision.missing_fields.map((f) => f.replace(/_/g, " ")).join(", ")}
+              {t("missingInfo", lang)}: {decision.missing_fields.map((f) => questionFor(f, lang)).join(" ")}
             </p>
           )}
           <h4 className="trace-title">{t("rulesChecked", lang)}</h4>
@@ -103,7 +106,7 @@ function SchemeCard({
             </button>
           )}
           {ai?.enabled && <ExplainSimply decision={decision} profile={ai.profile} held={ai.held} lang={lang} />}
-          {ai && <AskSources schemeId={decision.scheme_id} lang={lang} />}
+          {ai && ai.sources !== false && <AskSources schemeId={decision.scheme_id} lang={lang} />}
         </div>
       </details>
     </li>
@@ -117,6 +120,7 @@ export function ResultsView({
   lang,
   holder,
   ai,
+  aside,
 }: {
   results: Results | null;
   nearMisses?: NearMiss[];
@@ -124,6 +128,8 @@ export function ResultsView({
   lang: Lang;
   holder?: string;
   ai?: AIContext;
+  /** shown at the end of the side column */
+  aside?: ReactNode;
 }) {
   const [proof, setProof] = useState<Decision | null>(null);
   if (!results)
@@ -146,6 +152,14 @@ export function ResultsView({
         <div className="rh-text">
           <h2>{n ? t("resultsHero", lang, { n }) : t("resultsHeroNone", lang)}</h2>
           {m > 0 && <p>{t("resultsHeroSub", lang, { m })}</p>}
+          <nav className="stats" aria-label={t("tabResults", lang)}>
+            {GROUPS.filter((g) => results[g].length > 0).map((g) => (
+              // not a "#..." link: the part after # chooses the page in this app
+              <button key={g} onClick={() => document.getElementById(`section-${g}`)?.scrollIntoView?.({ behavior: "smooth" })}>
+                <strong>{results[g].length}</strong> {t(g, lang)}
+              </button>
+            ))}
+          </nav>
         </div>
         {n > 0 && (
           <a className="rh-cta" href="#plan">
@@ -153,15 +167,22 @@ export function ResultsView({
           </a>
         )}
       </section>
-      <nav className="stats" aria-label="summary">
-        {GROUPS.map((g) => (
-          <a key={g} href={`#group-${g}`} className={`stat stat-${g}`}>
-            <StatusIcon status={g} size={18} />
-            <strong>{results[g].length}</strong>
-            <span>{t(g, lang)}</span>
-          </a>
-        ))}
-      </nav>
+      <div className="split">
+        <div>
+      {GROUPS.filter((g) => results[g].length > 0).map((g) => (
+        <section key={g} id={`section-${g}`} aria-labelledby={`group-${g}`} className={`group group-${g}`}>
+          <h2 id={`group-${g}`}>
+            {t(g, lang)} <span className="count">({results[g].length})</span>
+          </h2>
+            <ul className="cards">
+              {results[g].map((d) => (
+                <SchemeCard key={d.scheme_id} decision={d} lang={lang} onProof={holder ? () => setProof(d) : undefined} ai={ai} />
+              ))}
+            </ul>
+        </section>
+      ))}
+        </div>
+        <aside className="side">
       <Deadlines deadlines={deadlines} lang={lang} />
       {nearMisses.length > 0 && (
         <section aria-labelledby="group-near" className="near">
@@ -172,29 +193,22 @@ export function ResultsView({
             {nearMisses.map((n) => (
               <li key={n.scheme_id}>
                 <strong>{n.scheme_name}</strong>
-                <span>{n.failed_rule.explanation}</span>
+                <span>{plainRule(n.failed_rule.explanation, lang)}</span>
                 {n.fixable && <span className="badge badge-ok">{t("fixable", lang)}</span>}
               </li>
             ))}
           </ul>
+          <a className="near-explore" href="#explore?m=whatif">
+            {t("nearExplore", lang)} →
+          </a>
         </section>
       )}
-      {GROUPS.map((g) => (
-        <section key={g} aria-labelledby={`group-${g}`} className={`group group-${g}`}>
-          <h2 id={`group-${g}`}>
-            {t(g, lang)} <span className="count">({results[g].length})</span>
-          </h2>
-          {results[g].length > 0 ? (
-            <ul className="cards">
-              {results[g].map((d) => (
-                <SchemeCard key={d.scheme_id} decision={d} lang={lang} onProof={holder ? () => setProof(d) : undefined} ai={ai} />
-              ))}
-            </ul>
-          ) : (
-            <p className="group-empty">-</p>
-          )}
-        </section>
-      ))}
+          <a className="near-explore" href="#explore?m=compare">
+            {t("compareLink", lang)} →
+          </a>
+          {aside}
+        </aside>
+      </div>
       <p className="footnote">
         <IconAlert size={14} /> {t("notice", lang)}
       </p>

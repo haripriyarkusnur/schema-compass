@@ -1,0 +1,27 @@
+# UNVERIFIED SEED DATA. Check against the National Social Assistance Programme
+# guidelines (Ministry of Rural Development) before setting `verified: true`.
+# The amount paid depends on the state's own top-up.
+id: ignoaps
+name: "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)"
+level: central
+benefit: "Monthly old-age pension for people from below-poverty-line families; the state usually adds its own share (verify amount in your state)."
+verified: false
+last_checked: null
+source: {url: "https://nsap.nic.in/", clause: TODO}
+required_documents: [aadhaar, ration_card, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: age_60
+    field: age
+    op: gte
+    value: 60
+    description: "Applicant is 60 years old or more"
+    fixable: false
+    source: {url: "https://nsap.nic.in/", clause: TODO}
+  - id: bpl
+    field: is_bpl_household
+    op: is_true
+    description: "Family is below the poverty line (BPL / priority ration card)"
+    fixable: false
+    source: {url: "https://nsap.nic.in/", clause: TODO}

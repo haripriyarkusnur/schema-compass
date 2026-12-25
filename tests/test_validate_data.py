@@ -15,7 +15,8 @@ def test_real_data_valid_but_flagged_unverified():
     errors, warnings = validate(REAL_DATA)
     assert errors == []
     assert all("NOT VERIFIED" in w for w in warnings)
-    assert sum(not w.startswith("failure ") for w in warnings) == 3  # the 3 seed schemes
+    n_schemes = len(list((REAL_DATA / "schemes").glob("[!_]*.yaml")))
+    assert sum(not w.startswith("failure ") for w in warnings) == n_schemes  # every seed scheme
     assert sum(w.startswith("failure ") for w in warnings) >= 5  # seed failure causes
 
 

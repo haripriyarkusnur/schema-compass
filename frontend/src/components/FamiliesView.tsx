@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api";
 import { readChecked, type Family } from "../families";
 import { reminders, usableDocuments } from "../tracker";
+import { localizeFamily } from "../dataText";
 import { t } from "../i18n";
 import type { Lang, Plan } from "../types";
 import { deadlineText } from "./Deadlines";
@@ -156,7 +157,7 @@ function FamilyCard({
           </h3>
         )}
         {!editing && (
-          <button className="icon-btn" onClick={() => setEditing(true)} aria-label={`${t("rename", lang)}: ${f.label}`} title={t("rename", lang)}>
+          <button className="icon-btn" onClick={() => (setLabel(f.label), setEditing(true))} aria-label={`${t("rename", lang)}: ${f.label}`} title={t("rename", lang)}>
             <IconEdit size={16} />
           </button>
         )}
@@ -275,7 +276,7 @@ export function FamiliesView({
         </button>
       </form>
 
-      <ImpactReport families={families} lang={lang} />
+      <ImpactReport families={families.filter((f) => !f.example)} lang={lang} />
 
       <ul className="family-list">
         {families.map((f) => (
@@ -296,7 +297,7 @@ export function FamiliesView({
       </ul>
       {printing && (
         <PrintPortal key={printing.at} auto onDone={() => setPrinting(null)}>
-          <PrintSheet family={printing.family} lang={lang} />
+          <PrintSheet family={localizeFamily(printing.family, lang)} lang={lang} />
         </PrintPortal>
       )}
     </div>

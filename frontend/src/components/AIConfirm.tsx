@@ -1,11 +1,12 @@
 import { useState } from "react";
+import { trLabel } from "../dataText";
 import { t } from "../i18n";
 import type { Lang, Proposal } from "../types";
 import { IconCheck, IconSparkle } from "./icons";
 
 function shown(value: unknown, lang: Lang) {
   if (typeof value === "boolean") return t(value ? "yes" : "no", lang);
-  return String(value);
+  return trLabel(String(value), lang);
 }
 
 /**

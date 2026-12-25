@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { tr } from "../dataText";
 import { t, type StringKey } from "../i18n";
 import { BLANK, LETTER_KINDS, buildLetter, defaultTo, kindLabel, type LetterInput, type LetterKind } from "../letters";
 import type { BChannel } from "../offline/types";
@@ -63,7 +64,8 @@ export function LetterView({
     }
   }, [senderKey, sender]);
 
-  const input: LetterInput = { ...f, ...sender };
+  const scheme = tr(f.scheme, lang);
+  const input: LetterInput = { ...f, ...sender, scheme };
   const letter = useMemo(() => buildLetter(input, lang), [JSON.stringify(input), lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const where = channels.filter((c) => c.use_for.includes(f.kind));
   const apps = Object.values(applications ?? {});
@@ -152,12 +154,12 @@ export function LetterView({
           )}
 
           <div className="fields">
-            {field("lf_scheme", <input value={f.scheme} onChange={set("scheme")} />)}
+            {field("lf_scheme", <input value={scheme} onChange={set("scheme")} />)}
             {f.kind !== "fraud" && field("lf_reference", <input value={f.reference} onChange={set("reference")} />)}
             {f.kind !== "fraud" && field("lf_appliedOn", <input type="date" value={f.appliedOn} onChange={set("appliedOn")} />)}
             {showAmount && field("lf_amount", <input inputMode="numeric" value={f.amount} onChange={set("amount")} />)}
             {field("lf_details", <textarea rows={3} value={f.details} onChange={set("details")} maxLength={1500} />, true)}
-            {field("lf_to", <input value={f.to} placeholder={defaultTo(f.kind, lang, f.scheme || BLANK)} onChange={set("to")} />, true)}
+            {field("lf_to", <input value={f.to} placeholder={defaultTo(f.kind, lang, scheme || BLANK)} onChange={set("to")} />, true)}
             {field("lf_name", <input value={sender.name} onChange={setS("name")} autoComplete="name" />)}
             {field("lf_phone", <input type="tel" value={sender.phone} onChange={setS("phone")} autoComplete="tel" />)}
             {field("lf_address", <textarea rows={2} value={sender.address} onChange={setS("address")} />, true)}

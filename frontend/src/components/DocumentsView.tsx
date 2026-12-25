@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
+import { errorText, localize, sentence } from "../dataText";
 import { t, type StringKey } from "../i18n";
 import type { HeldDoc } from "../tracker";
 import type { DocumentInfo, Lang, Preflight } from "../types";
@@ -46,11 +47,11 @@ const FIELD_LABEL: Record<(typeof FIELDS)[number], StringKey> = {
   gender: "fieldGender",
   address: "fieldAddress",
 };
-const PLACEHOLDER: Record<(typeof FIELDS)[number], string> = {
-  name: "Ravi Kumar",
-  dob: "14/03/1988",
-  gender: "Male",
-  address: "12 MG Road, Mysuru",
+const PLACEHOLDER: Record<(typeof FIELDS)[number], Record<Lang, string>> = {
+  name: { en: "Ravi Kumar", hi: "रवि कुमार", kn: "ರವಿ ಕುಮಾರ್" },
+  dob: { en: "14/03/1988", hi: "14/03/1988", kn: "14/03/1988" },
+  gender: { en: "Male", hi: "पुरुष", kn: "ಪುರುಷ" },
+  address: { en: "12 MG Road, Mysuru", hi: "12 एमजी रोड, मैसूरु", kn: "12 ಎಂಜಿ ರಸ್ತೆ, ಮೈಸೂರು" },
 };
 
 let nextKey = 1;
@@ -82,9 +83,8 @@ export function PreflightFindings({ preflight, lang }: { preflight: Preflight; l
             <li key={i} className={`finding sev-${f.severity}`}>
               {f.severity === "error" ? <IconX size={18} strokeWidth={3} /> : <IconAlert size={18} />}
               <div>
-                <strong>{f.severity === "error" ? t("error", lang) : t("warning", lang)}</strong>{" "}
-                <code>{f.code}</code>
-                <p>{f.message}</p>
+                <strong>{f.severity === "error" ? t("error", lang) : t("warning", lang)}</strong>
+                <p>{sentence(f.message, lang)}</p>
               </div>
             </li>
           ))}
@@ -107,7 +107,8 @@ export function DocumentsView({
   onWallet?: (next: Record<string, HeldDoc>) => void;
   aiOn?: boolean;
 }) {
-  const [catalog, setCatalog] = useState<DocumentInfo[]>([]);
+  const [rawCatalog, setCatalog] = useState<DocumentInfo[]>([]);
+  const catalog = useMemo(() => localize(rawCatalog, lang), [rawCatalog, lang]);
   const [docs, setDocs] = useState<DocDraft[]>([blank("aadhaar"), blank("bank_passbook")]);
   const [result, setResult] = useState<Preflight | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -230,7 +231,7 @@ export function DocumentsView({
                 {!d.scan && <p className="ai-hint">{t("scanPrivacy", lang)}</p>}
                 {d.scan?.error && (
                   <p className="alert alert-error" role="alert">
-                    <IconAlert size={16} /> {d.scan.error}
+                    <IconAlert size={16} /> {errorText(d.scan.error, lang)}
                   </p>
                 )}
                 {d.scan?.transcript !== undefined && !d.scan.busy && (
@@ -272,7 +273,7 @@ export function DocumentsView({
                   <span>{t(FIELD_LABEL[f], lang)}</span>
                   <input
                     value={d[f]}
-                    placeholder={PLACEHOLDER[f]}
+                    placeholder={PLACEHOLDER[f][lang]}
                     onChange={(e) => update(d.key, { [f]: e.target.value } as Partial<DocDraft>)}
                   />
                 </label>
@@ -298,7 +299,7 @@ export function DocumentsView({
       </div>
       {error && (
         <p className="alert alert-error" role="alert">
-          <IconAlert size={18} /> {error}
+          <IconAlert size={18} /> {errorText(error, lang)}
         </p>
       )}
       {result && <PreflightFindings preflight={result} lang={lang} />}

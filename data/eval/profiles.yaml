@@ -204,3 +204,79 @@ profiles:
     note: farmer, professional status unknown
     profile: {is_indian_citizen: true, owns_cultivable_land: true, is_income_tax_payer: false, is_government_employee: false, holds_constitutional_post: false, monthly_pension: 0}
     expected: {pm_kisan: needs_info, sukanya_samriddhi: needs_info, atal_pension: needs_info}
+
+  # ---- schemes added in the expanded seed set (same caveat: labels follow the seed rules)
+  - id: p40
+    note: unorganised worker, 30, low income, bank account
+    profile: {age: 30, works_unorganised_sector: true, monthly_income: 9000, is_epf_esic_nps_member: false, is_income_tax_payer: false, has_savings_bank_account: true}
+    expected: {pm_sym: eligible, pmjjby: eligible, pmsby: eligible, pmjdy: ineligible, ab_pmjay_senior: ineligible}
+
+  - id: p41
+    note: unorganised worker earning above the PM-SYM limit
+    profile: {age: 30, works_unorganised_sector: true, monthly_income: 15001, is_epf_esic_nps_member: false, is_income_tax_payer: false, has_savings_bank_account: true}
+    expected: {pm_sym: ineligible}
+
+  - id: p42
+    note: exactly 50 (PMJJBY upper boundary) and 51
+    profile: {age: 50, has_savings_bank_account: true}
+    expected: {pmjjby: eligible, pmsby: eligible, pm_sym: ineligible}
+
+  - id: p43
+    note: 51 years, bank account
+    profile: {age: 51, has_savings_bank_account: true}
+    expected: {pmjjby: ineligible, pmsby: eligible}
+
+  - id: p44
+    note: 70 years exactly
+    profile: {age: 70}
+    expected: {ab_pmjay_senior: eligible, pmsby: needs_info, ignoaps: needs_info}
+
+  - id: p45
+    note: 69 years, BPL family
+    profile: {age: 69, is_bpl_household: true}
+    expected: {ab_pmjay_senior: ineligible, ignoaps: eligible}
+
+  - id: p46
+    note: small farmer, 32, 1.5 ha, EPF member (excluded from PM-KMY)
+    profile: {<<: *farmer, age: 32, land_hectares: 1.5, is_epf_esic_nps_member: true, has_savings_bank_account: true}
+    expected: {pm_kmy: ineligible, pm_kisan: eligible}
+
+  - id: p47
+    note: small farmer, 32, exactly 2 ha
+    profile: {<<: *farmer, age: 32, land_hectares: 2, is_epf_esic_nps_member: false, has_savings_bank_account: true}
+    expected: {pm_kmy: eligible}
+
+  - id: p48
+    note: pregnant woman, first child, 24
+    profile: {age: 24, gender: female, is_pregnant_or_lactating: true, is_first_child_or_second_girl: true, is_government_employee: false}
+    expected: {pmmvy: eligible, pm_ujjwala: needs_info}
+
+  - id: p49
+    note: man cannot get PMMVY or Ujjwala
+    profile: {age: 24, gender: male}
+    expected: {pmmvy: ineligible, pm_ujjwala: ineligible, ignoaps: ineligible}
+
+  - id: p50
+    note: BPL woman, no LPG
+    profile: {age: 38, gender: female, is_bpl_household: true, household_has_lpg: false}
+    expected: {pm_ujjwala: eligible}
+
+  - id: p51
+    note: no bank account yet, 16
+    profile: {age: 16, has_savings_bank_account: false}
+    expected: {pmjdy: eligible, pmsby: ineligible, atal_pension: ineligible}
+
+  - id: p52
+    note: street vendor, unknown age
+    profile: {is_street_vendor: true}
+    expected: {pm_svanidhi: needs_info}
+
+  - id: p53
+    note: street vendor, 27
+    profile: {age: 27, is_street_vendor: true}
+    expected: {pm_svanidhi: eligible}
+
+  - id: p54
+    note: not a street vendor
+    profile: {age: 27, is_street_vendor: false}
+    expected: {pm_svanidhi: ineligible}

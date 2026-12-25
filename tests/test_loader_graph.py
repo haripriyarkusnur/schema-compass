@@ -132,7 +132,10 @@ def test_cypher_export_fixture(catalog):
 
 def test_real_data_loads_and_exports_cypher():
     cat = load_catalog(REAL_DATA)
-    assert set(cat.schemes) == {"pm_kisan", "sukanya_samriddhi", "atal_pension"}
+    assert {"pm_kisan", "sukanya_samriddhi", "atal_pension", "pmjjby", "pmsby", "pm_sym"} <= set(
+        cat.schemes
+    )
+    assert len(cat.schemes) == len(list((REAL_DATA / "schemes").glob("[!_]*.yaml")))
     assert "_template" not in cat.schemes and "example_scheme" not in cat.schemes
     stmts = to_cypher(build_graph(cat))
     assert len(stmts) > 20

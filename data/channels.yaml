@@ -17,8 +17,8 @@ channels:
     use_for: [scam, fraud]
     how:
       en: "If money was taken or you shared an OTP/PIN: call 1930 at once, then file a report on cybercrime.gov.in. The sooner you report, the better the chance of stopping the money."
-      hi: "अगर पैसा गया है या OTP/PIN बता दिया है: तुरंत 1930 पर कॉल करें, फिर cybercrime.gov.in पर रिपोर्ट करें। जितनी जल्दी रिपोर्ट, पैसा रुकने की उतनी अधिक संभावना।"
-      kn: "ಹಣ ಹೋಗಿದ್ದರೆ ಅಥವಾ OTP/PIN ಹೇಳಿದ್ದರೆ: ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ, ನಂತರ cybercrime.gov.in ನಲ್ಲಿ ವರದಿ ಮಾಡಿ. ಬೇಗ ವರದಿ ಮಾಡಿದಷ್ಟೂ ಹಣ ತಡೆಯುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು."
+      hi: "अगर पैसा गया है या ओटीपी/पिन बता दिया है: तुरंत 1930 पर कॉल करें, फिर cybercrime.gov.in पर रिपोर्ट करें। जितनी जल्दी रिपोर्ट, पैसा रुकने की उतनी अधिक संभावना।"
+      kn: "ಹಣ ಹೋಗಿದ್ದರೆ ಅಥವಾ ಒಟಿಪಿ/ಪಿನ್ ಹೇಳಿದ್ದರೆ: ತಕ್ಷಣ 1930 ಗೆ ಕರೆ ಮಾಡಿ, ನಂತರ cybercrime.gov.in ನಲ್ಲಿ ವರದಿ ಮಾಡಿ. ಬೇಗ ವರದಿ ಮಾಡಿದಷ್ಟೂ ಹಣ ತಡೆಯುವ ಸಾಧ್ಯತೆ ಹೆಚ್ಚು."
     verified: false
     last_checked: null
 
@@ -31,16 +31,16 @@ channels:
     use_for: [scam]
     how:
       en: "If no money was lost yet, report the call, SMS or WhatsApp message here so the number can be checked and blocked."
-      hi: "अगर अभी पैसा नहीं गया है, तो कॉल, SMS या WhatsApp संदेश की यहाँ रिपोर्ट करें ताकि नंबर की जाँच हो और उसे ब्लॉक किया जा सके।"
-      kn: "ಇನ್ನೂ ಹಣ ಹೋಗದಿದ್ದರೆ, ಕರೆ, SMS ಅಥವಾ WhatsApp ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ವರದಿ ಮಾಡಿ, ಆ ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಿ ಬ್ಲಾಕ್ ಮಾಡಲು."
+      hi: "अगर अभी पैसा नहीं गया है, तो कॉल, एसएमएस या व्हाट्सऐप संदेश की यहाँ रिपोर्ट करें ताकि नंबर की जाँच हो और उसे ब्लॉक किया जा सके।"
+      kn: "ಇನ್ನೂ ಹಣ ಹೋಗದಿದ್ದರೆ, ಕರೆ, ಎಸ್‌ಎಂಎಸ್ ಅಥವಾ ವಾಟ್ಸ್‌ಆ್ಯಪ್ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ವರದಿ ಮಾಡಿ, ಆ ಸಂಖ್ಯೆ ಪರಿಶೀಲಿಸಿ ಬ್ಲಾಕ್ ಮಾಡಲು."
     verified: false
     last_checked: null
 
   - id: cpgrams
     name:
       en: "CPGRAMS - Centralised Public Grievance Redress and Monitoring System"
-      hi: "CPGRAMS - केंद्रीकृत लोक शिकायत निवारण और निगरानी प्रणाली"
-      kn: "CPGRAMS - ಕೇಂದ್ರೀಕೃತ ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ಪರಿಹಾರ ಮತ್ತು ಮೇಲ್ವಿಚಾರಣಾ ವ್ಯವಸ್ಥೆ"
+      hi: "सीपीग्राम्स - केंद्रीकृत लोक शिकायत निवारण और निगरानी प्रणाली"
+      kn: "ಸಿಪಿಗ್ರಾಮ್ಸ್ - ಕೇಂದ್ರೀಕೃತ ಸಾರ್ವಜನಿಕ ಕುಂದುಕೊರತೆ ಪರಿಹಾರ ಮತ್ತು ಮೇಲ್ವಿಚಾರಣಾ ವ್ಯವಸ್ಥೆ"
     url: "https://pgportal.gov.in/"
     use_for: [payment_not_received, application_pending, application_rejected, bribe_demanded]
     how:

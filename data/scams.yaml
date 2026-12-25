@@ -22,12 +22,12 @@ flags:
     severity: high
     title:
       en: "Asks for your OTP, PIN, CVV or password"
-      hi: "आपका OTP, PIN, CVV या पासवर्ड माँगा गया है"
-      kn: "ನಿಮ್ಮ OTP, PIN, CVV ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲಾಗಿದೆ"
+      hi: "आपका ओटीपी, पिन, सीवीवी या पासवर्ड माँगा गया है"
+      kn: "ನಿಮ್ಮ ಒಟಿಪಿ, ಪಿನ್, ಸಿವಿವಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಕೇಳಲಾಗಿದೆ"
     why:
       en: "No government office or bank ever asks for these. Anyone with your OTP or PIN can take money from your account."
-      hi: "कोई सरकारी कार्यालय या बैंक यह कभी नहीं माँगता। आपका OTP या PIN जानने वाला आपके खाते से पैसा निकाल सकता है।"
-      kn: "ಯಾವುದೇ ಸರ್ಕಾರಿ ಕಚೇರಿ ಅಥವಾ ಬ್ಯಾಂಕ್ ಇವನ್ನು ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ನಿಮ್ಮ OTP ಅಥವಾ PIN ತಿಳಿದವರು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ತೆಗೆಯಬಹುದು."
+      hi: "कोई सरकारी कार्यालय या बैंक यह कभी नहीं माँगता। आपका ओटीपी या पिन जानने वाला आपके खाते से पैसा निकाल सकता है।"
+      kn: "ಯಾವುದೇ ಸರ್ಕಾರಿ ಕಚೇರಿ ಅಥವಾ ಬ್ಯಾಂಕ್ ಇವನ್ನು ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ. ನಿಮ್ಮ ಒಟಿಪಿ ಅಥವಾ ಪಿನ್ ತಿಳಿದವರು ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹಣ ತೆಗೆಯಬಹುದು."
     phrases:
       en: ["share otp", "send otp", "tell otp", "give otp", "forward otp", "otp received", "read the otp", "share the code", "tell me the code", "upi pin", "atm pin", "mpin", "cvv", "net banking password", "share your pin", "enter your pin"]
       hi: ["otp batao", "otp bata", "otp bhejo", "otp share", "otp de", "ओटीपी बताएं", "ओटीपी बताओ", "ओटीपी भेजें", "ओटीपी शेयर", "पिन बताएं", "otp बताएं", "otp बताओ", "otp भेजें", "otp शेयर"]
@@ -42,8 +42,8 @@ flags:
       kn: "ಯೋಜನೆ ಅಥವಾ ನಿಮ್ಮ ಹಣ ಪಡೆಯಲು ಶುಲ್ಕ ಕೇಳಲಾಗಿದೆ"
     why:
       en: "Applying for these schemes is free, and nobody needs a fee to 'release' a benefit. Savings like APY or SSY go only into your own bank or post office account."
-      hi: "इन योजनाओं में आवेदन मुफ़्त है, और लाभ 'जारी' करने के लिए किसी शुल्क की ज़रूरत नहीं। APY या SSY की बचत केवल आपके अपने बैंक या डाकघर खाते में जाती है।"
-      kn: "ಈ ಯೋಜನೆಗಳಿಗೆ ಅರ್ಜಿ ಉಚಿತ, ಸೌಲಭ್ಯ 'ಬಿಡುಗಡೆ'ಗೆ ಯಾವುದೇ ಶುಲ್ಕ ಬೇಕಿಲ್ಲ. APY ಅಥವಾ SSY ಉಳಿತಾಯ ನಿಮ್ಮದೇ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಖಾತೆಗೆ ಮಾತ್ರ ಹೋಗುತ್ತದೆ."
+      hi: "इन योजनाओं में आवेदन मुफ़्त है, और लाभ 'जारी' करने के लिए किसी शुल्क की ज़रूरत नहीं। एपीवाई या एसएसवाई की बचत केवल आपके अपने बैंक या डाकघर खाते में जाती है।"
+      kn: "ಈ ಯೋಜನೆಗಳಿಗೆ ಅರ್ಜಿ ಉಚಿತ, ಸೌಲಭ್ಯ 'ಬಿಡುಗಡೆ'ಗೆ ಯಾವುದೇ ಶುಲ್ಕ ಬೇಕಿಲ್ಲ. ಎಪಿವೈ ಅಥವಾ ಎಸ್‌ಎಸ್‌ವೈ ಉಳಿತಾಯ ನಿಮ್ಮದೇ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಖಾತೆಗೆ ಮಾತ್ರ ಹೋಗುತ್ತದೆ."
     phrases:
       en: ["processing fee", "registration fee", "registration charge", "pay fee", "pay fees", "pay charges", "pay rs", "send rs", "transfer rs", "pay to get", "pay to receive", "pay to release", "release fee", "advance fee", "pay small amount"]
       hi: ["fees bharo", "fees jama", "fees bharni", "shulk jama", "शुल्क जमा", "फीस जमा", "फीस भरें", "रजिस्ट्रेशन शुल्क", "पंजीकरण शुल्क"]
@@ -58,8 +58,8 @@ flags:
       kn: "ಆ್ಯಪ್ ಹಾಕಲು ಅಥವಾ ಸ್ಕ್ರೀನ್ ಹಂಚಲು ಹೇಳಲಾಗಿದೆ"
     why:
       en: "Screen-sharing apps (AnyDesk, TeamViewer) and APK files let a stranger see and control your phone, including your bank app."
-      hi: "स्क्रीन-शेयरिंग ऐप (AnyDesk, TeamViewer) और APK फ़ाइलें किसी अजनबी को आपके फ़ोन और बैंक ऐप पर नियंत्रण दे देती हैं।"
-      kn: "ಸ್ಕ್ರೀನ್ ಹಂಚುವ ಆ್ಯಪ್‌ಗಳು (AnyDesk, TeamViewer) ಮತ್ತು APK ಫೈಲ್‌ಗಳು ಅಪರಿಚಿತರಿಗೆ ನಿಮ್ಮ ಫೋನ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಆ್ಯಪ್ ನಿಯಂತ್ರಣ ನೀಡುತ್ತವೆ."
+      hi: "स्क्रीन-शेयरिंग ऐप (एनीडेस्क, टीमव्यूअर) और एपीके फ़ाइलें किसी अजनबी को आपके फ़ोन और बैंक ऐप पर नियंत्रण दे देती हैं।"
+      kn: "ಸ್ಕ್ರೀನ್ ಹಂಚುವ ಆ್ಯಪ್‌ಗಳು (ಎನಿಡೆಸ್ಕ್, ಟೀಮ್‌ವ್ಯೂವರ್) ಮತ್ತು ಎಪಿಕೆ ಫೈಲ್‌ಗಳು ಅಪರಿಚಿತರಿಗೆ ನಿಮ್ಮ ಫೋನ್ ಮತ್ತು ಬ್ಯಾಂಕ್ ಆ್ಯಪ್ ನಿಯಂತ್ರಣ ನೀಡುತ್ತವೆ."
     phrases:
       en: ["anydesk", "any desk", "teamviewer", "team viewer", "quicksupport", "quick support", "rustdesk", "screen share", "share screen", "share your screen", "screen sharing", "apk", "download this app", "install this app"]
     verified: false
@@ -68,12 +68,12 @@ flags:
     severity: high
     title:
       en: "Says you must scan a code or enter a PIN to receive money"
-      hi: "पैसा पाने के लिए QR स्कैन या PIN डालने को कहा गया है"
-      kn: "ಹಣ ಪಡೆಯಲು QR ಸ್ಕ್ಯಾನ್ ಅಥವಾ PIN ಹಾಕಲು ಹೇಳಲಾಗಿದೆ"
+      hi: "पैसा पाने के लिए क्यूआर स्कैन या पिन डालने को कहा गया है"
+      kn: "ಹಣ ಪಡೆಯಲು ಕ್ಯೂಆರ್ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಪಿನ್ ಹಾಕಲು ಹೇಳಲಾಗಿದೆ"
     why:
       en: "You never need to scan a QR code or enter your UPI PIN to receive money. Doing so sends money out of your account."
-      hi: "पैसा पाने के लिए कभी QR स्कैन या UPI PIN डालने की ज़रूरत नहीं होती। ऐसा करने से पैसा आपके खाते से चला जाता है।"
-      kn: "ಹಣ ಪಡೆಯಲು QR ಸ್ಕ್ಯಾನ್ ಅಥವಾ UPI PIN ಹಾಕುವ ಅಗತ್ಯ ಎಂದಿಗೂ ಇಲ್ಲ. ಹಾಗೆ ಮಾಡಿದರೆ ಹಣ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹೋಗುತ್ತದೆ."
+      hi: "पैसा पाने के लिए कभी क्यूआर स्कैन या यूपीआई पिन डालने की ज़रूरत नहीं होती। ऐसा करने से पैसा आपके खाते से चला जाता है।"
+      kn: "ಹಣ ಪಡೆಯಲು ಕ್ಯೂಆರ್ ಸ್ಕ್ಯಾನ್ ಅಥವಾ ಯುಪಿಐ ಪಿನ್ ಹಾಕುವ ಅಗತ್ಯ ಎಂದಿಗೂ ಇಲ್ಲ. ಹಾಗೆ ಮಾಡಿದರೆ ಹಣ ನಿಮ್ಮ ಖಾತೆಯಿಂದ ಹೋಗುತ್ತದೆ."
     phrases:
       en: ["pin to receive", "scan to receive", "scan qr to receive", "scan the qr code to get", "scan qr code to get", "approve the request to receive", "accept the collect request"]
       hi: ["paisa pane ke liye scan", "qr scan karke paisa"]
@@ -115,12 +115,12 @@ flags:
     severity: medium
     title:
       en: "Says your KYC has expired and asks you to update it through a link or call"
-      hi: "KYC खत्म होने की बात कहकर लिंक या कॉल से अपडेट करने को कहा गया है"
-      kn: "KYC ಮುಗಿದಿದೆ ಎಂದು ಹೇಳಿ ಲಿಂಕ್ ಅಥವಾ ಕರೆಯ ಮೂಲಕ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಲಾಗಿದೆ"
+      hi: "केवाईसी खत्म होने की बात कहकर लिंक या कॉल से अपडेट करने को कहा गया है"
+      kn: "ಕೆವೈಸಿ ಮುಗಿದಿದೆ ಎಂದು ಹೇಳಿ ಲಿಂಕ್ ಅಥವಾ ಕರೆಯ ಮೂಲಕ ಅಪ್‌ಡೇಟ್ ಮಾಡಲು ಹೇಳಲಾಗಿದೆ"
     why:
       en: "Real e-KYC is done on the official portal, at a CSC or at your bank, never through a link sent to you or over the phone."
-      hi: "असली e-KYC आधिकारिक पोर्टल, CSC या आपके बैंक में होता है, भेजे गए लिंक या फ़ोन से कभी नहीं।"
-      kn: "ನಿಜವಾದ e-KYC ಅಧಿಕೃತ ಪೋರ್ಟಲ್, CSC ಅಥವಾ ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ, ಕಳುಹಿಸಿದ ಲಿಂಕ್ ಅಥವಾ ಫೋನ್ ಮೂಲಕ ಎಂದಿಗೂ ಅಲ್ಲ."
+      hi: "असली ई-केवाईसी आधिकारिक पोर्टल, सीएससी या आपके बैंक में होता है, भेजे गए लिंक या फ़ोन से कभी नहीं।"
+      kn: "ನಿಜವಾದ ಇ-ಕೆವೈಸಿ ಅಧಿಕೃತ ಪೋರ್ಟಲ್, ಸಿಎಸ್‌ಸಿ ಅಥವಾ ನಿಮ್ಮ ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ನಡೆಯುತ್ತದೆ, ಕಳುಹಿಸಿದ ಲಿಂಕ್ ಅಥವಾ ಫೋನ್ ಮೂಲಕ ಎಂದಿಗೂ ಅಲ್ಲ."
     phrases:
       en: ["kyc expired", "kyc has expired", "kyc blocked", "kyc suspended", "click to update kyc", "update kyc click", "kyc update link", "update your kyc by clicking"]
       hi: ["kyc khatam", "केवाईसी खत्म", "केवाईसी समाप्त"]
@@ -144,11 +144,11 @@ flags:
 
 advice:
   - en: "Government schemes and banks never ask for your OTP, PIN, CVV or password."
-    hi: "सरकारी योजनाएँ और बैंक कभी आपका OTP, PIN, CVV या पासवर्ड नहीं माँगते।"
-    kn: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಬ್ಯಾಂಕ್‌ಗಳು ನಿಮ್ಮ OTP, PIN, CVV ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ."
+    hi: "सरकारी योजनाएँ और बैंक कभी आपका ओटीपी, पिन, सीवीवी या पासवर्ड नहीं माँगते।"
+    kn: "ಸರ್ಕಾರಿ ಯೋಜನೆಗಳು ಮತ್ತು ಬ್ಯಾಂಕ್‌ಗಳು ನಿಮ್ಮ ಒಟಿಪಿ, ಪಿನ್, ಸಿವಿವಿ ಅಥವಾ ಪಾಸ್‌ವರ್ಡ್ ಎಂದಿಗೂ ಕೇಳುವುದಿಲ್ಲ."
   - en: "Do not pay anyone to get a scheme. Apply free on the official website, at a CSC or at the office."
-    hi: "योजना पाने के लिए किसी को पैसे न दें। आधिकारिक वेबसाइट, CSC या कार्यालय में मुफ़्त आवेदन करें।"
-    kn: "ಯೋಜನೆ ಪಡೆಯಲು ಯಾರಿಗೂ ಹಣ ಕೊಡಬೇಡಿ. ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್, CSC ಅಥವಾ ಕಚೇರಿಯಲ್ಲಿ ಉಚಿತವಾಗಿ ಅರ್ಜಿ ಹಾಕಿ."
+    hi: "योजना पाने के लिए किसी को पैसे न दें। आधिकारिक वेबसाइट, सीएससी या कार्यालय में मुफ़्त आवेदन करें।"
+    kn: "ಯೋಜನೆ ಪಡೆಯಲು ಯಾರಿಗೂ ಹಣ ಕೊಡಬೇಡಿ. ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್, ಸಿಎಸ್‌ಸಿ ಅಥವಾ ಕಚೇರಿಯಲ್ಲಿ ಉಚಿತವಾಗಿ ಅರ್ಜಿ ಹಾಕಿ."
   - en: "Do not tap links in messages. Official websites end in .gov.in or .nic.in; type the address yourself."
     hi: "संदेशों के लिंक न खोलें। आधिकारिक वेबसाइटें .gov.in या .nic.in पर खत्म होती हैं; पता ख़ुद टाइप करें।"
     kn: "ಸಂದೇಶಗಳಲ್ಲಿನ ಲಿಂಕ್ ಒತ್ತಬೇಡಿ. ಅಧಿಕೃತ ವೆಬ್‌ಸೈಟ್‌ಗಳು .gov.in ಅಥವಾ .nic.in ನಲ್ಲಿ ಕೊನೆಗೊಳ್ಳುತ್ತವೆ; ವಿಳಾಸವನ್ನು ನೀವೇ ಟೈಪ್ ಮಾಡಿ."

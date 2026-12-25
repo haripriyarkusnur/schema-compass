@@ -7,5 +7,7 @@
 .git
 frontend/node_modules
 frontend/dist
+_unused
+**/*.tsbuildinfo
 *.sqlite
 .env

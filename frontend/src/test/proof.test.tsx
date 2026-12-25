@@ -35,7 +35,7 @@ describe("ProofCard", () => {
     expect(within(card).getByText("Applicant is at least 18 years old (your age: 30).")).toBeInTheDocument();
     expect(within(card).getByText(/Sec 3\(a\)/)).toBeInTheDocument();
     expect(within(card).getAllByText(/clause not yet verified/)).toHaveLength(1);
-    expect(within(card).getByText("bank passbook")).toBeInTheDocument();
+    expect(within(card).getByText("Bank account passbook (savings account)")).toBeInTheDocument();
     expect(within(card).getByText(/not an official decision/)).toBeInTheDocument();
     expect(document.body).toHaveClass("has-print-root");
   });

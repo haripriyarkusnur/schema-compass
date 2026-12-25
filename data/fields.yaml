@@ -124,3 +124,78 @@ fields:
       en: "How many Sukanya Samriddhi accounts has your family already opened? (Say 0 if none.)"
       hi: "आपके परिवार में पहले से कितने सुकन्या समृद्धि खाते खुले हैं? (न हो तो 0 बताएं।)"
       kn: "ನಿಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಈಗಾಗಲೇ ಎಷ್ಟು ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಖಾತೆಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ? (ಇಲ್ಲದಿದ್ದರೆ 0 ಹೇಳಿ.)"
+
+  - id: works_unorganised_sector
+    type: bool
+    description: "Applicant works in the unorganised sector (home-based worker, street vendor, labourer, domestic worker, rickshaw puller, etc.)"
+    question:
+      en: "Do you work without a regular salaried job (for example daily wages, home-based work, domestic work, vending or labour)?"
+      hi: "क्या आप बिना नियमित वेतन वाली नौकरी के काम करते हैं (जैसे दिहाड़ी, घर से काम, घरेलू काम, फेरी या मज़दूरी)?"
+      kn: "ನೀವು ನಿಯಮಿತ ಸಂಬಳದ ಕೆಲಸವಿಲ್ಲದೆ ದುಡಿಯುತ್ತೀರಾ (ಉದಾ: ದಿನಗೂಲಿ, ಮನೆಯಿಂದ ಕೆಲಸ, ಮನೆಗೆಲಸ, ಬೀದಿ ವ್ಯಾಪಾರ ಅಥವಾ ಕೂಲಿ)?"
+
+  - id: monthly_income
+    type: float
+    description: "Applicant's own monthly income, in rupees"
+    question:
+      en: "About how much do you earn in a month, in rupees?"
+      hi: "आप महीने में लगभग कितना कमाते हैं, रुपये में?"
+      kn: "ನೀವು ತಿಂಗಳಿಗೆ ಸುಮಾರು ಎಷ್ಟು ಸಂಪಾದಿಸುತ್ತೀರಿ, ರೂಪಾಯಿಗಳಲ್ಲಿ?"
+
+  - id: is_epf_esic_nps_member
+    type: bool
+    description: "Applicant is a member of EPF (provident fund), ESIC or NPS"
+    question:
+      en: "Are you a member of EPF (provident fund), ESIC or NPS?"
+      hi: "क्या आप ईपीएफ (भविष्य निधि), ईएसआईसी या एनपीएस के सदस्य हैं?"
+      kn: "ನೀವು ಇಪಿಎಫ್ (ಭವಿಷ್ಯ ನಿಧಿ), ಇಎಸ್‌ಐಸಿ ಅಥವಾ ಎನ್‌ಪಿಎಸ್ ಸದಸ್ಯರೇ?"
+
+  - id: land_hectares
+    type: float
+    scope: household
+    description: "Cultivable land the family owns, in hectares (1 hectare = about 2.47 acres)"
+    question:
+      en: "How much farm land does your family own, in hectares? (1 hectare is about 2.5 acres.)"
+      hi: "आपके परिवार के पास कितनी खेती की ज़मीन है, हेक्टेयर में? (1 हेक्टेयर लगभग 2.5 एकड़।)"
+      kn: "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಳಿ ಎಷ್ಟು ಕೃಷಿ ಭೂಮಿ ಇದೆ, ಹೆಕ್ಟೇರ್‌ಗಳಲ್ಲಿ? (1 ಹೆಕ್ಟೇರ್ ಸುಮಾರು 2.5 ಎಕರೆ.)"
+
+  - id: is_bpl_household
+    type: bool
+    scope: household
+    description: "Family is below the poverty line (has a BPL / Antyodaya / priority-household ration card)"
+    question:
+      en: "Does your family have a BPL, Antyodaya or priority-household ration card?"
+      hi: "क्या आपके परिवार के पास बीपीएल, अंत्योदय या प्राथमिकता वाला राशन कार्ड है?"
+      kn: "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಳಿ ಬಿಪಿಎಲ್, ಅಂತ್ಯೋದಯ ಅಥವಾ ಆದ್ಯತಾ ಪಡಿತರ ಚೀಟಿ ಇದೆಯೇ?"
+
+  - id: household_has_lpg
+    type: bool
+    scope: household
+    description: "The household already has an LPG (cooking gas) connection"
+    question:
+      en: "Does your household already have an LPG cooking-gas connection?"
+      hi: "क्या आपके घर में पहले से एलपीजी गैस कनेक्शन है?"
+      kn: "ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಈಗಾಗಲೇ ಎಲ್‌ಪಿಜಿ ಅಡುಗೆ ಅನಿಲ ಸಂಪರ್ಕ ಇದೆಯೇ?"
+
+  - id: is_pregnant_or_lactating
+    type: bool
+    description: "Applicant is pregnant or a breastfeeding mother"
+    question:
+      en: "Are you pregnant, or breastfeeding a baby?"
+      hi: "क्या आप गर्भवती हैं या शिशु को स्तनपान करा रही हैं?"
+      kn: "ನೀವು ಗರ್ಭಿಣಿಯೇ ಅಥವಾ ಮಗುವಿಗೆ ಹಾಲುಣಿಸುತ್ತಿದ್ದೀರಾ?"
+
+  - id: is_first_child_or_second_girl
+    type: bool
+    description: "The pregnancy or baby is the first child, or the second child and a girl"
+    question:
+      en: "Is this your first child, or your second child and a girl?"
+      hi: "क्या यह आपका पहला बच्चा है, या दूसरा बच्चा और लड़की है?"
+      kn: "ಇದು ನಿಮ್ಮ ಮೊದಲ ಮಗುವೇ, ಅಥವಾ ಎರಡನೇ ಮಗು ಮತ್ತು ಹೆಣ್ಣು ಮಗುವೇ?"
+
+  - id: is_street_vendor
+    type: bool
+    description: "Applicant sells goods or services on the street in a town or city"
+    question:
+      en: "Do you sell things on the street or from a cart in a town or city?"
+      hi: "क्या आप शहर या कस्बे में सड़क पर या ठेले से सामान बेचते हैं?"
+      kn: "ನೀವು ಪಟ್ಟಣ ಅಥವಾ ನಗರದಲ್ಲಿ ಬೀದಿಯಲ್ಲಿ ಅಥವಾ ತಳ್ಳುಗಾಡಿಯಲ್ಲಿ ಮಾರಾಟ ಮಾಡುತ್ತೀರಾ?"

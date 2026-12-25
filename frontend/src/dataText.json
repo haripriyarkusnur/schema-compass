@@ -1,0 +1,677 @@
+{
+ "texts": [
+  {
+   "en": "Ayushman Bharat PM-JAY for people aged 70+ (Ayushman Vay Vandana card)",
+   "hi": "70 साल से ऊपर के लोगों के लिए आयुष्मान भारत पीएम-जय (आयुष्मान वय वंदना कार्ड)",
+   "kn": "70 ವರ್ಷ ಮೇಲ್ಪಟ್ಟವರಿಗೆ ಆಯುಷ್ಮಾನ್ ಭಾರತ್ ಪಿಎಂ-ಜಯ್ (ಆಯುಷ್ಮಾನ್ ವಯ ವಂದನಾ ಕಾರ್ಡ್)"
+  },
+  {
+   "en": "Atal Pension Yojana (APY)",
+   "hi": "अटल पेंशन योजना (एपीवाई)",
+   "kn": "ಅಟಲ್ ಪಿಂಚಣಿ ಯೋಜನೆ (ಎಪಿವೈ)"
+  },
+  {
+   "en": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+   "hi": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना (आईजीएनओएपीएस)",
+   "kn": "ಇಂದಿರಾ ಗಾಂಧಿ ರಾಷ್ಟ್ರೀಯ ವೃದ್ಧಾಪ್ಯ ಪಿಂಚಣಿ ಯೋಜನೆ (ಐಜಿಎನ್‌ಒಎಪಿಎಸ್)"
+  },
+  {
+   "en": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+   "hi": "प्रधानमंत्री किसान सम्मान निधि (पीएम-किसान)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ (ಪಿಎಂ-ಕಿಸಾನ್)"
+  },
+  {
+   "en": "Pradhan Mantri Kisan Maan-dhan Yojana (PM-KMY)",
+   "hi": "प्रधानमंत्री किसान मानधन योजना (पीएम-केएमवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಮಾನ್‌ಧನ್ ಯೋಜನೆ (ಪಿಎಂ-ಕೆಎಂವೈ)"
+  },
+  {
+   "en": "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)",
+   "hi": "पीएम स्ट्रीट वेंडर्स आत्मनिर्भर निधि (पीएम स्वनिधि)",
+   "kn": "ಪಿಎಂ ಬೀದಿ ವ್ಯಾಪಾರಿಗಳ ಆತ್ಮನಿರ್ಭರ ನಿಧಿ (ಪಿಎಂ ಸ್ವನಿಧಿ)"
+  },
+  {
+   "en": "Pradhan Mantri Shram Yogi Maan-dhan (PM-SYM)",
+   "hi": "प्रधानमंत्री श्रम योगी मानधन (पीएम-एसवाईएम)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಶ್ರಮ ಯೋಗಿ ಮಾನ್‌ಧನ್ (ಪಿಎಂ-ಎಸ್‌ವೈಎಂ)"
+  },
+  {
+   "en": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+   "hi": "प्रधानमंत्री उज्ज्वला योजना (पीएमयूवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಉಜ್ವಲ ಯೋಜನೆ (ಪಿಎಂಯುವೈ)"
+  },
+  {
+   "en": "Pradhan Mantri Jan Dhan Yojana (PMJDY)",
+   "hi": "प्रधानमंत्री जन धन योजना (पीएमजेडीवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಜನ್ ಧನ್ ಯೋಜನೆ (ಪಿಎಂಜೆಡಿವೈ)"
+  },
+  {
+   "en": "Pradhan Mantri Jeevan Jyoti Bima Yojana (PMJJBY)",
+   "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना (पीएमजेजेबीवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಜೀವನ್ ಜ್ಯೋತಿ ಬಿಮಾ ಯೋಜನೆ (ಪಿಎಂಜೆಜೆಬಿವೈ)"
+  },
+  {
+   "en": "Pradhan Mantri Matru Vandana Yojana (PMMVY)",
+   "hi": "प्रधानमंत्री मातृ वंदना योजना (पीएमएमवीवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಮಾತೃ ವಂದನಾ ಯೋಜನೆ (ಪಿಎಂಎಂವಿವೈ)"
+  },
+  {
+   "en": "Pradhan Mantri Suraksha Bima Yojana (PMSBY)",
+   "hi": "प्रधानमंत्री सुरक्षा बीमा योजना (पीएमएसबीवाई)",
+   "kn": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಸುರಕ್ಷಾ ಬಿಮಾ ಯೋಜನೆ (ಪಿಎಂಎಸ್‌ಬಿವೈ)"
+  },
+  {
+   "en": "Sukanya Samriddhi Yojana (SSY)",
+   "hi": "सुकन्या समृद्धि योजना (एसएसवाई)",
+   "kn": "ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಯೋಜನೆ (ಎಸ್‌ಎಸ್‌ವೈ)"
+  },
+  {
+   "en": "Free hospital treatment of up to Rs 5 lakh a year at empanelled hospitals, for everyone aged 70 or above whatever their income (verify on official site).",
+   "hi": "सूचीबद्ध अस्पतालों में साल में ₹5 लाख तक का मुफ़्त इलाज, 70 साल या उससे ऊपर के सभी लोगों के लिए, आय चाहे जो हो (आधिकारिक साइट पर जाँचें)।",
+   "kn": "ನೋಂದಾಯಿತ ಆಸ್ಪತ್ರೆಗಳಲ್ಲಿ ವರ್ಷಕ್ಕೆ ₹5 ಲಕ್ಷದವರೆಗೆ ಉಚಿತ ಚಿಕಿತ್ಸೆ, ಆದಾಯ ಎಷ್ಟೇ ಇದ್ದರೂ 70 ವರ್ಷ ಮತ್ತು ಮೇಲ್ಪಟ್ಟ ಎಲ್ಲರಿಗೂ (ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Guaranteed minimum monthly pension after age 60 in exchange for regular contributions (verify slabs on official site).",
+   "hi": "नियमित योगदान के बदले 60 साल की उम्र के बाद हर महीने न्यूनतम पेंशन की गारंटी (राशि आधिकारिक साइट पर जाँचें)।",
+   "kn": "ನಿಯಮಿತ ಕೊಡುಗೆಗೆ ಪ್ರತಿಯಾಗಿ 60 ವರ್ಷದ ನಂತರ ಪ್ರತಿ ತಿಂಗಳು ಖಾತರಿ ಕನಿಷ್ಠ ಪಿಂಚಣಿ (ಮೊತ್ತವನ್ನು ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Monthly old-age pension for people from below-poverty-line families; the state usually adds its own share (verify amount in your state).",
+   "hi": "ग़रीबी रेखा से नीचे के परिवारों के बुज़ुर्गों के लिए मासिक पेंशन; राज्य आमतौर पर अपना हिस्सा भी जोड़ता है (अपने राज्य की राशि जाँचें)।",
+   "kn": "ಬಡತನ ರೇಖೆಗಿಂತ ಕೆಳಗಿನ ಕುಟುಂಬಗಳ ವೃದ್ಧರಿಗೆ ಮಾಸಿಕ ಪಿಂಚಣಿ; ರಾಜ್ಯವು ಸಾಮಾನ್ಯವಾಗಿ ತನ್ನ ಪಾಲನ್ನೂ ಸೇರಿಸುತ್ತದೆ (ನಿಮ್ಮ ರಾಜ್ಯದ ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Income support paid to eligible farmer families in instalments via DBT (amount: verify on official site).",
+   "hi": "पात्र किसान परिवारों को किस्तों में सीधे बैंक खाते में आर्थिक सहायता (राशि आधिकारिक साइट पर जाँचें)।",
+   "kn": "ಅರ್ಹ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ಕಂತುಗಳಲ್ಲಿ ನೇರವಾಗಿ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಆರ್ಥಿಕ ನೆರವು (ಮೊತ್ತವನ್ನು ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Pension of Rs 3,000 a month after age 60 for small and marginal farmers; the government matches your monthly contribution (verify amounts).",
+   "hi": "छोटे और सीमांत किसानों को 60 साल के बाद ₹3,000 मासिक पेंशन; सरकार आपके मासिक योगदान के बराबर राशि जोड़ती है (राशि जाँचें)।",
+   "kn": "ಸಣ್ಣ ಮತ್ತು ಅತಿ ಸಣ್ಣ ರೈತರಿಗೆ 60 ವರ್ಷದ ನಂತರ ತಿಂಗಳಿಗೆ ₹3,000 ಪಿಂಚಣಿ; ಸರ್ಕಾರ ನಿಮ್ಮ ಮಾಸಿಕ ಕೊಡುಗೆಯಷ್ಟೇ ಮೊತ್ತ ಸೇರಿಸುತ್ತದೆ (ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Working-capital loan without collateral for street vendors, in growing instalments when repaid, with an interest subsidy and digital cashback (verify amounts).",
+   "hi": "रेहड़ी-पटरी वालों के लिए बिना गारंटी का कारोबार ऋण, चुकाने पर अगली बार बड़ी राशि, ब्याज में छूट और डिजिटल कैशबैक के साथ (राशि जाँचें)।",
+   "kn": "ಬೀದಿ ವ್ಯಾಪಾರಿಗಳಿಗೆ ಅಡಮಾನವಿಲ್ಲದ ವ್ಯಾಪಾರ ಸಾಲ, ಮರುಪಾವತಿಸಿದಂತೆ ಹೆಚ್ಚಿನ ಮೊತ್ತ, ಬಡ್ಡಿ ಸಹಾಯಧನ ಮತ್ತು ಡಿಜಿಟಲ್ ಕ್ಯಾಶ್‌ಬ್ಯಾಕ್‌ನೊಂದಿಗೆ (ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Pension of Rs 3,000 a month after age 60 for unorganised workers; the government matches your monthly contribution (verify amounts).",
+   "hi": "असंगठित कामगारों को 60 साल के बाद ₹3,000 मासिक पेंशन; सरकार आपके मासिक योगदान के बराबर राशि जोड़ती है (राशि जाँचें)।",
+   "kn": "ಅಸಂಘಟಿತ ಕಾರ್ಮಿಕರಿಗೆ 60 ವರ್ಷದ ನಂತರ ತಿಂಗಳಿಗೆ ₹3,000 ಪಿಂಚಣಿ; ಸರ್ಕಾರ ನಿಮ್ಮ ಮಾಸಿಕ ಕೊಡುಗೆಯಷ್ಟೇ ಮೊತ್ತ ಸೇರಿಸುತ್ತದೆ (ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "A free LPG cooking-gas connection in a woman's name for a poor household (verify what is included).",
+   "hi": "ग़रीब परिवार की महिला के नाम पर मुफ़्त रसोई गैस कनेक्शन (इसमें क्या शामिल है, जाँचें)।",
+   "kn": "ಬಡ ಕುಟುಂಬದ ಮಹಿಳೆಯ ಹೆಸರಿನಲ್ಲಿ ಉಚಿತ ಅಡುಗೆ ಅನಿಲ ಸಂಪರ್ಕ (ಏನು ಒಳಗೊಂಡಿದೆ ಎಂದು ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "A zero-balance bank account with a RuPay debit card and built-in accident cover. Many other schemes pay into this account (verify features).",
+   "hi": "शून्य बैलेंस वाला बैंक खाता, रुपे डेबिट कार्ड और दुर्घटना बीमा के साथ। कई दूसरी योजनाओं का पैसा इसी खाते में आता है (सुविधाएँ जाँचें)।",
+   "kn": "ಶೂನ್ಯ ಬ್ಯಾಲೆನ್ಸ್ ಬ್ಯಾಂಕ್ ಖಾತೆ, ರುಪೇ ಡೆಬಿಟ್ ಕಾರ್ಡ್ ಮತ್ತು ಅಪಘಾತ ವಿಮೆಯೊಂದಿಗೆ. ಇತರ ಹಲವು ಯೋಜನೆಗಳ ಹಣ ಈ ಖಾತೆಗೇ ಬರುತ್ತದೆ (ಸೌಲಭ್ಯಗಳನ್ನು ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Life cover of Rs 2 lakh for a small yearly premium auto-debited from your bank account (premium: verify on official site).",
+   "hi": "छोटे सालाना प्रीमियम पर ₹2 लाख का जीवन बीमा, प्रीमियम बैंक खाते से अपने आप कटता है (प्रीमियम आधिकारिक साइट पर जाँचें)।",
+   "kn": "ಸಣ್ಣ ವಾರ್ಷಿಕ ಪ್ರೀಮಿಯಂಗೆ ₹2 ಲಕ್ಷ ಜೀವ ವಿಮೆ, ಪ್ರೀಮಿಯಂ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ತಾನಾಗಿಯೇ ಕಡಿತವಾಗುತ್ತದೆ (ಪ್ರೀಮಿಯಂ ಅಧಿಕೃತ ಸೈಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Cash support paid to the mother's bank account for the first child, and for a second child if it is a girl (verify amounts and instalments).",
+   "hi": "पहले बच्चे के लिए, और दूसरी संतान बेटी होने पर भी, माँ के बैंक खाते में आर्थिक सहायता (राशि और किस्तें जाँचें)।",
+   "kn": "ಮೊದಲ ಮಗುವಿಗೆ, ಮತ್ತು ಎರಡನೇ ಮಗು ಹೆಣ್ಣಾಗಿದ್ದರೆ ಅದಕ್ಕೂ, ತಾಯಿಯ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ನಗದು ನೆರವು (ಮೊತ್ತ ಮತ್ತು ಕಂತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Accident cover of up to Rs 2 lakh for death or disability, for a very small yearly premium auto-debited from your bank account (verify amounts).",
+   "hi": "बहुत छोटे सालाना प्रीमियम पर मृत्यु या विकलांगता के लिए ₹2 लाख तक का दुर्घटना बीमा, प्रीमियम बैंक खाते से अपने आप कटता है (राशि जाँचें)।",
+   "kn": "ಅತಿ ಸಣ್ಣ ವಾರ್ಷಿಕ ಪ್ರೀಮಿಯಂಗೆ ಸಾವು ಅಥವಾ ಅಂಗವಿಕಲತೆಗೆ ₹2 ಲಕ್ಷದವರೆಗೆ ಅಪಘಾತ ವಿಮೆ, ಪ್ರೀಮಿಯಂ ಬ್ಯಾಂಕ್ ಖಾತೆಯಿಂದ ತಾನಾಗಿಯೇ ಕಡಿತವಾಗುತ್ತದೆ (ಮೊತ್ತ ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Small-savings account for a girl child with a government-notified interest rate and tax benefits (verify current terms).",
+   "hi": "बेटी के लिए छोटी बचत का खाता, सरकार द्वारा तय ब्याज दर और कर लाभ के साथ (मौजूदा शर्तें जाँचें)।",
+   "kn": "ಹೆಣ್ಣು ಮಗುವಿಗಾಗಿ ಸಣ್ಣ ಉಳಿತಾಯ ಖಾತೆ, ಸರ್ಕಾರ ನಿಗದಿಪಡಿಸಿದ ಬಡ್ಡಿ ದರ ಮತ್ತು ತೆರಿಗೆ ಲಾಭದೊಂದಿಗೆ (ಪ್ರಸ್ತುತ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ)."
+  },
+  {
+   "en": "Applicant is 70 years old or more (age as recorded in Aadhaar)",
+   "hi": "आवेदक की उम्र 70 साल या उससे ज़्यादा है (आधार में दर्ज उम्र)",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು 70 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು (ಆಧಾರ್‌ನಲ್ಲಿ ದಾಖಲಾದ ವಯಸ್ಸು)"
+  },
+  {
+   "en": "Applicant is at least 18 years old",
+   "hi": "आवेदक की उम्र कम से कम 18 साल है",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಕನಿಷ್ಠ 18 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at least 19 years old",
+   "hi": "आवेदक की उम्र कम से कम 19 साल है",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಕನಿಷ್ಠ 19 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at least 10 years old",
+   "hi": "आवेदक की उम्र कम से कम 10 साल है",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಕನಿಷ್ಠ 10 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at most 40 years old at the time of joining",
+   "hi": "जुड़ने के समय आवेदक की उम्र ज़्यादा से ज़्यादा 40 साल है",
+   "kn": "ಸೇರುವ ಸಮಯದಲ್ಲಿ ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಗರಿಷ್ಠ 40 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at most 40 years old when joining",
+   "hi": "जुड़ते समय आवेदक की उम्र ज़्यादा से ज़्यादा 40 साल है",
+   "kn": "ಸೇರುವಾಗ ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಗರಿಷ್ಠ 40 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at most 50 years old when joining",
+   "hi": "जुड़ते समय आवेदक की उम्र ज़्यादा से ज़्यादा 50 साल है",
+   "kn": "ಸೇರುವಾಗ ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಗರಿಷ್ಠ 50 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is at most 70 years old",
+   "hi": "आवेदक की उम्र ज़्यादा से ज़्यादा 70 साल है",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು ಗರಿಷ್ಠ 70 ವರ್ಷ"
+  },
+  {
+   "en": "Applicant is 60 years old or more",
+   "hi": "आवेदक की उम्र 60 साल या उससे ज़्यादा है",
+   "kn": "ಅರ್ಜಿದಾರರ ವಯಸ್ಸು 60 ವರ್ಷ ಅಥವಾ ಹೆಚ್ಚು"
+  },
+  {
+   "en": "Applicant has a savings bank or post office savings account",
+   "hi": "आवेदक का बैंक या डाकघर में बचत खाता है",
+   "kn": "ಅರ್ಜಿದಾರರಿಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಕಚೇರಿಯಲ್ಲಿ ಉಳಿತಾಯ ಖಾತೆ ಇದೆ"
+  },
+  {
+   "en": "Applicant has a savings bank account",
+   "hi": "आवेदक का बैंक में बचत खाता है",
+   "kn": "ಅರ್ಜಿದಾರರಿಗೆ ಬ್ಯಾಂಕ್ ಉಳಿತಾಯ ಖಾತೆ ಇದೆ"
+  },
+  {
+   "en": "Applicant has a savings bank account (or Jan Dhan account)",
+   "hi": "आवेदक का बैंक में बचत खाता (या जन धन खाता) है",
+   "kn": "ಅರ್ಜಿದಾರರಿಗೆ ಬ್ಯಾಂಕ್ ಉಳಿತಾಯ ಖಾತೆ (ಅಥವಾ ಜನ್ ಧನ್ ಖಾತೆ) ಇದೆ"
+  },
+  {
+   "en": "Applicant does not already have a savings bank account",
+   "hi": "आवेदक का पहले से कोई बचत खाता नहीं है",
+   "kn": "ಅರ್ಜಿದಾರರಿಗೆ ಈಗಾಗಲೇ ಉಳಿತಾಯ ಖಾತೆ ಇಲ್ಲ"
+  },
+  {
+   "en": "Applicant is not (and has not been) an income-tax payer (exclusion)",
+   "hi": "आवेदक आयकर नहीं देता और पहले भी नहीं दिया (अपवाद नियम)",
+   "kn": "ಅರ್ಜಿದಾರರು ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿಸುವುದಿಲ್ಲ, ಹಿಂದೆಯೂ ಪಾವತಿಸಿಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Not an income-tax payer (exclusion)",
+   "hi": "आयकर दाता नहीं है (अपवाद नियम)",
+   "kn": "ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿದಾರರಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Applicant is an Indian citizen",
+   "hi": "आवेदक भारतीय नागरिक है",
+   "kn": "ಅರ್ಜಿದಾರರು ಭಾರತೀಯ ಪ್ರಜೆ"
+  },
+  {
+   "en": "Family is below the poverty line (BPL / priority ration card)",
+   "hi": "परिवार ग़रीबी रेखा से नीचे है (बीपीएल / प्राथमिकता राशन कार्ड)",
+   "kn": "ಕುಟುಂಬ ಬಡತನ ರೇಖೆಗಿಂತ ಕೆಳಗಿದೆ (ಬಿಪಿಎಲ್ / ಆದ್ಯತಾ ಪಡಿತರ ಚೀಟಿ)"
+  },
+  {
+   "en": "Family owns cultivable land recorded in their name",
+   "hi": "परिवार के नाम पर खेती की ज़मीन दर्ज है",
+   "kn": "ಕುಟುಂಬದ ಹೆಸರಿನಲ್ಲಿ ಕೃಷಿ ಭೂಮಿ ದಾಖಲಾಗಿದೆ"
+  },
+  {
+   "en": "No family member paid income tax in the last assessment year (exclusion)",
+   "hi": "पिछले कर निर्धारण वर्ष में परिवार के किसी सदस्य ने आयकर नहीं दिया (अपवाद नियम)",
+   "kn": "ಕಳೆದ ತೆರಿಗೆ ನಿರ್ಧಾರಣಾ ವರ್ಷದಲ್ಲಿ ಕುಟುಂಬದ ಯಾರೂ ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿಸಿಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Not a serving or retired government employee, other than MTS / Class IV / Group D (exclusion)",
+   "hi": "सेवारत या सेवानिवृत्त सरकारी कर्मचारी नहीं, एमटीएस / चतुर्थ श्रेणी / ग्रुप डी को छोड़कर (अपवाद नियम)",
+   "kn": "ಸೇವೆಯಲ್ಲಿರುವ ಅಥವಾ ನಿವೃತ್ತ ಸರ್ಕಾರಿ ನೌಕರರಲ್ಲ, ಎಂಟಿಎಸ್ / ನಾಲ್ಕನೇ ದರ್ಜೆ / ಗ್ರೂಪ್ ಡಿ ಹೊರತುಪಡಿಸಿ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Does not hold / has not held a constitutional post, and is not a current/former MP, MLA, minister or mayor (exclusion)",
+   "hi": "किसी संवैधानिक पद पर नहीं है और न रहा है, और वर्तमान या पूर्व सांसद, विधायक, मंत्री या महापौर नहीं है (अपवाद नियम)",
+   "kn": "ಸಾಂವಿಧಾನಿಕ ಹುದ್ದೆಯಲ್ಲಿಲ್ಲ ಮತ್ತು ಇರಲಿಲ್ಲ, ಹಾಲಿ ಅಥವಾ ಮಾಜಿ ಸಂಸದ, ಶಾಸಕ, ಸಚಿವ ಅಥವಾ ಮೇಯರ್ ಅಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Not a practising registered professional such as a doctor, engineer, lawyer, CA or architect (exclusion)",
+   "hi": "डॉक्टर, इंजीनियर, वकील, सीए या वास्तुकार जैसा पंजीकृत पेशेवर नहीं है (अपवाद नियम)",
+   "kn": "ವೈದ್ಯ, ಎಂಜಿನಿಯರ್, ವಕೀಲ, ಸಿಎ ಅಥವಾ ವಾಸ್ತುಶಿಲ್ಪಿಯಂತಹ ನೋಂದಾಯಿತ ವೃತ್ತಿಪರರಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Not a pensioner receiving Rs 10,000 or more per month (exclusion)",
+   "hi": "हर महीने ₹10,000 या उससे ज़्यादा पेंशन नहीं मिलती (अपवाद नियम)",
+   "kn": "ತಿಂಗಳಿಗೆ ₹10,000 ಅಥವಾ ಹೆಚ್ಚು ಪಿಂಚಣಿ ಪಡೆಯುವವರಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Small or marginal farmer: up to 2 hectares of cultivable land",
+   "hi": "छोटा या सीमांत किसान: 2 हेक्टेयर तक खेती की ज़मीन",
+   "kn": "ಸಣ್ಣ ಅಥವಾ ಅತಿ ಸಣ್ಣ ರೈತ: 2 ಹೆಕ್ಟೇರ್‌ವರೆಗೆ ಕೃಷಿ ಭೂಮಿ"
+  },
+  {
+   "en": "Not covered by EPF, ESIC or NPS (exclusion)",
+   "hi": "ईपीएफ, ईएसआईसी या एनपीएस के दायरे में नहीं है (अपवाद नियम)",
+   "kn": "ಇಪಿಎಫ್, ಇಎಸ್‌ಐಸಿ ಅಥವಾ ಎನ್‌ಪಿಎಸ್ ವ್ಯಾಪ್ತಿಯಲ್ಲಿಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Applicant is a street vendor in a town or city",
+   "hi": "आवेदक शहर या कस्बे में रेहड़ी-पटरी विक्रेता है",
+   "kn": "ಅರ್ಜಿದಾರರು ಪಟ್ಟಣ ಅಥವಾ ನಗರದಲ್ಲಿ ಬೀದಿ ವ್ಯಾಪಾರಿ"
+  },
+  {
+   "en": "Applicant is an unorganised worker (home-based, street vendor, labourer, domestic worker, etc.)",
+   "hi": "आवेदक असंगठित कामगार है (घर से काम, रेहड़ी, मज़दूरी, घरेलू काम आदि)",
+   "kn": "ಅರ್ಜಿದಾರರು ಅಸಂಘಟಿತ ಕಾರ್ಮಿಕ (ಮನೆಯಿಂದ ಕೆಲಸ, ಬೀದಿ ವ್ಯಾಪಾರ, ಕೂಲಿ, ಮನೆಗೆಲಸ ಇತ್ಯಾದಿ)"
+  },
+  {
+   "en": "Monthly income is Rs 15,000 or less",
+   "hi": "मासिक आय ₹15,000 या उससे कम है",
+   "kn": "ಮಾಸಿಕ ಆದಾಯ ₹15,000 ಅಥವಾ ಕಡಿಮೆ"
+  },
+  {
+   "en": "Applicant is a woman",
+   "hi": "आवेदक महिला है",
+   "kn": "ಅರ್ಜಿದಾರರು ಮಹಿಳೆ"
+  },
+  {
+   "en": "Household is poor (BPL or another listed deprived category)",
+   "hi": "परिवार ग़रीब है (बीपीएल या सूची में दी गई कोई वंचित श्रेणी)",
+   "kn": "ಕುಟುಂಬ ಬಡತನದಲ್ಲಿದೆ (ಬಿಪಿಎಲ್ ಅಥವಾ ಪಟ್ಟಿಯಲ್ಲಿರುವ ಇತರ ವಂಚಿತ ವರ್ಗ)"
+  },
+  {
+   "en": "No LPG connection already in the household",
+   "hi": "घर में पहले से गैस कनेक्शन नहीं है",
+   "kn": "ಮನೆಯಲ್ಲಿ ಈಗಾಗಲೇ ಗ್ಯಾಸ್ ಸಂಪರ್ಕ ಇಲ್ಲ"
+  },
+  {
+   "en": "Applicant is pregnant or a breastfeeding mother",
+   "hi": "आवेदक गर्भवती है या स्तनपान कराने वाली माँ है",
+   "kn": "ಅರ್ಜಿದಾರರು ಗರ್ಭಿಣಿ ಅಥವಾ ಹಾಲುಣಿಸುವ ತಾಯಿ"
+  },
+  {
+   "en": "This is the first child, or the second child and a girl",
+   "hi": "यह पहला बच्चा है, या दूसरी संतान बेटी है",
+   "kn": "ಇದು ಮೊದಲ ಮಗು, ಅಥವಾ ಎರಡನೇ ಮಗು ಹೆಣ್ಣು"
+  },
+  {
+   "en": "Not a regular employee of the central or state government (exclusion)",
+   "hi": "केंद्र या राज्य सरकार का नियमित कर्मचारी नहीं है (अपवाद नियम)",
+   "kn": "ಕೇಂದ್ರ ಅಥವಾ ರಾಜ್ಯ ಸರ್ಕಾರದ ಖಾಯಂ ನೌಕರರಲ್ಲ (ಹೊರಗಿಡುವ ನಿಯಮ)"
+  },
+  {
+   "en": "Account is opened by the parent or legal guardian of a girl child",
+   "hi": "खाता बेटी के माता-पिता या क़ानूनी अभिभावक खोलते हैं",
+   "kn": "ಖಾತೆಯನ್ನು ಹೆಣ್ಣು ಮಗುವಿನ ಪೋಷಕರು ಅಥವಾ ಕಾನೂನುಬದ್ಧ ಪಾಲಕರು ತೆರೆಯುತ್ತಾರೆ"
+  },
+  {
+   "en": "The girl child is below 10 years of age when the account is opened",
+   "hi": "खाता खोलते समय बेटी की उम्र 10 साल से कम है",
+   "kn": "ಖಾತೆ ತೆರೆಯುವಾಗ ಹೆಣ್ಣು ಮಗುವಿನ ವಯಸ್ಸು 10 ವರ್ಷಕ್ಕಿಂತ ಕಡಿಮೆ"
+  },
+  {
+   "en": "At most two accounts per family (twins/triplets exception not modelled)",
+   "hi": "एक परिवार में ज़्यादा से ज़्यादा दो खाते (जुड़वाँ बच्चों की छूट यहाँ शामिल नहीं)",
+   "kn": "ಒಂದು ಕುಟುಂಬಕ್ಕೆ ಗರಿಷ್ಠ ಎರಡು ಖಾತೆಗಳು (ಅವಳಿ ಮಕ್ಕಳ ವಿನಾಯಿತಿ ಇಲ್ಲಿ ಸೇರಿಲ್ಲ)"
+  },
+  {
+   "en": "Girl child and guardian are resident Indians",
+   "hi": "बेटी और अभिभावक भारत में रहने वाले भारतीय हैं",
+   "kn": "ಹೆಣ್ಣು ಮಗು ಮತ್ತು ಪಾಲಕರು ಭಾರತದಲ್ಲಿ ವಾಸಿಸುವ ಭಾರತೀಯರು"
+  },
+  {
+   "en": "UIDAI (Unique Identification Authority of India) - Aadhaar Seva Kendra / enrolment centre",
+   "hi": "यूआईडीएआई (भारतीय विशिष्ट पहचान प्राधिकरण) - आधार सेवा केंद्र / नामांकन केंद्र",
+   "kn": "ಯುಐಡಿಎಐ (ಭಾರತೀಯ ವಿಶಿಷ್ಟ ಗುರುತು ಪ್ರಾಧಿಕಾರ) - ಆಧಾರ್ ಸೇವಾ ಕೇಂದ್ರ / ನೋಂದಣಿ ಕೇಂದ್ರ"
+  },
+  {
+   "en": "Your bank branch (or Business Correspondent / India Post Payments Bank)",
+   "hi": "आपकी बैंक शाखा (या बैंक मित्र / इंडिया पोस्ट पेमेंट्स बैंक)",
+   "kn": "ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಶಾಖೆ (ಅಥವಾ ಬ್ಯಾಂಕ್ ಮಿತ್ರ / ಇಂಡಿಯಾ ಪೋಸ್ಟ್ ಪೇಮೆಂಟ್ಸ್ ಬ್ಯಾಂಕ್)"
+  },
+  {
+   "en": "State Revenue Department (Tahsildar / village accountant office)",
+   "hi": "राज्य राजस्व विभाग (तहसीलदार / पटवारी कार्यालय)",
+   "kn": "ರಾಜ್ಯ ಕಂದಾಯ ಇಲಾಖೆ (ತಹಶೀಲ್ದಾರ್ / ಗ್ರಾಮ ಲೆಕ್ಕಿಗರ ಕಚೇರಿ)"
+  },
+  {
+   "en": "Registrar of Births and Deaths (municipality / gram panchayat)",
+   "hi": "जन्म-मृत्यु पंजीयक (नगर पालिका / ग्राम पंचायत)",
+   "kn": "ಜನನ ಮತ್ತು ಮರಣ ನೋಂದಣಾಧಿಕಾರಿ (ಪುರಸಭೆ / ಗ್ರಾಮ ಪಂಚಾಯಿತಿ)"
+  },
+  {
+   "en": "Common Service Centre (CSC) near you",
+   "hi": "आपके पास का कॉमन सर्विस सेंटर (सीएससी)",
+   "kn": "ನಿಮ್ಮ ಹತ್ತಿರದ ಸಾಮಾನ್ಯ ಸೇವಾ ಕೇಂದ್ರ (ಸಿಎಸ್‌ಸಿ)"
+  },
+  {
+   "en": "Food & Civil Supplies office / ration card centre (taluk or ward)",
+   "hi": "खाद्य एवं नागरिक आपूर्ति कार्यालय / राशन कार्ड केंद्र (तालुका या वार्ड)",
+   "kn": "ಆಹಾರ ಮತ್ತು ನಾಗರಿಕ ಸರಬರಾಜು ಕಚೇರಿ / ಪಡಿತರ ಚೀಟಿ ಕೇಂದ್ರ (ತಾಲ್ಲೂಕು ಅಥವಾ ವಾರ್ಡ್)"
+  },
+  {
+   "en": "Anganwadi centre / ASHA worker / government health centre",
+   "hi": "आंगनवाड़ी केंद्र / आशा कार्यकर्ता / सरकारी स्वास्थ्य केंद्र",
+   "kn": "ಅಂಗನವಾಡಿ ಕೇಂದ್ರ / ಆಶಾ ಕಾರ್ಯಕರ್ತೆ / ಸರ್ಕಾರಿ ಆರೋಗ್ಯ ಕೇಂದ್ರ"
+  },
+  {
+   "en": "Municipality / town vending committee",
+   "hi": "नगर पालिका / टाउन वेंडिंग कमेटी",
+   "kn": "ಪುರಸಭೆ / ಪಟ್ಟಣ ವ್ಯಾಪಾರ ಸಮಿತಿ"
+  },
+  {
+   "en": "Block / district agriculture office",
+   "hi": "ब्लॉक / ज़िला कृषि कार्यालय",
+   "kn": "ತಾಲ್ಲೂಕು / ಜಿಲ್ಲಾ ಕೃಷಿ ಕಚೇರಿ"
+  },
+  {
+   "en": "Aadhaar card",
+   "hi": "आधार कार्ड",
+   "kn": "ಆಧಾರ್ ಕಾರ್ಡ್"
+  },
+  {
+   "en": "Bank account passbook (savings account)",
+   "hi": "बैंक पासबुक (बचत खाता)",
+   "kn": "ಬ್ಯಾಂಕ್ ಪಾಸ್‌ಬುಕ್ (ಉಳಿತಾಯ ಖಾತೆ)"
+  },
+  {
+   "en": "Land ownership record (RoR / khatauni / pahani)",
+   "hi": "ज़मीन के मालिकाना काग़ज़ (आरओआर / खतौनी / पहानी)",
+   "kn": "ಭೂ ಮಾಲೀಕತ್ವ ದಾಖಲೆ (ಆರ್‌ಟಿಸಿ / ಖತೌನಿ / ಪಹಣಿ)"
+  },
+  {
+   "en": "Birth certificate",
+   "hi": "जन्म प्रमाण पत्र",
+   "kn": "ಜನನ ಪ್ರಮಾಣಪತ್ರ"
+  },
+  {
+   "en": "Ration card (BPL / Antyodaya / priority household)",
+   "hi": "राशन कार्ड (बीपीएल / अंत्योदय / प्राथमिकता परिवार)",
+   "kn": "ಪಡಿತರ ಚೀಟಿ (ಬಿಪಿಎಲ್ / ಅಂತ್ಯೋದಯ / ಆದ್ಯತಾ ಕುಟುಂಬ)"
+  },
+  {
+   "en": "Mother and Child Protection (MCP) card",
+   "hi": "मातृ एवं शिशु सुरक्षा (एमसीपी) कार्ड",
+   "kn": "ತಾಯಿ ಮತ್ತು ಮಗು ರಕ್ಷಣಾ (ಎಂಸಿಪಿ) ಕಾರ್ಡ್"
+  },
+  {
+   "en": "Certificate of vending / ID card or letter of recommendation for street vendors",
+   "hi": "विक्रय प्रमाण पत्र / पहचान पत्र या रेहड़ी-पटरी वालों के लिए सिफ़ारिश पत्र",
+   "kn": "ವ್ಯಾಪಾರ ಪ್ರಮಾಣಪತ್ರ / ಗುರುತಿನ ಚೀಟಿ ಅಥವಾ ಬೀದಿ ವ್ಯಾಪಾರಿಗಳ ಶಿಫಾರಸು ಪತ್ರ"
+  }
+ ],
+ "questions": {
+  "age": {
+   "en": "How old are you (in years)?",
+   "hi": "आपकी उम्र कितने साल है?",
+   "kn": "ನಿಮ್ಮ ವಯಸ್ಸು ಎಷ್ಟು ವರ್ಷ?"
+  },
+  "gender": {
+   "en": "What is your gender?",
+   "hi": "आपका लिंग क्या है?",
+   "kn": "ನಿಮ್ಮ ಲಿಂಗ ಯಾವುದು?"
+  },
+  "state": {
+   "en": "Which state do you live in?",
+   "hi": "आप किस राज्य में रहते हैं?",
+   "kn": "ನೀವು ಯಾವ ರಾಜ್ಯದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಿ?"
+  },
+  "is_indian_citizen": {
+   "en": "Are you an Indian citizen living in India?",
+   "hi": "क्या आप भारत में रहने वाले भारतीय नागरिक हैं?",
+   "kn": "ನೀವು ಭಾರತದಲ್ಲಿ ವಾಸಿಸುವ ಭಾರತೀಯ ಪ್ರಜೆಯೇ?"
+  },
+  "owns_cultivable_land": {
+   "en": "Does your family own farm land that is recorded in your name?",
+   "hi": "क्या आपके परिवार के नाम पर खेती की ज़मीन दर्ज है?",
+   "kn": "ನಿಮ್ಮ ಕುಟುಂಬದ ಹೆಸರಿನಲ್ಲಿ ಕೃಷಿ ಭೂಮಿ ದಾಖಲಾಗಿದೆಯೇ?"
+  },
+  "is_income_tax_payer": {
+   "en": "Did you or anyone in your family pay income tax last year?",
+   "hi": "क्या पिछले साल आपने या आपके परिवार में किसी ने आयकर भरा था?",
+   "kn": "ಕಳೆದ ವರ್ಷ ನೀವು ಅಥವಾ ನಿಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಯಾರಾದರೂ ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿಸಿದ್ದೀರಾ?"
+  },
+  "is_government_employee": {
+   "en": "Are you a serving or retired government employee (other than Group D / Class IV)?",
+   "hi": "क्या आप सरकारी कर्मचारी हैं या रह चुके हैं (ग्रुप डी / चतुर्थ श्रेणी को छोड़कर)?",
+   "kn": "ನೀವು ಸರ್ಕಾರಿ ನೌಕರರೇ ಅಥವಾ ನಿವೃತ್ತ ಸರ್ಕಾರಿ ನೌಕರರೇ (ಗ್ರೂಪ್ ಡಿ ಹೊರತುಪಡಿಸಿ)?"
+  },
+  "holds_constitutional_post": {
+   "en": "Do you hold, or have you held, a constitutional post or been an MP, MLA, minister or mayor?",
+   "hi": "क्या आप सांसद, विधायक, मंत्री, महापौर या किसी संवैधानिक पद पर हैं या रहे हैं?",
+   "kn": "ನೀವು ಸಂಸದ, ಶಾಸಕ, ಸಚಿವ, ಮೇಯರ್ ಅಥವಾ ಸಾಂವಿಧಾನಿಕ ಹುದ್ದೆಯಲ್ಲಿದ್ದೀರಾ ಅಥವಾ ಇದ್ದಿರಾ?"
+  },
+  "is_registered_professional": {
+   "en": "Are you a practising doctor, engineer, lawyer, chartered accountant or architect?",
+   "hi": "क्या आप प्रैक्टिस करने वाले डॉक्टर, इंजीनियर, वकील, चार्टर्ड अकाउंटेंट या आर्किटेक्ट हैं?",
+   "kn": "ನೀವು ವೃತ್ತಿನಿರತ ವೈದ್ಯ, ಎಂಜಿನಿಯರ್, ವಕೀಲ, ಚಾರ್ಟರ್ಡ್ ಅಕೌಂಟೆಂಟ್ ಅಥವಾ ವಾಸ್ತುಶಿಲ್ಪಿಯೇ?"
+  },
+  "monthly_pension": {
+   "en": "How much pension do you get each month, in rupees? (Say 0 if none.)",
+   "hi": "आपको हर महीने कितनी पेंशन मिलती है, रुपये में? (न हो तो 0 बताएं।)",
+   "kn": "ನಿಮಗೆ ತಿಂಗಳಿಗೆ ಎಷ್ಟು ಪಿಂಚಣಿ ಸಿಗುತ್ತದೆ, ರೂಪಾಯಿಗಳಲ್ಲಿ? (ಇಲ್ಲದಿದ್ದರೆ 0 ಹೇಳಿ.)"
+  },
+  "has_savings_bank_account": {
+   "en": "Do you have a savings bank account (or post office savings account)?",
+   "hi": "क्या आपका बैंक या डाकघर में बचत खाता है?",
+   "kn": "ನಿಮಗೆ ಬ್ಯಾಂಕ್ ಅಥವಾ ಅಂಚೆ ಕಚೇರಿಯಲ್ಲಿ ಉಳಿತಾಯ ಖಾತೆ ಇದೆಯೇ?"
+  },
+  "has_daughter": {
+   "en": "Are you the parent or legal guardian of a daughter?",
+   "hi": "क्या आप किसी बेटी के माता-पिता या कानूनी अभिभावक हैं?",
+   "kn": "ನೀವು ಮಗಳ ತಂದೆ/ತಾಯಿ ಅಥವಾ ಕಾನೂನುಬದ್ಧ ಪೋಷಕರೇ?"
+  },
+  "daughter_age": {
+   "en": "How old is your daughter (in years)?",
+   "hi": "आपकी बेटी की उम्र कितने साल है?",
+   "kn": "ನಿಮ್ಮ ಮಗಳ ವಯಸ್ಸು ಎಷ್ಟು ವರ್ಷ?"
+  },
+  "ssy_accounts_in_family": {
+   "en": "How many Sukanya Samriddhi accounts has your family already opened? (Say 0 if none.)",
+   "hi": "आपके परिवार में पहले से कितने सुकन्या समृद्धि खाते खुले हैं? (न हो तो 0 बताएं।)",
+   "kn": "ನಿಮ್ಮ ಕುಟುಂಬದಲ್ಲಿ ಈಗಾಗಲೇ ಎಷ್ಟು ಸುಕನ್ಯಾ ಸಮೃದ್ಧಿ ಖಾತೆಗಳನ್ನು ತೆರೆಯಲಾಗಿದೆ? (ಇಲ್ಲದಿದ್ದರೆ 0 ಹೇಳಿ.)"
+  },
+  "works_unorganised_sector": {
+   "en": "Do you work without a regular salaried job (for example daily wages, home-based work, domestic work, vending or labour)?",
+   "hi": "क्या आप बिना नियमित वेतन वाली नौकरी के काम करते हैं (जैसे दिहाड़ी, घर से काम, घरेलू काम, फेरी या मज़दूरी)?",
+   "kn": "ನೀವು ನಿಯಮಿತ ಸಂಬಳದ ಕೆಲಸವಿಲ್ಲದೆ ದುಡಿಯುತ್ತೀರಾ (ಉದಾ: ದಿನಗೂಲಿ, ಮನೆಯಿಂದ ಕೆಲಸ, ಮನೆಗೆಲಸ, ಬೀದಿ ವ್ಯಾಪಾರ ಅಥವಾ ಕೂಲಿ)?"
+  },
+  "monthly_income": {
+   "en": "About how much do you earn in a month, in rupees?",
+   "hi": "आप महीने में लगभग कितना कमाते हैं, रुपये में?",
+   "kn": "ನೀವು ತಿಂಗಳಿಗೆ ಸುಮಾರು ಎಷ್ಟು ಸಂಪಾದಿಸುತ್ತೀರಿ, ರೂಪಾಯಿಗಳಲ್ಲಿ?"
+  },
+  "is_epf_esic_nps_member": {
+   "en": "Are you a member of EPF (provident fund), ESIC or NPS?",
+   "hi": "क्या आप ईपीएफ (भविष्य निधि), ईएसआईसी या एनपीएस के सदस्य हैं?",
+   "kn": "ನೀವು ಇಪಿಎಫ್ (ಭವಿಷ್ಯ ನಿಧಿ), ಇಎಸ್‌ಐಸಿ ಅಥವಾ ಎನ್‌ಪಿಎಸ್ ಸದಸ್ಯರೇ?"
+  },
+  "land_hectares": {
+   "en": "How much farm land does your family own, in hectares? (1 hectare is about 2.5 acres.)",
+   "hi": "आपके परिवार के पास कितनी खेती की ज़मीन है, हेक्टेयर में? (1 हेक्टेयर लगभग 2.5 एकड़।)",
+   "kn": "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಳಿ ಎಷ್ಟು ಕೃಷಿ ಭೂಮಿ ಇದೆ, ಹೆಕ್ಟೇರ್‌ಗಳಲ್ಲಿ? (1 ಹೆಕ್ಟೇರ್ ಸುಮಾರು 2.5 ಎಕರೆ.)"
+  },
+  "is_bpl_household": {
+   "en": "Does your family have a BPL, Antyodaya or priority-household ration card?",
+   "hi": "क्या आपके परिवार के पास बीपीएल, अंत्योदय या प्राथमिकता वाला राशन कार्ड है?",
+   "kn": "ನಿಮ್ಮ ಕುಟುಂಬದ ಬಳಿ ಬಿಪಿಎಲ್, ಅಂತ್ಯೋದಯ ಅಥವಾ ಆದ್ಯತಾ ಪಡಿತರ ಚೀಟಿ ಇದೆಯೇ?"
+  },
+  "household_has_lpg": {
+   "en": "Does your household already have an LPG cooking-gas connection?",
+   "hi": "क्या आपके घर में पहले से एलपीजी गैस कनेक्शन है?",
+   "kn": "ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ ಈಗಾಗಲೇ ಎಲ್‌ಪಿಜಿ ಅಡುಗೆ ಅನಿಲ ಸಂಪರ್ಕ ಇದೆಯೇ?"
+  },
+  "is_pregnant_or_lactating": {
+   "en": "Are you pregnant, or breastfeeding a baby?",
+   "hi": "क्या आप गर्भवती हैं या शिशु को स्तनपान करा रही हैं?",
+   "kn": "ನೀವು ಗರ್ಭಿಣಿಯೇ ಅಥವಾ ಮಗುವಿಗೆ ಹಾಲುಣಿಸುತ್ತಿದ್ದೀರಾ?"
+  },
+  "is_first_child_or_second_girl": {
+   "en": "Is this your first child, or your second child and a girl?",
+   "hi": "क्या यह आपका पहला बच्चा है, या दूसरा बच्चा और लड़की है?",
+   "kn": "ಇದು ನಿಮ್ಮ ಮೊದಲ ಮಗುವೇ, ಅಥವಾ ಎರಡನೇ ಮಗು ಮತ್ತು ಹೆಣ್ಣು ಮಗುವೇ?"
+  },
+  "is_street_vendor": {
+   "en": "Do you sell things on the street or from a cart in a town or city?",
+   "hi": "क्या आप शहर या कस्बे में सड़क पर या ठेले से सामान बेचते हैं?",
+   "kn": "ನೀವು ಪಟ್ಟಣ ಅಥವಾ ನಗರದಲ್ಲಿ ಬೀದಿಯಲ್ಲಿ ಅಥವಾ ತಳ್ಳುಗಾಡಿಯಲ್ಲಿ ಮಾರಾಟ ಮಾಡುತ್ತೀರಾ?"
+  }
+ },
+ "documents": {
+  "aadhaar": "Aadhaar card",
+  "bank_passbook": "Bank account passbook (savings account)",
+  "land_record": "Land ownership record (RoR / khatauni / pahani)",
+  "birth_certificate": "Birth certificate",
+  "ration_card": "Ration card (BPL / Antyodaya / priority household)",
+  "mcp_card": "Mother and Child Protection (MCP) card",
+  "vending_certificate": "Certificate of vending / ID card or letter of recommendation for street vendors"
+ },
+ "templates": {
+  "notice": {
+   "en": "Information may be incomplete. Confirm with your local office before applying.",
+   "hi": "जानकारी अधूरी हो सकती है। आवेदन से पहले अपने स्थानीय कार्यालय से पुष्टि करें।",
+   "kn": "ಮಾಹಿತಿ ಅಪೂರ್ಣವಾಗಿರಬಹುದು. ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಸ್ಥಳೀಯ ಕಚೇರಿಯಲ್ಲಿ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ."
+  },
+  "greeting": {
+   "en": "Hello! Tell me a little about yourself (age, state, work, family) and I'll check which schemes you can get.",
+   "hi": "नमस्ते! अपने बारे में थोड़ा बताइए (उम्र, राज्य, काम, परिवार), मैं देखूँगा कि आपको कौन-सी योजनाएँ मिल सकती हैं।",
+   "kn": "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಬಗ್ಗೆ ಸ್ವಲ್ಪ ಹೇಳಿ (ವಯಸ್ಸು, ರಾಜ್ಯ, ಕೆಲಸ, ಕುಟುಂಬ), ನಿಮಗೆ ಯಾವ ಯೋಜನೆಗಳು ಸಿಗಬಹುದು ಎಂದು ನೋಡುತ್ತೇನೆ."
+  },
+  "eligible": {
+   "en": "You appear eligible for",
+   "hi": "आप इनके लिए पात्र लगते हैं",
+   "kn": "ನೀವು ಇವುಗಳಿಗೆ ಅರ್ಹರಾಗಿರುವಂತೆ ಕಾಣುತ್ತದೆ"
+  },
+  "needs_info": {
+   "en": "I need more information for",
+   "hi": "इनके लिए मुझे और जानकारी चाहिए",
+   "kn": "ಇವುಗಳಿಗೆ ನನಗೆ ಇನ್ನಷ್ಟು ಮಾಹಿತಿ ಬೇಕು"
+  },
+  "ineligible": {
+   "en": "You do not appear eligible for",
+   "hi": "आप इनके लिए पात्र नहीं लगते",
+   "kn": "ನೀವು ಇವುಗಳಿಗೆ ಅರ್ಹರಲ್ಲ ಎಂದು ಕಾಣುತ್ತದೆ"
+  },
+  "ineligible_count": {
+   "en": "Not for you right now: {n} scheme(s). The Results tab shows the rule behind each one.",
+   "hi": "अभी आपके लिए नहीं: {n} योजना(एँ)। हर एक के पीछे का नियम परिणाम टैब में देखें।",
+   "kn": "ಈಗ ನಿಮಗಲ್ಲ: {n} ಯೋಜನೆ(ಗಳು). ಪ್ರತಿಯೊಂದರ ಹಿಂದಿನ ನಿಯಮವನ್ನು ಫಲಿತಾಂಶ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನೋಡಿ."
+  },
+  "near_miss_group": {
+   "en": "One thing you can change: {rule}. That would open: {schemes}.",
+   "hi": "एक बात जो आप बदल सकते हैं: {rule}। इससे ये खुलेंगी: {schemes}।",
+   "kn": "ನೀವು ಬದಲಾಯಿಸಬಹುದಾದ ಒಂದು ವಿಷಯ: {rule}. ಇದರಿಂದ ಇವು ತೆರೆಯುತ್ತವೆ: {schemes}."
+  },
+  "unverified_once": {
+   "en": "(These rules are not yet verified against official sources.)",
+   "hi": "(इन नियमों की आधिकारिक स्रोतों से अभी पुष्टि नहीं हुई है।)",
+   "kn": "(ಈ ನಿಯಮಗಳನ್ನು ಇನ್ನೂ ಅಧಿಕೃತ ಮೂಲಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿಲ್ಲ.)"
+  },
+  "near_miss": {
+   "en": "Almost: {scheme} - only one requirement is not met: {rule}",
+   "hi": "लगभग: {scheme} - केवल एक शर्त पूरी नहीं होती: {rule}",
+   "kn": "ಬಹುತೇಕ: {scheme} - ಕೇವಲ ಒಂದು ಷರತ್ತು ಪೂರೈಸಿಲ್ಲ: {rule}"
+  },
+  "deadlines": {
+   "en": "Don't miss these deadlines",
+   "hi": "ये समय-सीमाएँ न चूकें",
+   "kn": "ಈ ಗಡುವುಗಳನ್ನು ತಪ್ಪಿಸಿಕೊಳ್ಳಬೇಡಿ"
+  },
+  "deadline_age": {
+   "en": "{scheme}: you can join only until you turn {at} (within {years} year(s))",
+   "hi": "{scheme}: आप केवल {at} वर्ष के होने तक ही जुड़ सकते हैं ({years} वर्ष के भीतर)",
+   "kn": "{scheme}: ನಿಮಗೆ {at} ವರ್ಷ ತುಂಬುವವರೆಗೆ ಮಾತ್ರ ಸೇರಬಹುದು ({years} ವರ್ಷದೊಳಗೆ)"
+  },
+  "deadline_daughter_age": {
+   "en": "{scheme}: the account must be opened before your daughter turns {at} (within {years} year(s))",
+   "hi": "{scheme}: बेटी के {at} वर्ष की होने से पहले खाता खोलना ज़रूरी है ({years} वर्ष के भीतर)",
+   "kn": "{scheme}: ಮಗಳಿಗೆ {at} ವರ್ಷ ತುಂಬುವ ಮೊದಲು ಖಾತೆ ತೆರೆಯಬೇಕು ({years} ವರ್ಷದೊಳಗೆ)"
+  },
+  "deadline_generic": {
+   "en": "{scheme}: {rule} (closes within {years} year(s))",
+   "hi": "{scheme}: {rule} ({years} वर्ष के भीतर बंद)",
+   "kn": "{scheme}: {rule} ({years} ವರ್ಷದೊಳಗೆ ಮುಕ್ತಾಯ)"
+  },
+  "unverified": {
+   "en": "(rules not yet verified against official sources)",
+   "hi": "(नियमों की आधिकारिक स्रोतों से अभी पुष्टि नहीं हुई है)",
+   "kn": "(ನಿಯಮಗಳನ್ನು ಇನ್ನೂ ಅಧಿಕೃತ ಮೂಲಗಳೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿಲ್ಲ)"
+  },
+  "ask_intro": {
+   "en": "To check further, please tell me:",
+   "hi": "आगे जाँचने के लिए कृपया बताइए:",
+   "kn": "ಮುಂದೆ ಪರಿಶೀಲಿಸಲು ದಯವಿಟ್ಟು ತಿಳಿಸಿ:"
+  },
+  "rejected": {
+   "en": "I couldn't understand your answer for '{field}'; could you say it again?",
+   "hi": "'{field}' के लिए आपका उत्तर समझ नहीं आया; कृपया फिर से बताइए।",
+   "kn": "'{field}' ಕುರಿತು ನಿಮ್ಮ ಉತ್ತರ ಅರ್ಥವಾಗಲಿಲ್ಲ; ದಯವಿಟ್ಟು ಮತ್ತೊಮ್ಮೆ ಹೇಳಿ."
+  },
+  "offer_plan": {
+   "en": "Say \"make my plan\" for a step-by-step checklist.",
+   "hi": "क़दम-दर-क़दम सूची के लिए \"मेरा प्लान बनाओ\" कहिए।",
+   "kn": "ಹಂತ ಹಂತದ ಪಟ್ಟಿಗಾಗಿ \"ನನ್ನ ಪ್ಲಾನ್ ಮಾಡಿ\" ಎಂದು ಹೇಳಿ."
+  },
+  "plan_header": {
+   "en": "Your step-by-step plan:",
+   "hi": "आपका क़दम-दर-क़दम प्लान:",
+   "kn": "ನಿಮ್ಮ ಹಂತ ಹಂತದ ಪ್ಲಾನ್:"
+  },
+  "plan_empty": {
+   "en": "There is nothing to plan yet: no scheme is confirmed as eligible.",
+   "hi": "अभी प्लान के लिए कुछ नहीं है: कोई योजना पात्र के रूप में तय नहीं हुई है।",
+   "kn": "ಇನ್ನೂ ಪ್ಲಾನ್ ಮಾಡಲು ಏನೂ ಇಲ್ಲ: ಯಾವುದೇ ಯೋಜನೆಗೆ ಅರ್ಹತೆ ಖಚಿತವಾಗಿಲ್ಲ."
+  },
+  "step_doc": {
+   "en": "Get {name} from {office}",
+   "hi": "{office} से {name} प्राप्त करें",
+   "kn": "{office} ಇಂದ {name} ಪಡೆಯಿರಿ"
+  },
+  "step_prereq": {
+   "en": "Enroll in {name} (needed first)",
+   "hi": "{name} में नामांकन करें (पहले ज़रूरी)",
+   "kn": "{name} ನಲ್ಲಿ ನೋಂದಾಯಿಸಿ (ಮೊದಲು ಅಗತ್ಯ)"
+  },
+  "step_apply": {
+   "en": "Apply for {name}",
+   "hi": "{name} के लिए आवेदन करें",
+   "kn": "{name} ಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"
+  },
+  "conflict": {
+   "en": "Note: {msg}",
+   "hi": "ध्यान दें: {msg}",
+   "kn": "ಗಮನಿಸಿ: {msg}"
+  },
+  "which_scheme": {
+   "en": "Which scheme is your question about?",
+   "hi": "आपका प्रश्न किस योजना के बारे में है?",
+   "kn": "ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಯಾವ ಯೋಜನೆಯ ಬಗ್ಗೆ?"
+  },
+  "doc_ready": {
+   "en": "Your documents look consistent and ready to submit.",
+   "hi": "आपके दस्तावेज़ मेल खाते हैं और जमा करने के लिए तैयार लगते हैं।",
+   "kn": "ನಿಮ್ಮ ದಾಖಲೆಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತವೆ ಮತ್ತು ಸಲ್ಲಿಸಲು ಸಿದ್ಧವಾಗಿವೆ."
+  },
+  "doc_not_ready": {
+   "en": "Please fix these before submitting:",
+   "hi": "जमा करने से पहले इन्हें ठीक करें:",
+   "kn": "ಸಲ್ಲಿಸುವ ಮೊದಲು ಇವುಗಳನ್ನು ಸರಿಪಡಿಸಿ:"
+  },
+  "doc_need_text": {
+   "en": "Paste the text of the document (or use the Documents page) and I'll check it.",
+   "hi": "दस्तावेज़ का टेक्स्ट पेस्ट करें (या दस्तावेज़ पेज इस्तेमाल करें), मैं जाँच करूँगा।",
+   "kn": "ದಾಖಲೆಯ ಪಠ್ಯವನ್ನು ಅಂಟಿಸಿ (ಅಥವಾ ದಾಖಲೆಗಳ ಪುಟ ಬಳಸಿ), ನಾನು ಪರಿಶೀಲಿಸುತ್ತೇನೆ."
+  },
+  "no_llm": {
+   "en": "(Free-text understanding needs an API key; you can answer the questions with the buttons, or write field=value.)",
+   "hi": "(खुले टेक्स्ट को समझने के लिए एपीआई कुंजी चाहिए; आप बटनों से उत्तर दे सकते हैं या field=value लिख सकते हैं।)",
+   "kn": "(ಮುಕ್ತ ಪಠ್ಯ ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ಎಪಿಐ ಕೀ ಬೇಕು; ಬಟನ್‌ಗಳಿಂದ ಉತ್ತರಿಸಬಹುದು ಅಥವಾ field=value ಬರೆಯಬಹುದು.)"
+  },
+  "irrelevant_question": {
+   "en": "I only answer questions about Indian welfare schemes. Please ask about eligibility, documents, deadlines, or application help.",
+   "hi": "मैं केवल भारतीय कल्याण योजनाओं के बारे में प्रश्नों का उत्तर देता हूँ। कृपया पात्रता, दस्तावेज़, समय-सीमा या आवेदन सहायता के बारे में पूछें।",
+   "kn": "ನಾನು ಭಾರತೀಯ ಕಲ್ಯಾಣ ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಮಾತ್ರ ಪ್ರಶ್ನೆಗಳಿಗೆ ಉತ್ತರಿಸುತ್ತೇನೆ. ದಯವಿಟ್ಟು ಅರ್ಹತೆ, ದಾಖಲೆಗಳು, ಗಡುವುಗಳು ಅಥವಾ ಅರ್ಜಿ ಸಹಾಯದ ಬಗ್ಗೆ ಕೇಳಿ."
+  }
+ }
+}

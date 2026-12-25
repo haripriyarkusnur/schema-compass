@@ -35,16 +35,15 @@ export function Deadlines({ deadlines, lang }: { deadlines: Deadline[]; lang: La
               </span>
               <span className="dl-body">
                 <span className="dl-scheme">{d.scheme_name}</span>
-                <span className="dl-what">{deadlineText(d, lang)}</span>
-              </span>
-              <span className="dl-side">
-                <span className={`pill urg-pill-${d.urgency}`}>{t(d.urgency, lang)}</span>
-                {!d.verified && <VerifiedBadge verified={false} lang={lang} />}
+                <span className="dl-what">{deadlineText(d, lang).split(" · ")[0]}</span>
+                {d.urgency !== "later" && <span className="dl-urg">{t(d.urgency, lang)}</span>}
               </span>
             </li>
           );
         })}
       </ul>
+      {/* said once for the list, not on every row */}
+      {deadlines.some((d) => !d.verified) && <VerifiedBadge verified={false} lang={lang} />}
     </section>
   );
 }

@@ -10,6 +10,7 @@ describe("ChatView", () => {
       const { rerender, unmount } = render(<ChatView {...props} messages={[{ role: "assistant", content: "Hello" }]} />);
       rerender(<ChatView {...props} messages={[{ role: "assistant", content: "Hello" }, { role: "user", content: "Hi" }]} />);
       expect(screen.getByText("Hi")).toBeInTheDocument();
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledTimes(1); // not for the greeting alone
       unmount(); // runs effect cleanups: would throw "destroy is not a function" before the fix
     } finally {
       Element.prototype.scrollIntoView = original;

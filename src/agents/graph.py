@@ -41,7 +41,7 @@ class AgentState(TypedDict, total=False):
 
 def _route(state: AgentState) -> str:
     intent = (state.get("turn") or {}).get("intent", "eligibility")
-    return {"plan": "plan", "documents": "documents", "explain": "explain"}.get(
+    return {"plan": "plan", "documents": "documents", "explain": "explain", "other": "compose"}.get(
         intent, "eligibility"
     )
 
@@ -71,7 +71,15 @@ def build_graph(deps: Deps, checkpointer=None):
 
     async def compose(state: AgentState) -> dict[str, Any]:
         lang = state.get("language") or "en"
-        reply = "\n\n".join(p for p in state.get("parts") or [] if p)
+        intent = (state.get("turn") or {}).get("intent", "eligibility")
+
+        # Handle irrelevant questions
+        if intent == "other":
+            parts = [i18n.t("irrelevant_question", lang)]
+        else:
+            parts = state.get("parts") or []
+
+        reply = "\n\n".join(p for p in parts if p)
         reply = (reply + "\n\n" if reply else "") + i18n.t("notice", lang)
         return {"reply": reply, "messages": [{"role": "assistant", "content": reply}]}
 
@@ -93,6 +101,7 @@ def build_graph(deps: Deps, checkpointer=None):
             "plan": "eligibility",
             "documents": "documents",
             "explain": "explainer",
+            "compose": "compose",  # off-topic: reply without touching the engine
         },
     )
     g.add_conditional_edges("eligibility", _after_eligibility, {"planner": "planner", "ask": "ask"})
@@ -105,12 +114,19 @@ def build_graph(deps: Deps, checkpointer=None):
 
 
 def turn_input(
-    message: str, language: str | None = None, answers: dict[str, Any] | None = None
+    message: str,
+    language: str | None = None,
+    answers: dict[str, Any] | None = None,
+    restore: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Input for one user turn. Transient per-turn fields are reset here."""
+    """Input for one user turn. Transient per-turn fields are reset here.
+
+    ``restore`` is the profile the browser saved, given when the server has lost the session.
+    """
     inp: dict[str, Any] = {
         "messages": [{"role": "user", "content": message}] if message else [],
         "turn": {"message": message, "answers": answers or {}, "language_locked": bool(language)},
+        **({"profile": restore} if restore else {}),
         "parts": [],
         "questions": [],
     }

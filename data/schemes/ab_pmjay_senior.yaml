@@ -1,0 +1,21 @@
+# UNVERIFIED SEED DATA. Based on the October 2024 expansion of AB PM-JAY to everyone
+# aged 70 and above (Ayushman Vay Vandana card). Check against the National Health
+# Authority's notification before setting `verified: true`.
+id: ab_pmjay_senior
+name: "Ayushman Bharat PM-JAY for people aged 70+ (Ayushman Vay Vandana card)"
+level: central
+benefit: "Free hospital treatment of up to Rs 5 lakh a year at empanelled hospitals, for everyone aged 70 or above whatever their income (verify on official site)."
+verified: false
+last_checked: null
+source: {url: "https://beneficiary.nha.gov.in/", clause: TODO}
+required_documents: [aadhaar]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: age_70
+    field: age
+    op: gte
+    value: 70
+    description: "Applicant is 70 years old or more (age as recorded in Aadhaar)"
+    fixable: false
+    source: {url: "https://beneficiary.nha.gov.in/", clause: TODO}

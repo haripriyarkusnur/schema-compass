@@ -23,8 +23,8 @@ failures:
   - id: aadhaar_not_seeded
     title:
       en: "Aadhaar is not linked to your bank account for DBT"
-      hi: "DBT के लिए आपका आधार बैंक खाते से जुड़ा नहीं है"
-      kn: "DBT ಗಾಗಿ ನಿಮ್ಮ ಆಧಾರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗಿಲ್ಲ"
+      hi: "डीबीटी के लिए आपका आधार बैंक खाते से जुड़ा नहीं है"
+      kn: "ಡಿಬಿಟಿ ಗಾಗಿ ನಿಮ್ಮ ಆಧಾರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗಿಲ್ಲ"
     stage: payment
     applies_to: []
     match:
@@ -39,19 +39,19 @@ failures:
       - "seeding failed"
     explanation:
       en: "Government payments are sent to the bank account that is mapped to your Aadhaar number. If your Aadhaar is not linked (seeded) to an account for DBT, the payment cannot be credited."
-      hi: "सरकारी भुगतान उस बैंक खाते में जाता है जो आपके आधार नंबर से जुड़ा (मैप) है। अगर आधार किसी खाते से DBT के लिए जुड़ा नहीं है, तो पैसा जमा नहीं हो सकता।"
-      kn: "ಸರ್ಕಾರಿ ಹಣವು ನಿಮ್ಮ ಆಧಾರ್ ಸಂಖ್ಯೆಗೆ ಜೋಡಿಸಿದ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಹೋಗುತ್ತದೆ. ಆಧಾರ್ DBT ಗಾಗಿ ಯಾವುದೇ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗದಿದ್ದರೆ ಹಣ ಜಮೆ ಆಗುವುದಿಲ್ಲ."
+      hi: "सरकारी भुगतान उस बैंक खाते में जाता है जो आपके आधार नंबर से जुड़ा (मैप) है। अगर आधार किसी खाते से डीबीटी के लिए जुड़ा नहीं है, तो पैसा जमा नहीं हो सकता।"
+      kn: "ಸರ್ಕಾರಿ ಹಣವು ನಿಮ್ಮ ಆಧಾರ್ ಸಂಖ್ಯೆಗೆ ಜೋಡಿಸಿದ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಹೋಗುತ್ತದೆ. ಆಧಾರ್ ಡಿಬಿಟಿ ಗಾಗಿ ಯಾವುದೇ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗದಿದ್ದರೆ ಹಣ ಜಮೆ ಆಗುವುದಿಲ್ಲ."
     fix_steps:
       - text:
           en: "Take your Aadhaar card and passbook to your bank branch and ask them to link (seed) Aadhaar to the account for DBT."
-          hi: "आधार कार्ड और पासबुक लेकर अपनी बैंक शाखा जाएँ और DBT के लिए आधार को खाते से जोड़ने (सीडिंग) के लिए कहें।"
-          kn: "ಆಧಾರ್ ಕಾರ್ಡ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್ ತೆಗೆದುಕೊಂಡು ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ, DBT ಗಾಗಿ ಆಧಾರ್ ಅನ್ನು ಖಾತೆಗೆ ಜೋಡಿಸಲು ಕೇಳಿ."
+          hi: "आधार कार्ड और पासबुक लेकर अपनी बैंक शाखा जाएँ और डीबीटी के लिए आधार को खाते से जोड़ने (सीडिंग) के लिए कहें।"
+          kn: "ಆಧಾರ್ ಕಾರ್ಡ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್ ತೆಗೆದುಕೊಂಡು ನಿಮ್ಮ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ, ಡಿಬಿಟಿ ಗಾಗಿ ಆಧಾರ್ ಅನ್ನು ಖಾತೆಗೆ ಜೋಡಿಸಲು ಕೇಳಿ."
         office: bank_branch
         document: aadhaar
       - text:
           en: "Ask the bank to confirm the account is mapped for DBT, and keep the acknowledgement slip."
-          hi: "बैंक से पुष्टि करें कि खाता DBT के लिए मैप हो गया है, और रसीद संभाल कर रखें।"
-          kn: "ಖಾತೆ DBT ಗಾಗಿ ಜೋಡಣೆಯಾಗಿದೆ ಎಂದು ಬ್ಯಾಂಕ್‌ನಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ ಮತ್ತು ರಸೀದಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ."
+          hi: "बैंक से पुष्टि करें कि खाता डीबीटी के लिए मैप हो गया है, और रसीद संभाल कर रखें।"
+          kn: "ಖಾತೆ ಡಿಬಿಟಿ ಗಾಗಿ ಜೋಡಣೆಯಾಗಿದೆ ಎಂದು ಬ್ಯಾಂಕ್‌ನಿಂದ ಖಚಿತಪಡಿಸಿಕೊಳ್ಳಿ ಮತ್ತು ರಸೀದಿಯನ್ನು ಇಟ್ಟುಕೊಳ್ಳಿ."
         office: bank_branch
       - text:
           en: "Check the payment status again after a few days; pending instalments are usually retried, but confirm with the scheme office."
@@ -81,19 +81,19 @@ failures:
       - "kyc expired"
     explanation:
       en: "The bank could not credit the money because the account is not active. Accounts with no transactions for a long time, or with pending KYC, are often made inactive."
-      hi: "खाता सक्रिय न होने से बैंक पैसा जमा नहीं कर सका। लंबे समय तक लेन-देन न होने या KYC बाकी होने पर खाते अक्सर निष्क्रिय हो जाते हैं।"
-      kn: "ಖಾತೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲದ ಕಾರಣ ಬ್ಯಾಂಕ್ ಹಣ ಜಮೆ ಮಾಡಲಾಗಲಿಲ್ಲ. ಬಹಳ ಕಾಲ ವಹಿವಾಟು ಇಲ್ಲದ ಅಥವಾ KYC ಬಾಕಿ ಇರುವ ಖಾತೆಗಳು ಹೆಚ್ಚಾಗಿ ನಿಷ್ಕ್ರಿಯವಾಗುತ್ತವೆ."
+      hi: "खाता सक्रिय न होने से बैंक पैसा जमा नहीं कर सका। लंबे समय तक लेन-देन न होने या केवाईसी बाकी होने पर खाते अक्सर निष्क्रिय हो जाते हैं।"
+      kn: "ಖಾತೆ ಸಕ್ರಿಯವಾಗಿಲ್ಲದ ಕಾರಣ ಬ್ಯಾಂಕ್ ಹಣ ಜಮೆ ಮಾಡಲಾಗಲಿಲ್ಲ. ಬಹಳ ಕಾಲ ವಹಿವಾಟು ಇಲ್ಲದ ಅಥವಾ ಕೆವೈಸಿ ಬಾಕಿ ಇರುವ ಖಾತೆಗಳು ಹೆಚ್ಚಾಗಿ ನಿಷ್ಕ್ರಿಯವಾಗುತ್ತವೆ."
     fix_steps:
       - text:
           en: "Visit your bank branch with Aadhaar and passbook and ask to reactivate the account (complete KYC if asked)."
-          hi: "आधार और पासबुक लेकर बैंक शाखा जाएँ और खाता फिर से चालू करवाएँ (माँगने पर KYC पूरा करें)।"
-          kn: "ಆಧಾರ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್‌ನೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಲು ಕೇಳಿ (ಕೇಳಿದರೆ KYC ಪೂರ್ಣಗೊಳಿಸಿ)."
+          hi: "आधार और पासबुक लेकर बैंक शाखा जाएँ और खाता फिर से चालू करवाएँ (माँगने पर केवाईसी पूरा करें)।"
+          kn: "ಆಧಾರ್ ಮತ್ತು ಪಾಸ್‌ಬುಕ್‌ನೊಂದಿಗೆ ಬ್ಯಾಂಕ್ ಶಾಖೆಗೆ ಹೋಗಿ ಖಾತೆಯನ್ನು ಮರುಸಕ್ರಿಯಗೊಳಿಸಲು ಕೇಳಿ (ಕೇಳಿದರೆ ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳಿಸಿ)."
         office: bank_branch
         document: bank_passbook
       - text:
           en: "If the account was closed, open a new one and get Aadhaar linked to it for DBT; then update the account in the scheme application."
-          hi: "अगर खाता बंद हो गया है, तो नया खाता खोलें, उसे DBT के लिए आधार से जुड़वाएँ, फिर योजना आवेदन में खाता अपडेट करें।"
-          kn: "ಖಾತೆ ಮುಚ್ಚಿದ್ದರೆ, ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ, DBT ಗಾಗಿ ಆಧಾರ್ ಜೋಡಿಸಿ, ನಂತರ ಯೋಜನೆಯ ಅರ್ಜಿಯಲ್ಲಿ ಖಾತೆಯನ್ನು ನವೀಕರಿಸಿ."
+          hi: "अगर खाता बंद हो गया है, तो नया खाता खोलें, उसे डीबीटी के लिए आधार से जुड़वाएँ, फिर योजना आवेदन में खाता अपडेट करें।"
+          kn: "ಖಾತೆ ಮುಚ್ಚಿದ್ದರೆ, ಹೊಸ ಖಾತೆ ತೆರೆಯಿರಿ, ಡಿಬಿಟಿ ಗಾಗಿ ಆಧಾರ್ ಜೋಡಿಸಿ, ನಂತರ ಯೋಜನೆಯ ಅರ್ಜಿಯಲ್ಲಿ ಖಾತೆಯನ್ನು ನವೀಕರಿಸಿ."
         office: bank_branch
     verified: false
     last_checked: null
@@ -137,8 +137,8 @@ failures:
         document: bank_passbook
       - text:
           en: "Then ask the scheme office (or CSC) to correct the name in your application."
-          hi: "फिर योजना कार्यालय (या CSC) से आवेदन में नाम ठीक करवाएँ।"
-          kn: "ನಂತರ ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ CSC) ಯಲ್ಲಿ ಅರ್ಜಿಯಲ್ಲಿನ ಹೆಸರನ್ನು ಸರಿಪಡಿಸಿ."
+          hi: "फिर योजना कार्यालय (या सीएससी) से आवेदन में नाम ठीक करवाएँ।"
+          kn: "ನಂತರ ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ ಸಿಎಸ್‌ಸಿ) ಯಲ್ಲಿ ಅರ್ಜಿಯಲ್ಲಿನ ಹೆಸರನ್ನು ಸರಿಪಡಿಸಿ."
         office: csc
     verified: false
     last_checked: null
@@ -147,8 +147,8 @@ failures:
   - id: invalid_ifsc
     title:
       en: "The bank IFSC or account number on your application is wrong"
-      hi: "आवेदन में बैंक का IFSC या खाता संख्या ग़लत है"
-      kn: "ಅರ್ಜಿಯಲ್ಲಿನ ಬ್ಯಾಂಕ್ IFSC ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ತಪ್ಪಾಗಿದೆ"
+      hi: "आवेदन में बैंक का आईएफएससी या खाता संख्या ग़लत है"
+      kn: "ಅರ್ಜಿಯಲ್ಲಿನ ಬ್ಯಾಂಕ್ ಐಎಫ್‌ಎಸ್‌ಸಿ ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ತಪ್ಪಾಗಿದೆ"
     stage: payment
     applies_to: []
     match:
@@ -160,19 +160,19 @@ failures:
       - "bank details incorrect"
     explanation:
       en: "Payments fail when the IFSC or account number does not match a real account. IFSC codes change when banks merge, so an old code can stop working."
-      hi: "IFSC या खाता संख्या किसी असली खाते से मेल न खाए तो भुगतान विफल होता है। बैंकों के विलय पर IFSC बदल जाते हैं, इसलिए पुराना कोड काम करना बंद कर सकता है।"
-      kn: "IFSC ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ನಿಜವಾದ ಖಾತೆಗೆ ಹೊಂದದಿದ್ದರೆ ಪಾವತಿ ವಿಫಲವಾಗುತ್ತದೆ. ಬ್ಯಾಂಕ್‌ಗಳು ವಿಲೀನವಾದಾಗ IFSC ಬದಲಾಗುತ್ತದೆ, ಹಳೆಯ ಕೋಡ್ ಕೆಲಸ ಮಾಡದಿರಬಹುದು."
+      hi: "आईएफएससी या खाता संख्या किसी असली खाते से मेल न खाए तो भुगतान विफल होता है। बैंकों के विलय पर आईएफएससी बदल जाते हैं, इसलिए पुराना कोड काम करना बंद कर सकता है।"
+      kn: "ಐಎಫ್‌ಎಸ್‌ಸಿ ಅಥವಾ ಖಾತೆ ಸಂಖ್ಯೆ ನಿಜವಾದ ಖಾತೆಗೆ ಹೊಂದದಿದ್ದರೆ ಪಾವತಿ ವಿಫಲವಾಗುತ್ತದೆ. ಬ್ಯಾಂಕ್‌ಗಳು ವಿಲೀನವಾದಾಗ ಐಎಫ್‌ಎಸ್‌ಸಿ ಬದಲಾಗುತ್ತದೆ, ಹಳೆಯ ಕೋಡ್ ಕೆಲಸ ಮಾಡದಿರಬಹುದು."
     fix_steps:
       - text:
           en: "Check the current IFSC and your account number in your passbook or with the bank."
-          hi: "पासबुक में या बैंक से मौजूदा IFSC और अपनी खाता संख्या जाँचें।"
-          kn: "ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿ ಅಥವಾ ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ಪ್ರಸ್ತುತ IFSC ಮತ್ತು ನಿಮ್ಮ ಖಾತೆ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."
+          hi: "पासबुक में या बैंक से मौजूदा आईएफएससी और अपनी खाता संख्या जाँचें।"
+          kn: "ಪಾಸ್‌ಬುಕ್‌ನಲ್ಲಿ ಅಥವಾ ಬ್ಯಾಂಕ್‌ನಲ್ಲಿ ಪ್ರಸ್ತುತ ಐಎಫ್‌ಎಸ್‌ಸಿ ಮತ್ತು ನಿಮ್ಮ ಖಾತೆ ಸಂಖ್ಯೆಯನ್ನು ಪರಿಶೀಲಿಸಿ."
         office: bank_branch
         document: bank_passbook
       - text:
           en: "Ask the scheme office (or CSC) to correct the bank details in your application."
-          hi: "योजना कार्यालय (या CSC) से आवेदन में बैंक विवरण ठीक करवाएँ।"
-          kn: "ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ CSC) ಯಲ್ಲಿ ಅರ್ಜಿಯ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಸರಿಪಡಿಸಿ."
+          hi: "योजना कार्यालय (या सीएससी) से आवेदन में बैंक विवरण ठीक करवाएँ।"
+          kn: "ಯೋಜನಾ ಕಚೇರಿ (ಅಥವಾ ಸಿಎಸ್‌ಸಿ) ಯಲ್ಲಿ ಅರ್ಜಿಯ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ಸರಿಪಡಿಸಿ."
         office: csc
     verified: false
     last_checked: null
@@ -198,8 +198,8 @@ failures:
     fix_steps:
       - text:
           en: "Complete e-KYC on the official scheme portal (OTP to your Aadhaar-linked mobile), or with your fingerprint at a CSC."
-          hi: "योजना के आधिकारिक पोर्टल पर ई-केवाईसी पूरा करें (आधार से जुड़े मोबाइल पर OTP), या CSC पर अंगूठे के निशान से।"
-          kn: "ಯೋಜನೆಯ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳಿಸಿ (ಆಧಾರ್ ಜೋಡಿತ ಮೊಬೈಲ್‌ಗೆ OTP), ಅಥವಾ CSC ಯಲ್ಲಿ ಬೆರಳಚ್ಚಿನೊಂದಿಗೆ."
+          hi: "योजना के आधिकारिक पोर्टल पर ई-केवाईसी पूरा करें (आधार से जुड़े मोबाइल पर ओटीपी), या सीएससी पर अंगूठे के निशान से।"
+          kn: "ಯೋಜನೆಯ ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಇ-ಕೆವೈಸಿ ಪೂರ್ಣಗೊಳಿಸಿ (ಆಧಾರ್ ಜೋಡಿತ ಮೊಬೈಲ್‌ಗೆ ಒಟಿಪಿ), ಅಥವಾ ಸಿಎಸ್‌ಸಿ ಯಲ್ಲಿ ಬೆರಳಚ್ಚಿನೊಂದಿಗೆ."
         office: csc
         document: aadhaar
       - text:
@@ -232,8 +232,8 @@ failures:
     fix_steps:
       - text:
           en: "Get a current copy of your land record (RoR / khatauni / pahani) in your name."
-          hi: "अपने नाम का मौजूदा भूमि रिकॉर्ड (RoR / खतौनी / पहाणी) निकलवाएँ।"
-          kn: "ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿರುವ ಪ್ರಸ್ತುತ ಭೂ ದಾಖಲೆ (RoR / ಪಹಣಿ) ಪಡೆಯಿರಿ."
+          hi: "अपने नाम का मौजूदा भूमि रिकॉर्ड (आरओआर / खतौनी / पहाणी) निकलवाएँ।"
+          kn: "ನಿಮ್ಮ ಹೆಸರಿನಲ್ಲಿರುವ ಪ್ರಸ್ತುತ ಭೂ ದಾಖಲೆ (ಆರ್‌ಟಿಸಿ / ಪಹಣಿ) ಪಡೆಯಿರಿ."
         office: revenue_office
         document: land_record
       - text:
@@ -271,8 +271,8 @@ failures:
           kn: "ಕೆಲವು ವಾರಗಳ ನಂತರ ಸ್ಥಿತಿಯನ್ನು ಮತ್ತೆ ನೋಡಿ. ನಿಮ್ಮ ಅರ್ಜಿ ಅಥವಾ ನೋಂದಣಿ ಸಂಖ್ಯೆಯನ್ನು ಸುರಕ್ಷಿತವಾಗಿಡಿ."
       - text:
           en: "If it stays pending for a long time, ask at the scheme office or a CSC which level it is pending at."
-          hi: "अगर लंबे समय तक लंबित रहे, तो योजना कार्यालय या CSC पर पूछें कि किस स्तर पर रुका है।"
-          kn: "ಬಹಳ ಕಾಲ ಬಾಕಿ ಉಳಿದರೆ, ಯಾವ ಹಂತದಲ್ಲಿ ಬಾಕಿ ಇದೆ ಎಂದು ಯೋಜನಾ ಕಚೇರಿ ಅಥವಾ CSC ಯಲ್ಲಿ ಕೇಳಿ."
+          hi: "अगर लंबे समय तक लंबित रहे, तो योजना कार्यालय या सीएससी पर पूछें कि किस स्तर पर रुका है।"
+          kn: "ಬಹಳ ಕಾಲ ಬಾಕಿ ಉಳಿದರೆ, ಯಾವ ಹಂತದಲ್ಲಿ ಬಾಕಿ ಇದೆ ಎಂದು ಯೋಜನಾ ಕಚೇರಿ ಅಥವಾ ಸಿಎಸ್‌ಸಿ ಯಲ್ಲಿ ಕೇಳಿ."
         office: csc
     verified: false
     last_checked: null

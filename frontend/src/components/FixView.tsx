@@ -1,17 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { errorText, localize } from "../dataText";
 import { t, type StringKey } from "../i18n";
 import type { Diagnosis, DiagnosisMatch, Lang, SchemeSummary } from "../types";
 import { IconAlert, IconFile, IconHelp, IconInfo, IconPin, IconShield, IconTool } from "./icons";
 import { ReadAloud } from "./ReadAloud";
 import { VerifiedBadge } from "./VerifiedBadge";
 
-const EXAMPLES = [
-  "Payment failed: Aadhaar not seeded",
-  "eKYC Status: No",
-  "Credit failed: account dormant",
-  "Name as per Aadhaar mismatch",
-  "Land Seeding: NO",
+// Portals and banks show these in English, so that is what gets checked; the button says
+// what it means in the reader's language.
+const EXAMPLES: Record<Lang, string>[] = [
+  { en: "Payment failed: Aadhaar not seeded", hi: "आधार बैंक खाते से नहीं जुड़ा", kn: "ಆಧಾರ್ ಬ್ಯಾಂಕ್ ಖಾತೆಗೆ ಜೋಡಣೆಯಾಗಿಲ್ಲ" },
+  { en: "eKYC Status: No", hi: "ई-केवाईसी पूरा नहीं", kn: "ಇ-ಕೆವೈಸಿ ಪೂರ್ಣವಾಗಿಲ್ಲ" },
+  { en: "Credit failed: account dormant", hi: "बैंक खाता निष्क्रिय", kn: "ಬ್ಯಾಂಕ್ ಖಾತೆ ನಿಷ್ಕ್ರಿಯ" },
+  { en: "Name as per Aadhaar mismatch", hi: "नाम आधार से मेल नहीं खाता", kn: "ಹೆಸರು ಆಧಾರ್‌ಗೆ ಹೊಂದುತ್ತಿಲ್ಲ" },
+  { en: "Land Seeding: NO", hi: "ज़मीन का रिकॉर्ड नहीं जुड़ा", kn: "ಭೂ ದಾಖಲೆ ಜೋಡಣೆಯಾಗಿಲ್ಲ" },
 ];
 
 function Cause({ m, lang, primary }: { m: DiagnosisMatch; lang: Lang; primary: boolean }) {
@@ -119,8 +122,10 @@ export function FixView({ lang, defaultScheme }: { lang: Lang; defaultScheme?: s
       .catch(() => setSchemes([]));
   }, []);
 
+  const asked = useRef("");
   const run = async (text = message) => {
     if (!text.trim()) return;
+    asked.current = text;
     setBusy(true);
     setError(null);
     try {
@@ -131,6 +136,14 @@ export function FixView({ lang, defaultScheme }: { lang: Lang; defaultScheme?: s
       setBusy(false);
     }
   };
+
+  // The advice is written on the server: fetch it again when the language changes.
+  const first = useRef(lang);
+  useEffect(() => {
+    if (first.current === lang) return;
+    first.current = lang;
+    if (result) void run(asked.current);
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="fix">
@@ -155,7 +168,7 @@ export function FixView({ lang, defaultScheme }: { lang: Lang; defaultScheme?: s
           <span>{t("fixScheme", lang)}</span>
           <select value={scheme} onChange={(e) => setScheme(e.target.value)}>
             <option value="">{t("anyScheme", lang)}</option>
-            {schemes.map((s) => (
+            {localize(schemes, lang).map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
               </option>
@@ -176,15 +189,15 @@ export function FixView({ lang, defaultScheme }: { lang: Lang; defaultScheme?: s
           <span>{t("examples", lang)}:</span>
           {EXAMPLES.map((ex) => (
             <button
-              key={ex}
+              key={ex.en}
               type="button"
               className="chip chip-sm"
               onClick={() => {
-                setMessage(ex);
-                void run(ex);
+                setMessage(ex.en);
+                void run(ex.en);
               }}
             >
-              {ex}
+              {ex[lang]}
             </button>
           ))}
         </div>
@@ -197,10 +210,10 @@ export function FixView({ lang, defaultScheme }: { lang: Lang; defaultScheme?: s
 
       {error && (
         <p className="alert alert-error" role="alert">
-          <IconAlert size={18} /> {error}
+          <IconAlert size={18} /> {errorText(error, lang)}
         </p>
       )}
-      {result && <DiagnosisResult diagnosis={result} lang={lang} />}
+      {result && <DiagnosisResult diagnosis={localize(result, lang)} lang={lang} />}
 
       <p className="safety">
         <IconShield size={16} /> {t("safetyTip", lang)}

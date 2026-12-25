@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
+import { errorText } from "../dataText";
 import { t, type StringKey } from "../i18n";
 import { checkMessage, type ScamCheck } from "../offline/scam";
 import type { Bundle } from "../offline/types";
@@ -57,6 +58,14 @@ export function ScamView({
       setBusy(false);
     }
   };
+
+  // Say the result again in the new language; what was pasted stays as it is.
+  const shownIn = useRef(lang);
+  useEffect(() => {
+    if (shownIn.current === lang) return;
+    shownIn.current = lang;
+    if (result) void run();
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const risk = result?.risk;
   return (
@@ -121,7 +130,7 @@ export function ScamView({
 
       {error && (
         <p className="alert alert-error" role="alert">
-          <IconAlert size={18} /> {error}
+          <IconAlert size={18} /> {errorText(error, lang)}
         </p>
       )}
 

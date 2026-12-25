@@ -1,0 +1,33 @@
+# UNVERIFIED SEED DATA. Check every rule against the official PMSBY scheme rules
+# (Department of Financial Services) before setting `verified: true`.
+id: pmsby
+name: "Pradhan Mantri Suraksha Bima Yojana (PMSBY)"
+level: central
+benefit: "Accident cover of up to Rs 2 lakh for death or disability, for a very small yearly premium auto-debited from your bank account (verify amounts)."
+verified: false
+last_checked: null
+source: {url: "https://jansuraksha.gov.in/", clause: TODO}
+required_documents: [aadhaar, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://jansuraksha.gov.in/", clause: TODO}
+  - id: max_age
+    field: age
+    op: lte
+    value: 70
+    description: "Applicant is at most 70 years old"
+    fixable: false
+    source: {url: "https://jansuraksha.gov.in/", clause: TODO}
+  - id: savings_account
+    field: has_savings_bank_account
+    op: is_true
+    description: "Applicant has a savings bank or post office savings account"
+    fixable: true
+    source: {url: "https://jansuraksha.gov.in/", clause: TODO}

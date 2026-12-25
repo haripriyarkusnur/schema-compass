@@ -1,0 +1,26 @@
+# UNVERIFIED SEED DATA. Check against the official PMJDY guidelines (Department of
+# Financial Services) before setting `verified: true`.
+id: pmjdy
+name: "Pradhan Mantri Jan Dhan Yojana (PMJDY)"
+level: central
+benefit: "A zero-balance bank account with a RuPay debit card and built-in accident cover. Many other schemes pay into this account (verify features)."
+verified: false
+last_checked: null
+source: {url: "https://pmjdy.gov.in/", clause: TODO}
+required_documents: [aadhaar]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: min_age
+    field: age
+    op: gte
+    value: 10
+    description: "Applicant is at least 10 years old"
+    fixable: false
+    source: {url: "https://pmjdy.gov.in/", clause: TODO}
+  - id: no_account
+    field: has_savings_bank_account
+    op: is_false
+    description: "Applicant does not already have a savings bank account"
+    fixable: false
+    source: {url: "https://pmjdy.gov.in/", clause: TODO}

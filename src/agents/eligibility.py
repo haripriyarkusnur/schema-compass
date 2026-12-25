@@ -2,15 +2,23 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 from . import i18n
 from .deps import Deps
 
 
-def _line(d: dict[str, Any], lang: str) -> str:
-    flag = "" if d["verified"] else " " + i18n.t("unverified", lang)
-    return f"- {d['scheme_name']}{flag}"
+def _short(name: str) -> str:
+    """ "Atal Pension Yojana (APY)" -> "APY": lists stay readable with many schemes."""
+    m = re.search(r"\(([^()]+)\)\s*$", name)
+    return m.group(1) if m else name
+
+
+def _rule_text(explanation: str) -> str:
+    """ "Does not meet: Applicant has X (your x: no; required: yes)." -> "Applicant has X"."""
+    text = re.sub(r"^[^:]{0,40}:\s*", "", explanation.strip())
+    return re.sub(r"\s*\(your [^)]*\)\.?$", "", text).rstrip(".")
 
 
 async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
@@ -26,17 +34,31 @@ async def run(state: dict[str, Any], deps: Deps) -> dict[str, Any]:
 
     parts = list(state.get("parts") or [])
     if profile:
-        for key in ("eligible", "needs_info", "ineligible"):
-            if results[key]:
-                parts.append(
-                    i18n.t(key, lang) + ":\n" + "\n".join(_line(d, lang) for d in results[key])
-                )
-        for n in nm:
+        # Eligible schemes are listed in full; the rest are summarised so the reply stays
+        # short with many schemes. The Results tab has every decision with its rules.
+        if results["eligible"]:
             parts.append(
-                i18n.t(
-                    "near_miss", lang, scheme=n["scheme_name"], rule=n["failed_rule"]["explanation"]
-                )
+                i18n.t("eligible", lang)
+                + ":\n"
+                + "\n".join(f"- {d['scheme_name']}" for d in results["eligible"])
             )
+        if results["needs_info"]:
+            names = ", ".join(_short(d["scheme_name"]) for d in results["needs_info"])
+            parts.append(i18n.t("needs_info", lang) + ": " + names)
+        if results["ineligible"]:
+            parts.append(i18n.t("ineligible_count", lang, n=len(results["ineligible"])))
+        # Near misses a person can act on, grouped by the one thing that would fix them.
+        groups: dict[str, tuple[str, list[str]]] = {}  # field -> (rule wording, schemes)
+        for n in nm:
+            if n["fixable"]:
+                r = n["failed_rule"]
+                rule, schemes = groups.setdefault(r["field"], (_rule_text(r["explanation"]), []))
+                schemes.append(_short(n["scheme_name"]))
+        for rule, schemes in groups.values():
+            parts.append(i18n.t("near_miss_group", lang, rule=rule, schemes=", ".join(schemes)))
+        shown = results["eligible"] + results["needs_info"]
+        if any(not d["verified"] for d in shown):
+            parts.append(i18n.t("unverified_once", lang))
         if dl:
             parts.append(
                 i18n.t("deadlines", lang) + ":\n" + "\n".join(_deadline_line(x, lang) for x in dl)

@@ -1,3 +1,5 @@
+import { metRule } from "../names";
+import { documentName } from "../dataText";
 import { useEffect, useRef } from "react";
 import { t } from "../i18n";
 import type { Decision, Lang, RuleResult } from "../types";
@@ -21,7 +23,7 @@ function Rule({ r, lang }: { r: RuleResult; lang: Lang }) {
         <IconCheck size={16} strokeWidth={3} />
       </span>
       <div>
-        <p className="proof-text">{r.explanation.replace(/^Meets:\s*/, "").replace(/_/g, " ")}</p>
+        <p className="proof-text">{metRule(r.explanation, lang)}</p>
         <p className="proof-src">
           {t("source", lang)}: <span className="proof-url">{r.source.url}</span>
           {isTodoClause(r.source.clause) ? <em> · {t("clauseTodo", lang)}</em> : <> · {r.source.clause}</>}
@@ -103,7 +105,7 @@ export function ProofCard({
             <h2>{t("proofDocs", lang)}</h2>
             <ul className="proof-docs">
               {decision.missing_documents.map((d) => (
-                <li key={d}>{d.replace(/_/g, " ")}</li>
+                <li key={d}>{documentName(d, lang)}</li>
               ))}
             </ul>
           </>

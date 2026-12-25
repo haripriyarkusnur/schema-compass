@@ -13,10 +13,17 @@ from schemegraph.models import Status
 from .conftest import REAL_DATA
 from .test_loader_graph import _edit_yaml, tmp_kb  # noqa: F401
 
+# The household mechanics are tested on the three original seed schemes (one family
+# scheme with an every-member rule, one family scheme with a derived field, one
+# per-person scheme), so adding schemes to data/ does not change these expectations.
+SEED = {"pm_kisan", "sukanya_samriddhi", "atal_pension"}
+
 
 @pytest.fixture(scope="module")
 def kb():
-    return InMemoryKB(load_catalog(REAL_DATA))
+    cat = load_catalog(REAL_DATA)
+    cat.schemes = {k: v for k, v in cat.schemes.items() if k in SEED}
+    return InMemoryKB(cat)
 
 
 ADULT_OK = {

@@ -1,0 +1,41 @@
+# UNVERIFIED SEED DATA. Check against the PMUY guidelines (Ministry of Petroleum &
+# Natural Gas) before setting `verified: true`. The official list of eligible
+# deprived households is wider than "BPL"; this is simplified.
+id: pm_ujjwala
+name: "Pradhan Mantri Ujjwala Yojana (PMUY)"
+level: central
+benefit: "A free LPG cooking-gas connection in a woman's name for a poor household (verify what is included)."
+verified: false
+last_checked: null
+source: {url: "https://www.pmuy.gov.in/", clause: TODO}
+required_documents: [aadhaar, ration_card, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+per: household
+rules:
+  - id: woman
+    field: gender
+    op: eq
+    value: female
+    description: "Applicant is a woman"
+    fixable: false
+    source: {url: "https://www.pmuy.gov.in/", clause: TODO}
+  - id: adult
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://www.pmuy.gov.in/", clause: TODO}
+  - id: poor_household
+    field: is_bpl_household
+    op: is_true
+    description: "Household is poor (BPL or another listed deprived category)"
+    fixable: false
+    source: {url: "https://www.pmuy.gov.in/", clause: TODO}
+  - id: no_lpg
+    field: household_has_lpg
+    op: is_false
+    description: "No LPG connection already in the household"
+    fixable: false
+    source: {url: "https://www.pmuy.gov.in/", clause: TODO}

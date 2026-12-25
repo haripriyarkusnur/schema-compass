@@ -14,3 +14,6 @@ frontend/node_modules/
 frontend/dist/
 .DS_Store
 *.tsbuildinfo
+
+# Mock-up pages taken out of the app (kept locally only)
+_unused/

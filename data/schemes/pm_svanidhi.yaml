@@ -1,0 +1,26 @@
+# UNVERIFIED SEED DATA. Check against the PM SVANidhi guidelines (Ministry of
+# Housing & Urban Affairs) before setting `verified: true`.
+id: pm_svanidhi
+name: "PM Street Vendor's AtmaNirbhar Nidhi (PM SVANidhi)"
+level: central
+benefit: "Working-capital loan without collateral for street vendors, in growing instalments when repaid, with an interest subsidy and digital cashback (verify amounts)."
+verified: false
+last_checked: null
+source: {url: "https://pmsvanidhi.mohua.gov.in/", clause: TODO}
+required_documents: [aadhaar, vending_certificate, bank_passbook]
+prerequisite_schemes: []
+conflicts_with: []
+rules:
+  - id: street_vendor
+    field: is_street_vendor
+    op: is_true
+    description: "Applicant is a street vendor in a town or city"
+    fixable: false
+    source: {url: "https://pmsvanidhi.mohua.gov.in/", clause: TODO}
+  - id: min_age
+    field: age
+    op: gte
+    value: 18
+    description: "Applicant is at least 18 years old"
+    fixable: false
+    source: {url: "https://pmsvanidhi.mohua.gov.in/", clause: TODO}

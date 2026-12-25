@@ -35,12 +35,28 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return res.json() as Promise<T>;
 }
 
+export interface AccountUser {
+  name: string;
+  email: string;
+}
+
 export const api = {
-  chat: (session_id: string, message: string, language: Lang, answers: Record<string, unknown> = {}) =>
+  me: () => request<{ user: AccountUser | null }>("/auth/me"),
+  signUp: (name: string, email: string, password: string) =>
+    request<{ user: AccountUser }>("/auth/signup", { method: "POST", body: JSON.stringify({ name, email, password }) }),
+  signIn: (email: string, password: string) =>
+    request<{ user: AccountUser }>("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
+  signOut: () => request<{ user: null }>("/auth/logout", { method: "POST" }),
+  accountData: () => request<{ rev: number; data: unknown }>("/account/data"),
+  saveAccountData: (base_rev: number, data: unknown) =>
+    request<{ rev: number }>("/account/data", { method: "PUT", body: JSON.stringify({ base_rev, data }) }),
+  deleteAccount: () => request<{ deleted: boolean }>("/account", { method: "DELETE" }),
+  chat: (session_id: string, message: string, language: Lang, answers: Record<string, unknown> = {}, saved_profile: Record<string, unknown> = {}) =>
     request<ChatResponse>("/chat", {
       method: "POST",
-      body: JSON.stringify({ session_id, message, language, answers }),
+      body: JSON.stringify({ session_id, message, language, answers, saved_profile }),
     }),
+  forget: (session_id: string) => request<{ deleted: boolean }>(`/chat/${encodeURIComponent(session_id)}`, { method: "DELETE" }),
   plan: (scheme_ids: string[], held_documents: string[]) =>
     request<{ plan: Plan; notice: string }>("/plan", {
       method: "POST",
@@ -73,7 +89,7 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message, language }),
     }),
-  health: () => request<{ status: string; llm_configured: boolean; llm_model: string | null }>("/health"),
+  health: () => request<{ status: string; llm_configured: boolean; llm_model: string | null; sources_indexed?: boolean }>("/health"),
   // AI features
   understand: (message: string, language: Lang, pending: string[] = []) =>
     request<Understanding>("/ai/understand", {

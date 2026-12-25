@@ -14,12 +14,18 @@ from schemegraph.loader import load_catalog  # noqa: E402
 
 def test_profiles_well_formed():
     profiles = run_eval.load_profiles()
-    assert 30 <= len(profiles) <= 50
+    assert 30 <= len(profiles) <= 80
     assert len({p["id"] for p in profiles}) == len(profiles)
     schemes = set(load_catalog(REAL_DATA).schemes)
+    seen: dict[str, set[str]] = {s: set() for s in schemes}
     for p in profiles:
-        assert set(p["expected"]) == schemes
+        assert set(p["expected"]) <= schemes
         assert set(p["expected"].values()) <= set(run_eval.STATUSES)
+        for sid, status in p["expected"].items():
+            seen[sid].add(status)
+    # Every scheme has at least one hand-labelled eligible and one ineligible case.
+    for sid, statuses in seen.items():
+        assert {"eligible", "ineligible"} <= statuses, sid
 
 
 def test_engine_matches_all_labels():
